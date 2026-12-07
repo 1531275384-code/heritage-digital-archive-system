@@ -39,7 +39,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | 创建 13 张严格类型表，核对 80 个字段和设计文档。通过 32 个约束拒绝用例，完成逐表范式判断和分解示例。 | SQL 数据定义、主外码、函数依赖、1NF、2NF、3NF | `database(schema): create relational tables and integrity rules` | `53ea921bd5699e76e726a6e85782e9629935b728`，已推送且核对远程 SHA。 |
 | 2 | 实际验证 6 个视图、16 个显式索引、23 个触发器。运行 14 项 SQL 实验和 16 项补充约束测试。 | SQL 数据操作、视图、索引、查询优化、触发器和事务 | `database(objects): implement views indexes and triggers` | `e6db8d6720c8c39c2fbe43dfa24ef77a3c01c8b1`，已推送且核对远程 SHA。 |
-| 3 | 创建并核验 `instance/heritage.db`。验证 WAL、外键、重复初始化保留数据、后段 SQL 失败整体回滚、拒绝覆盖无关数据库。 | 数据库应用程序开发、完整性约束、事务与恢复 | `feat(database): implement SQLite initialization workflow` | 待提交与远程核对。 |
+| 3 | 创建并核验 `instance/heritage.db`。验证 WAL、外键、重复初始化保留数据、后段 SQL 失败整体回滚、拒绝覆盖无关数据库。 | 数据库应用程序开发、完整性约束、事务与恢复 | `feat(database): implement SQLite initialization workflow` | `9cb53e8d55224fd33732b10ee9cccf2c5b476139`，已推送且核对远程 SHA。 |
 
 数据库文件、WAL 和共享内存文件受忽略规则保护。四种申请状态和三种许可有效状态由视图计算。等待阶段三指令。
 
