@@ -1,0 +1,144 @@
+erDiagram
+    direction TB
+
+    REGION {
+        INTEGER region_id PK
+        TEXT region_code UK
+        TEXT region_name
+        TEXT region_level
+        INTEGER parent_id FK "省级无上级"
+    }
+
+    ICH_PROJECT {
+        INTEGER project_id PK
+        TEXT project_code UK
+        TEXT project_name
+        INTEGER region_id FK
+        TEXT category
+        TEXT description
+    }
+
+    INHERITOR {
+        INTEGER inheritor_id PK
+        TEXT inheritor_code UK
+        TEXT full_name
+        TEXT biography
+    }
+
+    PROJECT_INHERITOR {
+        INTEGER project_id PK, FK "联合主码的一列"
+        INTEGER inheritor_id PK, FK "联合主码的一列"
+        TEXT participation_role
+    }
+
+    TECHNIQUE {
+        INTEGER technique_id PK
+        TEXT technique_code UK
+        INTEGER project_id FK
+        TEXT technique_name
+        TEXT description
+    }
+
+    DIGITAL_WORK {
+        INTEGER work_id PK
+        TEXT work_code UK
+        INTEGER project_id FK "同时参加创作者归属联合外码"
+        INTEGER creator_id FK "同时参加创作者归属联合外码"
+        TEXT title
+        TEXT media_type
+        TEXT summary
+        TEXT storage_path
+        TEXT archive_status
+        TEXT uploaded_at
+    }
+
+    EVENT {
+        INTEGER event_id PK
+        TEXT event_code UK
+        TEXT event_name
+        TEXT event_type
+        TEXT venue
+        TEXT starts_at
+        TEXT ends_at
+        TEXT description
+    }
+
+    EVENT_PROJECT {
+        INTEGER event_id PK, FK "联合主码的一列"
+        INTEGER project_id PK, FK "联合主码的一列"
+    }
+
+    SYSTEM_USER {
+        INTEGER user_id PK
+        TEXT username UK
+        TEXT password_hash
+        TEXT role
+        INTEGER inheritor_id FK, UK "可空 非空值唯一"
+        INTEGER is_active
+        TEXT created_at
+    }
+
+    AUTHORIZATION_APPLICATION {
+        INTEGER application_id PK
+        TEXT application_no UK
+        INTEGER applicant_id FK
+        INTEGER work_id FK
+        TEXT purpose
+        TEXT usage_scope
+        TEXT requested_start_on
+        TEXT requested_end_on
+        TEXT submitted_at
+    }
+
+    REVIEW_RECORD {
+        INTEGER application_id PK, FK
+        INTEGER reviewer_id FK
+        TEXT decision
+        TEXT review_note
+        TEXT reviewed_at
+    }
+
+    LICENSE_RECORD {
+        INTEGER license_id PK
+        INTEGER application_id FK, UK
+        TEXT license_no UK
+        TEXT valid_from
+        TEXT valid_until
+        TEXT issued_at
+    }
+
+    OPERATION_LOG {
+        INTEGER log_id PK
+        INTEGER actor_id FK
+        TEXT action
+        TEXT target_type
+        TEXT target_key
+        TEXT detail
+        TEXT occurred_at
+    }
+
+    REGION |o..o{ REGION : "上级辖有下级"
+    REGION ||..o{ ICH_PROJECT : "包含项目"
+    ICH_PROJECT ||--o{ PROJECT_INHERITOR : "登记传承关系"
+    INHERITOR ||--o{ PROJECT_INHERITOR : "参与项目"
+    ICH_PROJECT ||..o{ TECHNIQUE : "包含技艺"
+    ICH_PROJECT ||..o{ DIGITAL_WORK : "拥有作品"
+    INHERITOR ||..o{ DIGITAL_WORK : "创作作品"
+    PROJECT_INHERITOR ||..o{ DIGITAL_WORK : "限定创作归属"
+    EVENT ||--o{ EVENT_PROJECT : "登记参加项目"
+    ICH_PROJECT ||--o{ EVENT_PROJECT : "参与活动"
+    INHERITOR |o..o| SYSTEM_USER : "绑定传承人账号"
+    SYSTEM_USER ||..o{ AUTHORIZATION_APPLICATION : "提交申请"
+    DIGITAL_WORK ||..o{ AUTHORIZATION_APPLICATION : "收到申请"
+    AUTHORIZATION_APPLICATION ||--o| REVIEW_RECORD : "产生最终审核"
+    SYSTEM_USER ||..o{ REVIEW_RECORD : "专家作出决定"
+    AUTHORIZATION_APPLICATION ||..o| LICENSE_RECORD : "通过时生成许可"
+    SYSTEM_USER ||..o{ OPERATION_LOG : "承担操作责任"
+
+    %% PROJECT_INHERITOR 联合主码为 (project_id, inheritor_id)
+    %% EVENT_PROJECT 联合主码为 (event_id, project_id)
+    %% DIGITAL_WORK(project_id, creator_id) 联合引用 PROJECT_INHERITOR(project_id, inheritor_id)
+    %% 审核或许可侧的 0..1 表示结构允许申请暂时无子记录。发证还要求审核通过。
+    %% 【对应《数据库系统概论》知识点】
+    %% 数据库系统、数据库需求分析、数据模型、关系模型、E-R 模型、实体与联系
+    %% 数据库概念结构设计、关系模式、主键和外键。章节以实际教材版本为准。
