@@ -11,9 +11,10 @@
 | GitHub 仓库配置 | 已用 GitHub CLI 2.106.1 创建 [私有仓库](https://github.com/1531275384-code/heritage-digital-archive-system)，验证仓库归属、可见性和管理员权限。通过 Git HTTPS 确认远程仓库为空，并配置为 `origin`。 |
 | 环境与文件检查 | 验证虚拟环境中的 Python、pip 和 SQLite，检查初始文件清单、空白、忽略规则及常见凭据。 |
 | 对应教材知识点 | 数据库系统概述、数据库应用程序开发环境。教材章节待按实际版本目录核对。 |
-| Commit Message | `chore: initialize project and GitHub workflow`（计划）。 |
-| Commit SHA、Push 状态 | 待完成首次提交和推送后核对。首个提交的 SHA 以提交历史为准，推送结果以远程分支为准。 |
-| 当前开发状态 | 项目文档和开发环境初始化，业务功能为计划实现。 |
+| Commit Message | `chore: initialize project and GitHub workflow`。 |
+| Commit SHA | `971f91472a22d95daaab1d91fc98ca9eb9dd0ca9`。 |
+| Push 状态 | 首次推送成功，`main` 已跟踪 `origin/main`。推送后通过 `git ls-remote` 确认远程 SHA 与首次提交一致，工作区干净。 |
+| 当前开发状态 | 步骤 0 初始化完成，业务功能为计划实现。 |
 | 下一阶段 | 等待阶段一指令。计划梳理需求与授权规则，绘制 E-R 模型并推导关系模式。 |
 
-首次推送后，在项目目录用 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main` 核对提交 SHA，再用 `git status --short` 检查工作区。
+以后每次推送后，在项目目录用 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main` 核对提交 SHA，再用 `git status --short` 检查工作区。
