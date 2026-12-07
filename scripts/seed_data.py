@@ -1,11 +1,13 @@
 """为课程设计生成明确标注为模拟的非遗档案。"""
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 import random
 import sqlite3
 
 
 SEED = 2026
+SIMULATION_START = datetime(2026, 1, 5, 9, tzinfo=timezone.utc)
 CATEGORY_THEMES = {
     "传统技艺": ("云箔编结", "灯笺拓印", "竹络细编"),
     "传统美术": ("砂纹彩绘", "云剪纸刻", "星泥彩塑"),
@@ -108,3 +110,98 @@ def generate_catalog(connection: sqlite3.Connection) -> Catalog:
         memberships,
     )
     return Catalog(tuple(projects), assignments)
+
+
+
+def timestamp(value: datetime) -> str:
+    """与 SQLite 字典约定一致，输出无时区后缀的 UTC 时间。"""
+    return value.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def generate_resources(connection: sqlite3.Connection, catalog: Catalog) -> None:
+    """按项目生成技艺和作品，再写入活动及其关联项目。"""
+    techniques = []
+    works = []
+    to_publish = []
+    to_archive = []
+    media = (
+        ("image", "png", "档案照片"),
+        ("audio", "ogg", "口述讲解"),
+        ("video", "mp4", "示范短片"),
+        ("document", "pdf", "图文记录"),
+    )
+    technique_steps = (
+        ("辨认与准备", "记录教学用材料和准备条件"),
+        ("过程示范", "记录示范步骤及适合初学者观察的细节"),
+        ("整理归档", "将作品、口述和传习笔记编入课程档案"),
+    )
+
+    for project in catalog.projects:
+        for label, detail in technique_steps:
+            tid = len(techniques) + 1
+            techniques.append((
+                tid, code("TEC", tid), project.project_id, f"【模拟】{project.theme}·{label}",
+                f"{project.category}演示项目。{detail}，内容仅作数据库课程示例。",
+            ))
+
+        creators = catalog.creators_by_project[project.project_id]
+        for offset, (kind, extension, label) in enumerate(media):
+            wid = len(works) + 1
+            uploaded = SIMULATION_START + timedelta(days=(wid - 1) % 48, hours=offset)
+            works.append((
+                wid, code("WRK", wid), project.project_id, creators[offset % len(creators)],
+                f"【模拟】{project.theme}·{label}（{wid:03d}）", kind,
+                f"{project.name}的{label}示例。媒体路径为虚构档案定位符。",
+                f"demo/media/{kind}/{code('WRK', wid)}.{extension}", timestamp(uploaded),
+            ))
+            if offset < 3:
+                to_publish.append((wid,))
+            if offset == 2 and project.project_id % 5 == 0:
+                to_archive.append((wid,))
+
+    connection.executemany(
+        """INSERT INTO technique(technique_id, technique_code, project_id, technique_name, description)
+           VALUES (?, ?, ?, ?, ?)""",
+        techniques,
+    )
+    connection.executemany(
+        """INSERT INTO digital_work(work_id, work_code, project_id, creator_id, title, media_type,
+                                    summary, storage_path, uploaded_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        works,
+    )
+    # 作品插入时必须是草稿。后续发布和归档依次经过现有状态触发器。
+    connection.executemany("UPDATE digital_work SET archive_status = 'published' WHERE work_id = ?", to_publish)
+    connection.executemany("UPDATE digital_work SET archive_status = 'archived' WHERE work_id = ?", to_archive)
+
+    project_order = list(catalog.projects)
+    random.shuffle(project_order)
+    event_rows = []
+    event_links = []
+    event_types = (
+        ("workshop", "传习体验"),
+        ("exhibition", "数字档案展示"),
+        ("performance", "主题展演"),
+        ("lecture", "口述分享"),
+        ("other", "课程交流"),
+    )
+    for offset in range(40):
+        eid = offset + 1
+        lead = project_order[offset]
+        partner = project_order[(offset + 40) % len(project_order)]
+        kind, label = event_types[offset % len(event_types)]
+        starts = SIMULATION_START + timedelta(days=60 + offset * 5, hours=random.choice((0, 1, 4)))
+        ends = starts + timedelta(minutes=random.choice((60, 90, 120, 150)))
+        event_rows.append((
+            eid, code("EVT", eid), f"【模拟】{lead.theme}·{label}（{eid:02d}）",
+            kind, f"【模拟场地】档案教室{1 + offset % 4}",
+            timestamp(starts), timestamp(ends), f"联合展示{lead.theme}与{partner.theme}的模拟档案。",
+        ))
+        event_links.extend(((eid, lead.project_id), (eid, partner.project_id)))
+
+    connection.executemany(
+        """INSERT INTO event(event_id, event_code, event_name, event_type, venue, starts_at, ends_at, description)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        event_rows,
+    )
+    connection.executemany("INSERT INTO event_project(event_id, project_id) VALUES (?, ?)", event_links);
