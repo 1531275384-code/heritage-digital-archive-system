@@ -23,8 +23,12 @@
 
 | 任务 | 内容与检查 | 对应知识点 | 提交信息 | Commit SHA 与 Push |
 | --- | --- | --- | --- | --- |
-| 1 | 完成需求分析，核对四种角色、授权分支、模拟数据目标和非功能要求。 | 数据库系统、数据库需求分析、事务 | `docs(design): complete system requirements analysis` | 待提交与远程核对。 |
-| 2 | 计划完成实体分析与数据字典，核对实体、字段和完整性规则。 | 实体与联系、主键和外键、实体与参照完整性 | `docs(database): define entities and data dictionary` | 待开发。 |
-| 3 | 计划完成 E-R 图和关系模式，核对字段、候选码和关系基数。 | 概念结构设计、E-R 模型、关系模式、函数依赖 | `docs(design): complete ER model and relational schema` | 待开发。 |
+| 1 | 完成需求分析，核对四种角色、三个授权状态、各模块要求和 1,317 条模拟数据目标。 | 数据库系统、数据库需求分析、事务 | `docs(design): complete system requirements analysis` | `35578bb084011af2549c9086d18d8c08d36c07ca`，已推送并核对远程 SHA。 |
+| 2 | 完成实体分析与数据字典，核对 13 张表、77 个字段、两组联合主码、16 个单列外码及一个联合外码。 | 实体与联系、主键和外键、实体与参照完整性 | `docs(database): define entities and data dictionary` | `c0240e32b4e4177e3f479a3401ccc41a55c34389`，网络错误重试后推送成功，已核对远程 SHA。 |
+| 3 | 完成 E-R 图和关系模式。字段、键及 17 条联系的结构检查通过，两个多对多联系均经关联表实现。 | 概念结构设计、E-R 模型、关系模式、函数依赖 | `docs(design): complete ER model and relational schema` | `6cbbebc4381d9cbb25dc48b3bf308999643b4477`，网络错误重试后推送成功，已核对远程 SHA。 |
 
-本阶段产物为设计文档。严格的 1NF、2NF、3NF 推导和 SQL 实现将在后续阶段完成。
+阶段一设计验收通过。每次设计提交均检查文件清单、差异空白和常见敏感信息。当前环境未找到 Mermaid CLI，交付 `erd.mmd` 源文件。等待阶段二指令，届时按实际候选码完成 1NF、2NF、3NF 的严格分析。
+
+## 【对应《数据库系统概论》知识点】
+
+数据库系统、数据库需求分析、数据模型、关系模型、E-R 模型、实体与联系、数据库概念结构设计、关系模式、主键和外键、函数依赖及完整性约束。章节以实际教材版本为准。
