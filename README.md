@@ -42,8 +42,22 @@ python --version
 python -m pip --version
 ```
 
-`requirements.txt` 当前仅含说明，步骤 0 无需安装应用依赖。
-如果 Windows 应用控制策略阻止 `pip.exe`，请继续使用 `python -m pip`。
+`requirements.txt` 当前仅含说明，SQLite 初始化使用 Python 标准库。若 Windows 应用控制策略阻止 `pip.exe`，可用 `python -m pip`。
+
+## 初始化 SQLite
+
+项目使用 SQLite 3.37 或更新版本的 `STRICT` 表。当前开发环境使用 Python 3.12.14 和 SQLite 3.53.1。
+
+```powershell
+. .\.venv\Scripts\Activate.ps1
+python scripts/init_db.py
+# 可选：另建一份用于课程实验的独立数据库
+python scripts/init_db.py --db instance/heritage-experiments.db
+```
+
+首次运行在 `instance/heritage.db` 建立 13 张核心表、6 个视图、16 个显式索引和 23 个触发器。脚本启用 WAL，在同一事务执行五份 SQL、核对对象清单并检查外键完整性。重复运行会检查已有项目库并保留数据。对于包含其他表的未登记数据库，脚本会提示另选空路径。SQLite 数据库和 WAL 文件由 Git 忽略。
+
+`db.py` 的 `connect_db()` 为每个连接启用外键和递归触发器，`write_transaction()` 提供提交与失败回滚。审批通过时，在同一事务内先保存审核再保存许可，触发器的操作日志也随事务提交。
 
 ## GitHub 版本管理
 
@@ -51,4 +65,4 @@ python -m pip --version
 
 ## 当前进度
 
-步骤 0 为开发环境与 GitHub 初始化，业务功能均为计划实现。阶段记录见 [开发进度](docs/development_progress.md)。
+已完成需求分析、概念结构设计和 SQLite 逻辑与物理实现。课程实验见 [SQL 实验](docs/sql_experiments.md)，理论分析见 [关系规范化](docs/normalization_analysis.md)，阶段提交见 [开发进度](docs/development_progress.md)。模拟数据生成与 Web 功能为后续计划。
