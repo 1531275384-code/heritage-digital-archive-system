@@ -1,0 +1,19 @@
+# 开发进度
+
+## 步骤 0 · 开发环境与 GitHub 初始化
+
+| 项目 | 记录 |
+| --- | --- |
+| 本地环境 | 2026-12-07 检查 Windows 环境。系统 `python` 别名无法运行，使用可运行的 Codex 内置 Python 3.12.14。Git 版本为 2.56.0.windows.4。 |
+| 项目目录 | `heritage_system/`。初始文件为 README、依赖清单、忽略规则、进度记录和 `instance/.gitkeep`。 |
+| Python 虚拟环境 | 已创建并在 PowerShell 激活 `.venv/`，验证 Python 3.12.14 和 `python -m pip` 25.0.1 可运行。Windows 应用控制策略阻止直接运行 `pip.exe`。本阶段无需安装应用依赖。 |
+| Git 分支与身份 | `main`。已按用户提供的信息配置并验证本仓库的提交用户名与邮箱。 |
+| GitHub 仓库配置 | 已用 GitHub CLI 2.106.1 创建 [私有仓库](https://github.com/1531275384-code/heritage-digital-archive-system)，验证仓库归属、可见性和管理员权限。通过 Git HTTPS 确认远程仓库为空，并配置为 `origin`。 |
+| 环境与文件检查 | 验证虚拟环境中的 Python、pip 和 SQLite，检查初始文件清单、空白、忽略规则及常见凭据。 |
+| 对应教材知识点 | 数据库系统概述、数据库应用程序开发环境。教材章节待按实际版本目录核对。 |
+| Commit Message | `chore: initialize project and GitHub workflow`（计划）。 |
+| Commit SHA、Push 状态 | 待完成首次提交和推送后核对。首个提交的 SHA 以提交历史为准，推送结果以远程分支为准。 |
+| 当前开发状态 | 项目文档和开发环境初始化，业务功能为计划实现。 |
+| 下一阶段 | 等待阶段一指令。计划梳理需求与授权规则，绘制 E-R 模型并推导关系模式。 |
+
+首次推送后，在项目目录用 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main` 核对提交 SHA，再用 `git status --short` 检查工作区。
