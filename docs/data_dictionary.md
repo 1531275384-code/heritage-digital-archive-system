@@ -1,0 +1,166 @@
+# 数据字典
+
+本字典约定 13 张核心表的全部字段，作为后续 SQLite 建表与测试的输入。字段类型采用 SQLite 的 `INTEGER` 和 `TEXT`。键标记 `PK` 为主码，`FK` 为外码，`UK` 为唯一性约束。多个字段标为 `PK` 时共同组成一个联合主码。
+
+- 「无」表示无默认值，字段通常由写入方提供。「自动分配」用于独立整数主码，后续采用 SQLite 自增主码避免已提交编号被自动复用。历史记录和引用使用稳定的标识。
+- 业务编号由对应前缀和六位数字组成，例如 `PRJ-000001`。编号唯一性约束在各自的表内。普通文本要求非空白时按去除首尾空白后检查。
+- 日期使用 `YYYY-MM-DD`，UTC 时间戳使用 `YYYY-MM-DD HH:MM:SS`。SQLite 以文本保存规范表示，服务校验实际日历日期和时间，数据库约束检查格式及可在行内比较的先后顺序。
+- 主码列及必填字段要求非空。候选码的备用键用 `UNIQUE` 和 `NOT NULL` 实现。可空的唯一外码 `system_user.inheritor_id` 约束非空绑定值。
+- 下表含跨表和流程规则。各规则由外码、触发器或服务事务实现的设计分工见末尾。
+
+## `region` · 地区
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `region_id` | `INTEGER` | 否 | `PK` | 自动分配 | 地区内部标识 | 正整数，由 SQLite 分配。 |
+| `region_code` | `TEXT` | 否 | `UK` | 无 | 模拟地区编号 | 形如 `RGN-000001`，表内唯一。 |
+| `region_name` | `TEXT` | 否 | — | 无 | 地区显示名称 | 非空白。 |
+| `region_level` | `TEXT` | 否 | — | 无 | 地区层级 | 枚举 `province`、`city`、`county`。 |
+| `parent_id` | `INTEGER` | 是 | `FK` | `NULL` | 上一级地区标识 | 引用 `region.region_id`。仅省级地区可为空，市与区县必须分别引用省与市。 |
+
+## `ich_project` · 非遗项目
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `project_id` | `INTEGER` | 否 | `PK` | 自动分配 | 非遗项目内部标识 | 正整数，由 SQLite 分配。 |
+| `project_code` | `TEXT` | 否 | `UK` | 无 | 模拟项目编号 | 形如 `PRJ-000001`，表内唯一。 |
+| `project_name` | `TEXT` | 否 | — | 无 | 项目名称 | 非空白。 |
+| `region_id` | `INTEGER` | 否 | `FK` | 无 | 项目所属地区 | 引用 `region.region_id`。必有一个所属地区。 |
+| `category` | `TEXT` | 否 | — | 无 | 项目类别 | 非空白，使用统一的模拟类别名称。 |
+| `description` | `TEXT` | 是 | — | `NULL` | 项目介绍 | 有值时为非空白文本。 |
+
+## `inheritor` · 传承人
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `inheritor_id` | `INTEGER` | 否 | `PK` | 自动分配 | 传承人内部标识 | 正整数，由 SQLite 分配。 |
+| `inheritor_code` | `TEXT` | 否 | `UK` | 无 | 模拟传承人编号 | 形如 `IHR-000001`，表内唯一。 |
+| `full_name` | `TEXT` | 否 | — | 无 | 模拟姓名 | 非空白，允许重名。 |
+| `biography` | `TEXT` | 是 | — | `NULL` | 传承经历简介 | 有值时为非空白文本。 |
+
+## `project_inheritor` · 项目与传承人关联
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `project_id` | `INTEGER` | 否 | `PK, FK` | 无 | 关联的项目 | 引用 `ich_project.project_id`。联合主码第 1 列。 |
+| `inheritor_id` | `INTEGER` | 否 | `PK, FK` | 无 | 关联的传承人 | 引用 `inheritor.inheritor_id`。联合主码第 2 列。 |
+| `participation_role` | `TEXT` | 否 | — | 无 | 传承人在该项目中的职责 | 非空白。 |
+
+## `technique` · 传统技艺
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `technique_id` | `INTEGER` | 否 | `PK` | 自动分配 | 技艺内部标识 | 正整数，由 SQLite 分配。 |
+| `technique_code` | `TEXT` | 否 | `UK` | 无 | 模拟技艺编号 | 形如 `TEC-000001`，表内唯一。 |
+| `project_id` | `INTEGER` | 否 | `FK` | 无 | 技艺所属项目 | 引用 `ich_project.project_id`。必有一个所属项目。 |
+| `technique_name` | `TEXT` | 否 | — | 无 | 技艺名称 | 非空白。 |
+| `description` | `TEXT` | 是 | — | `NULL` | 工序或技艺简介 | 有值时为非空白文本。 |
+
+## `digital_work` · 非遗数字作品
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `work_id` | `INTEGER` | 否 | `PK` | 自动分配 | 作品内部标识 | 正整数，由 SQLite 分配。 |
+| `work_code` | `TEXT` | 否 | `UK` | 无 | 模拟作品编号 | 形如 `WRK-000001`，表内唯一。 |
+| `project_id` | `INTEGER` | 否 | `FK` | 无 | 作品所属项目 | 引用 `ich_project.project_id`。与 `creator_id` 共同构成关联表的联合外码第 1 列。 |
+| `creator_id` | `INTEGER` | 否 | `FK` | 无 | 作品创作者 | 引用 `inheritor.inheritor_id`。与 `project_id` 共同构成关联表的联合外码第 2 列。 |
+| `title` | `TEXT` | 否 | — | 无 | 作品标题 | 非空白。 |
+| `media_type` | `TEXT` | 否 | — | 无 | 作品媒体类型 | 枚举 `image`、`audio`、`video`、`document`。 |
+| `summary` | `TEXT` | 否 | — | 无 | 作品内容摘要 | 非空白。 |
+| `storage_path` | `TEXT` | 否 | — | 无 | 受控媒体根目录下的相对路径 | 非空白，由服务校验路径与文件访问权限。 |
+| `archive_status` | `TEXT` | 否 | — | `'draft'` | 作品归档状态 | 枚举 `draft`、`published`、`archived`。 |
+| `uploaded_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 上传档案的 UTC 时刻 | 合法 UTC 时间。 |
+
+## `event` · 传承活动
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `event_id` | `INTEGER` | 否 | `PK` | 自动分配 | 活动内部标识 | 正整数，由 SQLite 分配。 |
+| `event_code` | `TEXT` | 否 | `UK` | 无 | 模拟活动编号 | 形如 `EVT-000001`，表内唯一。 |
+| `event_name` | `TEXT` | 否 | — | 无 | 活动名称 | 非空白。 |
+| `event_type` | `TEXT` | 否 | — | 无 | 活动类别 | 枚举 `workshop`、`exhibition`、`performance`、`lecture`、`other`。 |
+| `venue` | `TEXT` | 否 | — | 无 | 活动地点或场馆名称 | 非空白。 |
+| `starts_at` | `TEXT` | 否 | — | 无 | 活动开始 UTC 时刻 | 合法 UTC 时间。 |
+| `ends_at` | `TEXT` | 否 | — | 无 | 活动结束 UTC 时刻 | 合法 UTC 时间，且不早于 `starts_at`。 |
+| `description` | `TEXT` | 是 | — | `NULL` | 活动介绍 | 有值时为非空白文本。 |
+
+## `event_project` · 活动与非遗项目关联
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `event_id` | `INTEGER` | 否 | `PK, FK` | 无 | 参加关联的活动 | 引用 `event.event_id`。联合主码第 1 列。 |
+| `project_id` | `INTEGER` | 否 | `PK, FK` | 无 | 活动所涉及的项目 | 引用 `ich_project.project_id`。联合主码第 2 列。 |
+
+## `system_user` · 系统用户
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `user_id` | `INTEGER` | 否 | `PK` | 自动分配 | 系统账号内部标识 | 正整数，由 SQLite 分配。 |
+| `username` | `TEXT` | 否 | `UK` | 无 | 登录名 | 服务规范化为小写，3 至 32 个 ASCII 字母、数字或下划线。 |
+| `password_hash` | `TEXT` | 否 | — | 无 | 密码哈希 | 非空白，存储应用生成的完整安全哈希串。 |
+| `role` | `TEXT` | 否 | — | 无 | 角色 | 枚举 `admin`、`inheritor`、`expert`、`user`。 |
+| `inheritor_id` | `INTEGER` | 是 | `FK, UK` | `NULL` | 账号绑定的传承人 | 引用 `inheritor.inheritor_id`。仅 `inheritor` 角色必填。其他角色为空。非空值唯一。 |
+| `is_active` | `INTEGER` | 否 | — | `1` | 账号启用状态 | 枚举 `0`（停用）、`1`（启用）。 |
+| `created_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 账号建立 UTC 时刻 | 合法 UTC 时间。 |
+
+## `authorization_application` · 作品授权申请
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `application_id` | `INTEGER` | 否 | `PK` | 自动分配 | 申请内部标识 | 正整数，由 SQLite 分配。 |
+| `application_no` | `TEXT` | 否 | `UK` | 无 | 模拟申请编号 | 形如 `APP-000001`，表内唯一。 |
+| `applicant_id` | `INTEGER` | 否 | `FK` | 无 | 提交申请的账号 | 引用 `system_user.user_id`。提交时须为启用的 `user`。 |
+| `work_id` | `INTEGER` | 否 | `FK` | 无 | 申请所针对的作品 | 引用 `digital_work.work_id`。提交时作品须为 `published`。 |
+| `purpose` | `TEXT` | 否 | — | 无 | 用途说明 | 非空白。 |
+| `usage_scope` | `TEXT` | 否 | — | 无 | 使用范围与限制 | 非空白，许可引用此范围。 |
+| `requested_start_on` | `TEXT` | 否 | — | 无 | 请求使用起始日期 | 合法日期，含起始日。 |
+| `requested_end_on` | `TEXT` | 否 | — | 无 | 请求使用结束日期 | 合法日期，含结束日，且不早于 `requested_start_on`。 |
+| `submitted_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 提交申请的 UTC 时刻 | 合法 UTC 时间。 |
+
+## `review_record` · 最终审核记录
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `application_id` | `INTEGER` | 否 | `PK, FK` | 无 | 被最终审核的申请标识 | 引用 `authorization_application.application_id`。同时为主码和外码，每个申请至多一条记录。 |
+| `reviewer_id` | `INTEGER` | 否 | `FK` | 无 | 作出最终决定的专家账号 | 引用 `system_user.user_id`。审核时须为启用的 `expert`。 |
+| `decision` | `TEXT` | 否 | — | 无 | 最终审核决定 | 枚举 `approved`、`rejected`。 |
+| `review_note` | `TEXT` | 否 | — | 无 | 审核意见或驳回原因 | 非空白，记录决定依据。 |
+| `reviewed_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 最终审核 UTC 时刻 | 合法 UTC 时间，且不早于申请提交时刻。 |
+
+## `license_record` · 授权许可记录
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `license_id` | `INTEGER` | 否 | `PK` | 自动分配 | 许可内部标识 | 正整数，由 SQLite 分配。 |
+| `application_id` | `INTEGER` | 否 | `FK, UK` | 无 | 获准的申请标识 | 引用 `authorization_application.application_id`。每申请至多一条许可，且须存在通过审核。 |
+| `license_no` | `TEXT` | 否 | `UK` | 无 | 模拟许可编号 | 形如 `LIC-000001`，表内唯一。 |
+| `valid_from` | `TEXT` | 否 | — | 无 | 许可生效日期 | 含当日，须在申请期间内且不早于发证 UTC 日期。 |
+| `valid_until` | `TEXT` | 否 | — | 无 | 许可到期日期 | 含当日，须在申请期间内且不早于 `valid_from`。 |
+| `issued_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 发证 UTC 时刻 | 合法 UTC 时间，且不早于审核时刻。 |
+
+## `operation_log` · 系统操作日志
+
+| 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `log_id` | `INTEGER` | 否 | `PK` | 自动分配 | 操作日志内部标识 | 正整数，由 SQLite 分配。 |
+| `actor_id` | `INTEGER` | 否 | `FK` | 无 | 承担责任的账号 | 引用 `system_user.user_id`。自动发证的责任账号为触发发证的审核专家。 |
+| `action` | `TEXT` | 否 | — | 无 | 操作代码 | 非空白，由服务分配，如 `work.publish` 或 `license.issue`。 |
+| `target_type` | `TEXT` | 是 | — | `NULL` | 操作对象类型 | 与 `target_key` 同为空或同非空。非空时取本模型其他 12 个实体之一的表名。 |
+| `target_key` | `TEXT` | 是 | — | `NULL` | 操作对象主码的文本形式 | 与 `target_type` 同为空或同非空。单列主码用十进制文本，联合主码按主码列顺序用冒号连接。 |
+| `detail` | `TEXT` | 是 | — | `NULL` | 日志摘要 | 只写必要的操作信息，省略凭据、敏感资料与受保护存储路径。 |
+| `occurred_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 操作发生 UTC 时刻 | 合法 UTC 时间。 |
+
+## 跨表约束与生命周期
+
+| 规则 | 设计分工 |
+| --- | --- |
+| 外码与删除 | 每个连接启用 `PRAGMA foreign_keys = ON`。采用稳定的不可改主码，计划使用 `ON UPDATE RESTRICT`。一般用 `ON DELETE RESTRICT` 保留父记录。两张关联表到各自主体的外码可用 `ON DELETE CASCADE` 清除纯关联，经作品引用的项目与传承人组合由联合外码限制删除。 |
+| 地区层级 | 行内检查是否允许父项。外码校验父项存在，跨行检查保证市的父项为省、区县的父项为市。地区层级创建后固定，按层级向上引用可排除循环。 |
+| 作品创作关系 | 联合外码 `digital_work(project_id, creator_id)` 引用 `project_inheritor(project_id, inheritor_id)`。系统同时检查操作者为对应传承人。作品从草稿发布，之后可归档。发布后的来源、文件和创作者保持稳定。 |
+| 申请、角色和时间 | 服务校验账号启用、角色、作品发布状态和提交期限。已提交的申请保留用途、范围和申请期限，用于解释历史许可。跨表先后顺序由服务或触发器检查。 |
+| 最终审核与发证 | 审核的主码及许可的申请唯一外码分别防止重复。许可写入前校验审核通过、期限和发证时刻。服务事务在通过时同时写入审核、许可和成功日志。最终审核、许可与操作日志按历史记录保护，不开放修改与删除。 |
+| 责任人与审计对象 | 责任账号由外码保护。审计对象可跨多种实体，因此对象类型与主码文本作为历史定位信息。服务检查二者配对及格式，日志不依赖这些对象永久存在。 |
+
+## 【对应《数据库系统概论》知识点】
+
+数据库系统、数据库需求分析、数据模型、关系模型、E-R 模型、实体与联系、数据库概念结构设计、关系模式、主键和外键、实体完整性、参照完整性及用户定义完整性。章节以实际教材版本为准。
