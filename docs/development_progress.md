@@ -18,3 +18,13 @@
 | 下一阶段 | 等待阶段一指令。计划梳理需求与授权规则，绘制 E-R 模型并推导关系模式。 |
 
 以后每次推送后，在项目目录用 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main` 核对提交 SHA，再用 `git status --short` 检查工作区。
+
+## 阶段一 · 需求分析与数据库概念结构设计
+
+| 任务 | 内容与检查 | 对应知识点 | 提交信息 | Commit SHA 与 Push |
+| --- | --- | --- | --- | --- |
+| 1 | 完成需求分析，核对四种角色、授权分支、模拟数据目标和非功能要求。 | 数据库系统、数据库需求分析、事务 | `docs(design): complete system requirements analysis` | 待提交与远程核对。 |
+| 2 | 计划完成实体分析与数据字典，核对实体、字段和完整性规则。 | 实体与联系、主键和外键、实体与参照完整性 | `docs(database): define entities and data dictionary` | 待开发。 |
+| 3 | 计划完成 E-R 图和关系模式，核对字段、候选码和关系基数。 | 概念结构设计、E-R 模型、关系模式、函数依赖 | `docs(design): complete ER model and relational schema` | 待开发。 |
+
+本阶段产物为设计文档。严格的 1NF、2NF、3NF 推导和 SQL 实现将在后续阶段完成。
