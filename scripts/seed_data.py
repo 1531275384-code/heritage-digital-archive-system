@@ -4,8 +4,6 @@ import argparse
 from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-import hashlib
-import json
 from pathlib import Path
 import random
 import secrets
@@ -17,11 +15,15 @@ from tempfile import NamedTemporaryFile
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from db import DEFAULT_DB_PATH, connect_db, write_transaction
+from db import DEFAULT_DB_PATH, PROJECT_ROOT, connect_db, write_transaction
 from scripts.init_db import initialize
+from scripts.seed_validation import (
+    DEMO_ROLES, MARKER_ACTION, SEED, TARGET_COUNTS, TARGET_STATES, DataReport,
+    dataset_digest, row_counts, verify_data, write_report,
+)
 
 
-SEED = 2026
+DEFAULT_REPORT = PROJECT_ROOT / "docs" / "seed_data_report.md"
 SIMULATION_START = datetime(2026, 1, 5, 9, tzinfo=timezone.utc)
 CATEGORY_THEMES = {
     "传统技艺": ("云箔编结", "灯笺拓印", "竹络细编"),
@@ -81,7 +83,7 @@ def generate_regions(connection: sqlite3.Connection) -> list[int]:
 
 def generate_catalog(connection: sqlite3.Connection) -> Catalog:
     """生成地区、项目、100 名虚构传承人与 150 条参与关系。"""
-    random.seed(2026)
+    random.seed(SEED)
     region_ids = generate_regions(connection)
     random.shuffle(region_ids)
     categories = tuple(CATEGORY_THEMES)
@@ -221,15 +223,6 @@ def generate_resources(connection: sqlite3.Connection, catalog: Catalog) -> None
     connection.executemany("INSERT INTO event_project(event_id, project_id) VALUES (?, ?)", event_links)
 
 
-DEMO_ROLES = {"admin": 1, "expert": 3, "inheritor": 4, "user": 4}
-TARGET_COUNTS = {
-    "region": 15, "ich_project": 50, "inheritor": 100, "project_inheritor": 150,
-    "technique": 150, "digital_work": 200, "event": 40, "event_project": 80,
-    "system_user": 12, "authorization_application": 100, "review_record": 70,
-    "license_record": 50, "operation_log": 300,
-}
-TARGET_STATES = {"pending": 30, "approved": 50, "rejected": 20}
-MARKER_ACTION = "demo.seed_marker.v1"
 MARKER_TIME = timestamp(SIMULATION_START + timedelta(days=360))
 APPLICATION_NOTES = (
     ("课堂教学", "校内课堂中限次展示，注明非遗档案课程来源"),
@@ -249,7 +242,7 @@ class DemoAccount:
 @dataclass(frozen=True)
 class SeedResult:
     credentials_file: Path
-    counts: dict[str, int]
+    report: DataReport
 
 
 def generate_users(connection: sqlite3.Connection) -> list[DemoAccount]:
@@ -375,28 +368,6 @@ def generate_audit_log(connection: sqlite3.Connection) -> None:
         )
 
 
-def row_counts(connection: sqlite3.Connection) -> dict[str, int]:
-    return {table: connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0] for table in TARGET_COUNTS}
-
-
-def dataset_digest(connection: sqlite3.Connection, *, include_hashes: bool = False) -> str:
-    """按主码顺序编码数据。业务指纹跳过账号哈希和本地所有权标记。"""
-    result = hashlib.sha256()
-    for table in TARGET_COUNTS:
-        # 标识符只来自固定表名与列名。业务值继续用参数绑定。
-        columns = ("user_id, username, role, inheritor_id, is_active, created_at"
-                   if table == "system_user" and not include_hashes else "*")
-        order = "1, 2" if table in ("project_inheritor", "event_project") else "1"
-        if table == "operation_log":
-            rows = connection.execute(f"SELECT {columns} FROM {table} WHERE action <> ? ORDER BY {order}", (MARKER_ACTION,))
-        else:
-            rows = connection.execute(f"SELECT {columns} FROM {table} ORDER BY {order}")
-        for row in rows:
-            payload = json.dumps([table, list(row)], ensure_ascii=False, separators=(",", ":"))
-            result.update(payload.encode("utf-8") + b"\n")
-    return result.hexdigest()
-
-
 def clear_verified_demo(connection: sqlite3.Connection, existing: dict[str, int]) -> None:
     """只清理内容仍与模拟数据标记一致的数据库，不改写任何结构。"""
     markers = connection.execute(
@@ -476,29 +447,57 @@ def seed_database(database: Path, *, reset: bool = False) -> SeedResult:
                     "INSERT INTO operation_log(action, detail, occurred_at) VALUES (?, ?, ?)",
                     (MARKER_ACTION, dataset_digest(connection, include_hashes=True), MARKER_TIME),
                 )
-                counts = row_counts(connection)
-                if counts != TARGET_COUNTS or connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
-                    raise RuntimeError("模拟数据数量或参照完整性校验失败。")
+                report = verify_data(connection)
                 credentials = save_credentials(database, accounts)
         except BaseException:
             if credentials is not None:
                 credentials.unlink(missing_ok=True)
             raise
-    return SeedResult(credentials, counts)
+    return SeedResult(credentials, report)
+
+
+def verify_database(database: Path) -> DataReport:
+    if not database.is_file():
+        raise RuntimeError("未找到数据库，请先生成模拟数据。")
+    with closing(connect_db(database)) as connection:
+        connection.execute("PRAGMA query_only = ON")
+        connection.execute("BEGIN")
+        return verify_data(connection)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="生成非遗课程设计用的 SQLite 模拟数据。")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="SQLite 数据库文件")
-    parser.add_argument("--reset", action="store_true", help="重置内容未被修改的完整模拟库")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reset", action="store_true", help="重置内容未被修改的完整模拟库")
+    mode.add_argument("--verify-only", action="store_true", help="仅校验现有数据")
+    parser.add_argument("--report", type=Path, help="可选的 Markdown 验收报告路径")
     args = parser.parse_args()
+    database = args.db.expanduser().resolve()
+    report_path = args.report.expanduser().resolve() if args.report else (
+        DEFAULT_REPORT if database == DEFAULT_DB_PATH else None
+    )
+    if report_path is not None and (report_path == database or report_path.suffix.lower() != ".md"):
+        parser.error("--report 必须指向独立的 .md 文件。")
     try:
-        result = seed_database(args.db.expanduser().resolve(), reset=args.reset)
+        if args.verify_only:
+            report = verify_database(database)
+            print(f"模拟数据校验通过，共 {sum(report.counts.values())} 条。")
+        else:
+            result = seed_database(database, reset=args.reset)
+            report = result.report
+            print(f"模拟数据写入并校验完成，共 {sum(report.counts.values())} 条。")
+            print(f"本机演示账号文件：{result.credentials_file}")
     except (OSError, RuntimeError, sqlite3.Error) as error:
-        print(f"模拟数据生成失败：{error}", file=sys.stderr)
+        print(f"模拟数据操作失败：{error}", file=sys.stderr)
         return 1
-    print(f"模拟数据写入完成，共 {sum(result.counts.values())} 条。")
-    print(f"本机演示账号文件：{result.credentials_file}")
+    if report_path is not None:
+        try:
+            write_report(report_path, report)
+        except OSError as error:
+            print(f"数据库校验通过，报告写入失败：{error}。可用 --verify-only 重新生成报告。", file=sys.stderr)
+            return 1
+        print(f"验收报告：{report_path}")
     return 0
 
 

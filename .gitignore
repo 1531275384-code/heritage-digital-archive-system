@@ -11,6 +11,8 @@ instance/*.sqlite3*
 *.log
 backups/
 uploads/
+exports/
+*.csv
 .pytest_cache/
 .coverage
 htmlcov/

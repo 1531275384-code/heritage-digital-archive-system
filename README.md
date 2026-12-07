@@ -42,7 +42,7 @@ python --version
 python -m pip --version
 ```
 
-`requirements.txt` 当前仅含说明，SQLite 初始化使用 Python 标准库。若 Windows 应用控制策略阻止 `pip.exe`，可用 `python -m pip`。
+SQLite 初始化使用 Python 标准库。模拟账号使用 Werkzeug 生成安全哈希，在激活虚拟环境后运行 `python -m pip install -r requirements.txt` 安装依赖。
 
 ## 初始化 SQLite
 
@@ -59,10 +59,26 @@ python scripts/init_db.py --db instance/heritage-experiments.db
 
 `db.py` 的 `connect_db()` 为每个连接启用外键和递归触发器，`write_transaction()` 提供提交与失败回滚。审批通过时，在同一事务内先保存审核再保存许可，触发器的操作日志也随事务提交。
 
+## 生成、复核和导出模拟数据
+
+在项目根目录激活 Python 3.12 或更新版本的虚拟环境后运行。
+
+```powershell
+python scripts/seed_data.py
+python scripts/seed_data.py --verify-only
+python scripts/export_data.py
+```
+
+生成器固定业务随机种子 2026，默认拒绝对已有数据重复生成。`python scripts/seed_data.py --reset` 只接受内容仍与生成标记一致的完整模拟库，保留表、视图、索引和触发器。清理、生成与验证都在同一事务中进行。需要独立试验时可用 `--db instance/heritage-experiments.db`。
+
+随机口令和哈希不随业务随机种子固定。每次成功生成或重置后，程序显示新账号文件的本机路径，口令以最新文件为准。账号文件、数据库和 `exports/` 内的 CSV 均由 Git 忽略。[模拟演示账号](docs/demo_accounts.example.md)
+
+默认数据库会生成 [数据验收报告](docs/seed_data_report.md)。导出使用 UTF-8 CSV 和明确的字段清单，排除口令哈希、受保护媒体路径和内部日志详情。CSV 导出可用 `--output-dir` 指定本地目录。
+
 ## GitHub 版本管理
 
 目标仓库为 `heritage-digital-archive-system`，主分支为 `main`。每个独立任务通过测试后，检查工作区与差异，明确暂存文件，提交并推送，再比对本地与远程提交 SHA。虚拟环境、真实凭据、运行时 SQLite 文件和本地日志应保留在本地。
 
 ## 当前进度
 
-已完成需求分析、概念结构设计和 SQLite 逻辑与物理实现。课程实验见 [SQL 实验](docs/sql_experiments.md)，理论分析见 [关系规范化](docs/normalization_analysis.md)，阶段提交见 [开发进度](docs/development_progress.md)。模拟数据生成与 Web 功能为后续计划。
+已完成需求分析、概念结构设计、SQLite 逻辑与物理实现和模拟数据生成。课程实验见 [SQL 实验](docs/sql_experiments.md)，理论分析见 [关系规范化](docs/normalization_analysis.md)，阶段提交见 [开发进度](docs/development_progress.md)。Web 功能为后续计划。
