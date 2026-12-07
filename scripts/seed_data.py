@@ -1,9 +1,24 @@
 """为课程设计生成明确标注为模拟的非遗档案。"""
 
-from dataclasses import dataclass
+import argparse
+from contextlib import closing
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+from pathlib import Path
 import random
+import secrets
 import sqlite3
+import sys
+from tempfile import NamedTemporaryFile
+
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from db import DEFAULT_DB_PATH, connect_db, write_transaction
+from scripts.init_db import initialize
 
 
 SEED = 2026
@@ -112,7 +127,6 @@ def generate_catalog(connection: sqlite3.Connection) -> Catalog:
     return Catalog(tuple(projects), assignments)
 
 
-
 def timestamp(value: datetime) -> str:
     """与 SQLite 字典约定一致，输出无时区后缀的 UTC 时间。"""
     return value.strftime("%Y-%m-%d %H:%M:%S")
@@ -204,4 +218,289 @@ def generate_resources(connection: sqlite3.Connection, catalog: Catalog) -> None
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
         event_rows,
     )
-    connection.executemany("INSERT INTO event_project(event_id, project_id) VALUES (?, ?)", event_links);
+    connection.executemany("INSERT INTO event_project(event_id, project_id) VALUES (?, ?)", event_links)
+
+
+DEMO_ROLES = {"admin": 1, "expert": 3, "inheritor": 4, "user": 4}
+TARGET_COUNTS = {
+    "region": 15, "ich_project": 50, "inheritor": 100, "project_inheritor": 150,
+    "technique": 150, "digital_work": 200, "event": 40, "event_project": 80,
+    "system_user": 12, "authorization_application": 100, "review_record": 70,
+    "license_record": 50, "operation_log": 300,
+}
+TARGET_STATES = {"pending": 30, "approved": 50, "rejected": 20}
+MARKER_ACTION = "demo.seed_marker.v1"
+MARKER_TIME = timestamp(SIMULATION_START + timedelta(days=360))
+APPLICATION_NOTES = (
+    ("课堂教学", "校内课堂中限次展示，注明非遗档案课程来源"),
+    ("展览导览", "模拟展厅内循环展示，排除线上公开发布"),
+    ("研究摘要", "仅供课程研究和非营利汇报中的节选"),
+    ("传习训练", "在指定的学生传习小组内使用"),
+    ("社团交流", "仅限校内交流活动的现场播放"),
+)
+
+
+@dataclass(frozen=True)
+class DemoAccount:
+    username: str
+    secret: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class SeedResult:
+    credentials_file: Path
+    counts: dict[str, int]
+
+
+def generate_users(connection: sqlite3.Connection) -> list[DemoAccount]:
+    """为课程账号创建独立随机口令，数据库只接收带盐 scrypt 哈希。"""
+    from werkzeug.security import generate_password_hash
+
+    profiles = iter(random.sample(
+        [row[0] for row in connection.execute("SELECT inheritor_id FROM inheritor ORDER BY inheritor_id")],
+        DEMO_ROLES["inheritor"],
+    ))
+    rows = []
+    credentials = []
+    created_at = timestamp(SIMULATION_START - timedelta(days=30))
+    for role, number in DEMO_ROLES.items():
+        for index in range(1, number + 1):
+            username = f"demo_{role}{index:02d}"
+            secret = secrets.token_urlsafe(18)
+            credentials.append(DemoAccount(username, secret))
+            rows.append((
+                len(rows) + 1, username, generate_password_hash(secret, method="scrypt"),
+                role, next(profiles) if role == "inheritor" else None, created_at,
+            ))
+    connection.executemany(
+        """INSERT INTO system_user(user_id, username, password_hash, role, inheritor_id, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        rows,
+    )
+    return credentials
+
+
+def generate_authorizations(connection: sqlite3.Connection) -> None:
+    """先插入所有申请，然后写审核和许可。同一事务保证通过记录有许可。"""
+    def users_with_role(role: str) -> list[int]:
+        return [row[0] for row in connection.execute(
+            "SELECT user_id FROM system_user WHERE role = ? AND is_active = 1 ORDER BY user_id", (role,),
+        )]
+
+    applicants = users_with_role("user")
+    experts = users_with_role("expert")
+    eligible = [row[0] for row in connection.execute(
+        "SELECT work_id FROM digital_work WHERE archive_status = 'published' ORDER BY work_id"
+    )]
+    sampled_works = random.sample(eligible, 75)
+    work_ids = sampled_works + random.choices(sampled_works, k=25)
+    states = [state for state, n in TARGET_STATES.items() for _ in range(n)]
+    random.shuffle(states)
+
+    applications = []
+    reviews = []
+    licenses = []
+    for idx, (work_id, state) in enumerate(zip(work_ids, states, strict=True)):
+        aid = idx + 1
+        submitted = SIMULATION_START + timedelta(days=60 + idx, hours=random.randrange(7))
+        start = submitted.date() + timedelta(days=random.randint(4, 21))
+        end = start + timedelta(days=random.choice((20, 35, 60, 90, 180, 300)))
+        purpose, scope = random.choice(APPLICATION_NOTES)
+        applications.append((
+            aid, code("APP", aid), applicants[idx % len(applicants)], work_id,
+            purpose, scope, start.isoformat(), end.isoformat(), timestamp(submitted),
+        ))
+        if state == "pending":
+            continue
+
+        reviewed = submitted + timedelta(hours=random.randint(6, 54))
+        note = ("模拟通过：用途与课程演示范围相符。" if state == "approved" else
+                random.choice(("模拟驳回：使用范围过宽。", "模拟驳回：展示对象需进一步明确。")))
+        reviews.append((aid, experts[len(reviews) % len(experts)], state, note, timestamp(reviewed)))
+        if state == "approved":
+            lid = len(licenses) + 1
+            valid_from = start + timedelta(days=random.randint(0, 3))
+            valid_until = end - timedelta(days=random.randint(0, 7))
+            licenses.append((
+                lid, aid, code("LIC", lid), valid_from.isoformat(), valid_until.isoformat(),
+                timestamp(reviewed + timedelta(minutes=15)),
+            ))
+
+    connection.executemany(
+        """INSERT INTO authorization_application(
+               application_id, application_no, applicant_id, work_id, purpose, usage_scope,
+               requested_start_on, requested_end_on, submitted_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        applications,
+    )
+    connection.executemany(
+        """INSERT INTO review_record(application_id, reviewer_id, decision, review_note, reviewed_at)
+           VALUES (?, ?, ?, ?, ?)""",
+        reviews,
+    )
+    connection.executemany(
+        """INSERT INTO license_record(license_id, application_id, license_no, valid_from, valid_until, issued_at)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        licenses,
+    )
+
+
+def generate_audit_log(connection: sqlite3.Connection) -> None:
+    """保留授权触发器产生的 220 行，再补 79 行档案操作。"""
+    if connection.execute("SELECT count(*) FROM operation_log").fetchone()[0] != 220:
+        raise RuntimeError("授权触发器应已生成 220 条日志，请检查数据库版本。")
+    admin_id = connection.execute(
+        "SELECT user_id FROM system_user WHERE role = 'admin' ORDER BY user_id LIMIT 1"
+    ).fetchone()[0]
+
+    before_upload = timestamp(SIMULATION_START - timedelta(days=1))
+    scheduled = timestamp(SIMULATION_START + timedelta(days=30))
+    # 查询从已插入的对象取标识，复合键沿用数据字典的冒号编码。
+    sources = (
+        ("project.register", "ich_project", "SELECT project_id, ? FROM ich_project ORDER BY project_id LIMIT 15", (before_upload,)),
+        ("work.publish", "digital_work", """SELECT work_id, datetime(uploaded_at, '+1 hour')
+            FROM digital_work WHERE archive_status IN ('published', 'archived') ORDER BY work_id LIMIT 20""", ()),
+        ("technique.record", "technique", "SELECT technique_id, ? FROM technique ORDER BY technique_id LIMIT 10", (before_upload,)),
+        ("event.schedule", "event", "SELECT event_id, datetime(starts_at, '-14 days') FROM event ORDER BY event_id LIMIT 10", ()),
+        ("event.link_project", "event_project", """SELECT event_id || ':' || project_id, ?
+            FROM event_project ORDER BY event_id, project_id LIMIT 10""", (scheduled,)),
+        ("project.link_inheritor", "project_inheritor", """SELECT project_id || ':' || inheritor_id, ?
+            FROM project_inheritor ORDER BY project_id, inheritor_id LIMIT 10""", (before_upload,)),
+        ("user.create", "system_user", "SELECT user_id, created_at FROM system_user ORDER BY user_id LIMIT 4", ()),
+    )
+    for action, target_type, query, parameters in sources:
+        connection.executemany(
+            "INSERT INTO operation_log(actor_id, action, target_type, target_key, occurred_at) VALUES (?, ?, ?, ?, ?)",
+            [(admin_id, action, target_type, str(row[0]), row[1]) for row in connection.execute(query, parameters)],
+        )
+
+
+def row_counts(connection: sqlite3.Connection) -> dict[str, int]:
+    return {table: connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0] for table in TARGET_COUNTS}
+
+
+def dataset_digest(connection: sqlite3.Connection, *, include_hashes: bool = False) -> str:
+    """按主码顺序编码数据。业务指纹跳过账号哈希和本地所有权标记。"""
+    result = hashlib.sha256()
+    for table in TARGET_COUNTS:
+        # 标识符只来自固定表名与列名。业务值继续用参数绑定。
+        columns = ("user_id, username, role, inheritor_id, is_active, created_at"
+                   if table == "system_user" and not include_hashes else "*")
+        order = "1, 2" if table in ("project_inheritor", "event_project") else "1"
+        if table == "operation_log":
+            rows = connection.execute(f"SELECT {columns} FROM {table} WHERE action <> ? ORDER BY {order}", (MARKER_ACTION,))
+        else:
+            rows = connection.execute(f"SELECT {columns} FROM {table} ORDER BY {order}")
+        for row in rows:
+            payload = json.dumps([table, list(row)], ensure_ascii=False, separators=(",", ":"))
+            result.update(payload.encode("utf-8") + b"\n")
+    return result.hexdigest()
+
+
+def clear_verified_demo(connection: sqlite3.Connection, existing: dict[str, int]) -> None:
+    """只清理内容仍与模拟数据标记一致的数据库，不改写任何结构。"""
+    markers = connection.execute(
+        "SELECT actor_id, target_type, target_key, occurred_at, detail FROM operation_log WHERE action = ?",
+        (MARKER_ACTION,),
+    ).fetchall()
+    if existing != TARGET_COUNTS or len(markers) != 1:
+        raise RuntimeError("无法确认只含本程序生成的模拟数据。已取消重置，请改用空数据库。")
+    marker = markers[0]
+    if tuple(marker[:4]) != (None, None, None, MARKER_TIME) or marker[4] != dataset_digest(connection, include_hashes=True):
+        raise RuntimeError("模拟库内容已修改或包含其他数据。已取消重置，请改用空数据库。")
+
+    # 日志、审核等生产触发器会拒绝删除。仅在此专用连接清理时暂停，
+    # SQLite 外键仍生效，表结构和触发器定义均保留。
+    trigger_option = getattr(sqlite3, "SQLITE_DBCONFIG_ENABLE_TRIGGER", None)
+    if trigger_option is None or not hasattr(connection, "setconfig"):
+        raise RuntimeError("安全重置模拟库需要 Python 3.12 或更新版本。")
+    original_setting = connection.getconfig(trigger_option)
+    connection.setconfig(trigger_option, False)
+    try:
+        for table in (
+            "operation_log", "review_record", "license_record", "authorization_application",
+            "system_user", "event_project", "event", "digital_work", "technique",
+            "project_inheritor", "inheritor", "ich_project",
+        ):
+            connection.execute(f"DELETE FROM {table}")
+        # 地区的自引用采用 RESTRICT。先删县，再删市和省。
+        connection.executemany("DELETE FROM region WHERE region_level = ?", (("county",), ("city",), ("province",)))
+    finally:
+        connection.setconfig(trigger_option, original_setting)
+
+
+def save_credentials(database: Path, accounts: list[DemoAccount]) -> Path:
+    """每次生成单独的 Git 忽略文件，保留旧文件直到新事务提交。"""
+    destination = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n", delete=False,
+            dir=database.parent, prefix=f".env.demo-{database.stem}-", suffix=".local",
+        ) as output:
+            destination = Path(output.name)
+            output.write("# 仅限本机非遗课程演示。以下值是各用户名对应的登录口令。\n")
+            for account in accounts:
+                output.write(f"{account.username.upper()}={account.secret}\n")
+    except BaseException:
+        if destination is not None:
+            destination.unlink(missing_ok=True)
+        raise
+    return destination
+
+
+def seed_database(database: Path, *, reset: bool = False) -> SeedResult:
+    initialize(database)
+    with closing(connect_db(database)) as connection:
+        credentials = None
+        try:
+            with write_transaction(connection):
+                tables = {row[0] for row in connection.execute(
+                    "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT GLOB 'sqlite_*'"
+                )}
+                if tables != set(TARGET_COUNTS):
+                    raise RuntimeError("目标库包含非预期数据表，请使用独立的课程演示库。")
+                existing = row_counts(connection)
+                if any(existing.values()):
+                    if not reset:
+                        raise RuntimeError("数据库已有数据。确认要替换完整模拟库时才使用 --reset。")
+                    clear_verified_demo(connection, existing)
+
+                # 自动日志主码也参与指纹，空库与安全重置后的编号都从 1 开始。
+                connection.executemany("DELETE FROM sqlite_sequence WHERE name = ?", ((t,) for t in TARGET_COUNTS))
+                catalog = generate_catalog(connection)
+                generate_resources(connection, catalog)
+                accounts = generate_users(connection)
+                generate_authorizations(connection)
+                generate_audit_log(connection)
+                connection.execute(
+                    "INSERT INTO operation_log(action, detail, occurred_at) VALUES (?, ?, ?)",
+                    (MARKER_ACTION, dataset_digest(connection, include_hashes=True), MARKER_TIME),
+                )
+                counts = row_counts(connection)
+                if counts != TARGET_COUNTS or connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                    raise RuntimeError("模拟数据数量或参照完整性校验失败。")
+                credentials = save_credentials(database, accounts)
+        except BaseException:
+            if credentials is not None:
+                credentials.unlink(missing_ok=True)
+            raise
+    return SeedResult(credentials, counts)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="生成非遗课程设计用的 SQLite 模拟数据。")
+    parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="SQLite 数据库文件")
+    parser.add_argument("--reset", action="store_true", help="重置内容未被修改的完整模拟库")
+    args = parser.parse_args()
+    try:
+        result = seed_database(args.db.expanduser().resolve(), reset=args.reset)
+    except (OSError, RuntimeError, sqlite3.Error) as error:
+        print(f"模拟数据生成失败：{error}", file=sys.stderr)
+        return 1
+    print(f"模拟数据写入完成，共 {sum(result.counts.values())} 条。")
+    print(f"本机演示账号文件：{result.credentials_file}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
