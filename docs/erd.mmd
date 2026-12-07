@@ -15,6 +15,7 @@ erDiagram
         TEXT project_name
         INTEGER region_id FK
         TEXT category
+        TEXT level
         TEXT description
     }
 
@@ -88,6 +89,7 @@ erDiagram
         TEXT requested_start_on
         TEXT requested_end_on
         TEXT submitted_at
+        TEXT withdrawn_at
     }
 
     REVIEW_RECORD {
@@ -96,6 +98,7 @@ erDiagram
         TEXT decision
         TEXT review_note
         TEXT reviewed_at
+        INTEGER required_license_application_id FK "由通过审核生成 延迟检查"
     }
 
     LICENSE_RECORD {
@@ -109,7 +112,7 @@ erDiagram
 
     OPERATION_LOG {
         INTEGER log_id PK
-        INTEGER actor_id FK
+        INTEGER actor_id FK "无责任账号的系统事件可空"
         TEXT action
         TEXT target_type
         TEXT target_key
@@ -133,7 +136,8 @@ erDiagram
     AUTHORIZATION_APPLICATION ||--o| REVIEW_RECORD : "产生最终审核"
     SYSTEM_USER ||..o{ REVIEW_RECORD : "专家作出决定"
     AUTHORIZATION_APPLICATION ||..o| LICENSE_RECORD : "通过时生成许可"
-    SYSTEM_USER ||..o{ OPERATION_LOG : "承担操作责任"
+    REVIEW_RECORD |o..o| LICENSE_RECORD : "通过时须在提交前有许可"
+    SYSTEM_USER |o..o{ OPERATION_LOG : "承担操作责任"
 
     %% PROJECT_INHERITOR 联合主码为 (project_id, inheritor_id)
     %% EVENT_PROJECT 联合主码为 (event_id, project_id)

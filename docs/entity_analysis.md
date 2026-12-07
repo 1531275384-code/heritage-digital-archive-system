@@ -19,7 +19,7 @@
 ## `ich_project` · 非遗项目
 
 - **含义与作用**　数字档案所围绕的非遗名录项目。
-- **主要属性**　`project_id`、`project_code`、`project_name`、`region_id`、`category`、`description`。
+- **主要属性**　`project_id`、`project_code`、`project_name`、`region_id`、`category`、`level`、`description`。
 - **候选码与主码**　候选码 `project_id`、`project_code`，主码 `project_id`。
 - **外码与联系**　`region_id` 引用 `region.region_id`。项目与地区为多对一，与技艺、数字作品为一对多，与传承人、活动分别通过关联实体形成多对多。
 - **解决的问题**　为名录、技艺和作品提供统一归属，可按地区和类别查询。
@@ -83,7 +83,7 @@
 ## `authorization_application` · 授权申请
 
 - **含义与作用**　普通用户针对一件作品提出的用途、范围和日期请求。
-- **主要属性**　`application_id`、`application_no`、`applicant_id`、`work_id`、`purpose`、`usage_scope`、`requested_start_on`、`requested_end_on`、`submitted_at`。
+- **主要属性**　`application_id`、`application_no`、`applicant_id`、`work_id`、`purpose`、`usage_scope`、`requested_start_on`、`requested_end_on`、`submitted_at`、`withdrawn_at`。
 - **候选码与主码**　候选码 `application_id`、`application_no`，主码 `application_id`。
 - **外码与联系**　`applicant_id` 引用 `system_user.user_id`，`work_id` 引用 `digital_work.work_id`。一次申请最多有一条最终审核和一条许可，两者在申请提交时均允许缺省。
 - **解决的问题**　保存初始请求条款，支持反查用户、作品和审核结果。多个历史申请可属于同一用户和同一作品。
@@ -93,7 +93,7 @@
 - **含义与作用**　专家对一条申请作出的最终决定和审核意见。
 - **主要属性**　`application_id`、`reviewer_id`、`decision`、`review_note`、`reviewed_at`。
 - **候选码与主码**　候选码及主码均为 `application_id`。
-- **外码与联系**　`application_id` 同时引用 `authorization_application.application_id`，使每条申请至多有一条最终审核。专家标识 `reviewer_id` 引用 `system_user.user_id`。专家可审核多条不同申请。
+- **外码与联系**　`application_id` 同时引用 `authorization_application.application_id`，使每条申请至多有一条最终审核。专家标识 `reviewer_id` 引用 `system_user.user_id`。物理生成列 `required_license_application_id` 在通过时延迟引用许可表的申请键。
 - **解决的问题**　保留唯一的最终决定及责任人。申请有无最终审核和审核决定共同确定申请状态。
 
 ## `license_record` · 授权许可记录
@@ -109,7 +109,7 @@
 - **含义与作用**　记录关键业务操作的责任账号、时间和可选对象。
 - **主要属性**　`log_id`、`actor_id`、`action`、`target_type`、`target_key`、`detail`、`occurred_at`。
 - **候选码与主码**　候选码及主码均为 `log_id`。
-- **外码与联系**　`actor_id` 引用 `system_user.user_id`，一个账号可有多条操作记录。对象类型与对象键组合用于定位不同实体，保留对象标识文本供审计。
+- **外码与联系**　`actor_id` 引用 `system_user.user_id`，一个账号可有多条操作记录。无责任账号的系统事件允许空值。对象类型与对象键组合用于定位不同实体。
 - **解决的问题**　将业务状态与操作历史对应，可查到谁发布、谁审核、何时发证。
 
 ## 为什么使用两张关联表

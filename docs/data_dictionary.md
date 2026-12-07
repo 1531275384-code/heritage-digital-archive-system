@@ -4,7 +4,7 @@
 
 - 「无」表示无默认值，字段通常由写入方提供。「自动分配」用于独立整数主码，后续采用 SQLite 自增主码避免已提交编号被自动复用。历史记录和引用使用稳定的标识。
 - 业务编号由对应前缀和六位数字组成，例如 `PRJ-000001`。编号唯一性约束在各自的表内。普通文本要求非空白时按去除首尾空白后检查。
-- 日期使用 `YYYY-MM-DD`，UTC 时间戳使用 `YYYY-MM-DD HH:MM:SS`。SQLite 以文本保存规范表示，服务校验实际日历日期和时间，数据库约束检查格式及可在行内比较的先后顺序。
+- 日期使用 `YYYY-MM-DD`，UTC 时间戳使用 `YYYY-MM-DD HH:MM:SS`。SQLite 以文本保存规范表示，写入时校验实际日历值及行内先后顺序。物理表采用 `STRICT`，要求 SQLite 3.37 或更新版本。
 - 主码列及必填字段要求非空。候选码的备用键用 `UNIQUE` 和 `NOT NULL` 实现。可空的唯一外码 `system_user.inheritor_id` 约束非空绑定值。
 - 下表含跨表和流程规则。各规则由外码、触发器或服务事务实现的设计分工见末尾。
 
@@ -27,6 +27,7 @@
 | `project_name` | `TEXT` | 否 | — | 无 | 项目名称 | 非空白。 |
 | `region_id` | `INTEGER` | 否 | `FK` | 无 | 项目所属地区 | 引用 `region.region_id`。必有一个所属地区。 |
 | `category` | `TEXT` | 否 | — | 无 | 项目类别 | 非空白，使用统一的模拟类别名称。 |
+| `level` | `TEXT` | 否 | — | 无 | 非遗项目级别 | 枚举 `国家级`、`省级`、`市级`、`县级`。与地区的行政层级是两项独立事实。 |
 | `description` | `TEXT` | 是 | — | `NULL` | 项目介绍 | 有值时为非空白文本。 |
 
 ## `inheritor` · 传承人
@@ -113,9 +114,10 @@
 | `work_id` | `INTEGER` | 否 | `FK` | 无 | 申请所针对的作品 | 引用 `digital_work.work_id`。提交时作品须为 `published`。 |
 | `purpose` | `TEXT` | 否 | — | 无 | 用途说明 | 非空白。 |
 | `usage_scope` | `TEXT` | 否 | — | 无 | 使用范围与限制 | 非空白，许可引用此范围。 |
-| `requested_start_on` | `TEXT` | 否 | — | 无 | 请求使用起始日期 | 合法日期，含起始日。 |
+| `requested_start_on` | `TEXT` | 否 | — | 无 | 请求使用起始日期 | 合法日期，含起始日，不早于提交申请的 UTC 日期。 |
 | `requested_end_on` | `TEXT` | 否 | — | 无 | 请求使用结束日期 | 合法日期，含结束日，且不早于 `requested_start_on`。 |
 | `submitted_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 提交申请的 UTC 时刻 | 合法 UTC 时间。 |
+| `withdrawn_at` | `TEXT` | 是 | — | `NULL` | 撤回申请的 UTC 时刻 | 仅待审时允许首次写入且不早于提交时间。非空后进入终态 `withdrawn`。 |
 
 ## `review_record` · 最终审核记录
 
@@ -126,6 +128,7 @@
 | `decision` | `TEXT` | 否 | — | 无 | 最终审核决定 | 枚举 `approved`、`rejected`。 |
 | `review_note` | `TEXT` | 否 | — | 无 | 审核意见或驳回原因 | 非空白，记录决定依据。 |
 | `reviewed_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 最终审核 UTC 时刻 | 合法 UTC 时间，且不早于申请提交时刻。 |
+| `required_license_application_id` | `INTEGER` | 是 | `FK` | 生成列 | 通过决定所要求的许可申请编号 | 虚拟生成列。通过时等于 `application_id`，驳回时为 `NULL`。延迟外码引用 `license_record.application_id`，事务提交时检查。 |
 
 ## `license_record` · 授权许可记录
 
@@ -143,7 +146,7 @@
 | 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `log_id` | `INTEGER` | 否 | `PK` | 自动分配 | 操作日志内部标识 | 正整数，由 SQLite 分配。 |
-| `actor_id` | `INTEGER` | 否 | `FK` | 无 | 承担责任的账号 | 引用 `system_user.user_id`。自动发证的责任账号为触发发证的审核专家。 |
+| `actor_id` | `INTEGER` | 是 | `FK` | `NULL` | 承担责任的账号 | 引用 `system_user.user_id`。无责任人员的系统事件可为空。自动发证记录审核专家。 |
 | `action` | `TEXT` | 否 | — | 无 | 操作代码 | 非空白，由服务分配，如 `work.publish` 或 `license.issue`。 |
 | `target_type` | `TEXT` | 是 | — | `NULL` | 操作对象类型 | 与 `target_key` 同为空或同非空。非空时取本模型其他 12 个实体之一的表名。 |
 | `target_key` | `TEXT` | 是 | — | `NULL` | 操作对象主码的文本形式 | 与 `target_type` 同为空或同非空。单列主码用十进制文本，联合主码按主码列顺序用冒号连接。 |
@@ -154,11 +157,12 @@
 
 | 规则 | 设计分工 |
 | --- | --- |
-| 外码与删除 | 每个连接启用 `PRAGMA foreign_keys = ON`。采用稳定的不可改主码，计划使用 `ON UPDATE RESTRICT`。一般用 `ON DELETE RESTRICT` 保留父记录。两张关联表到各自主体的外码可用 `ON DELETE CASCADE` 清除纯关联，经作品引用的项目与传承人组合由联合外码限制删除。 |
+| 外码与删除 | 每个连接启用 `PRAGMA foreign_keys = ON`。普通外码使用 `ON UPDATE RESTRICT`，一般用 `ON DELETE RESTRICT`。两张关联表到各自主体的外码使用 `ON DELETE CASCADE`，经作品引用的项目与传承人组合仍受保护。审核的延迟外码使用 `NO ACTION`，在提交时检查。 |
 | 地区层级 | 行内检查是否允许父项。外码校验父项存在，跨行检查保证市的父项为省、区县的父项为市。地区层级创建后固定，按层级向上引用可排除循环。 |
 | 作品创作关系 | 联合外码 `digital_work(project_id, creator_id)` 引用 `project_inheritor(project_id, inheritor_id)`。系统同时检查操作者为对应传承人。作品从草稿发布，之后可归档。发布后的来源、文件和创作者保持稳定。 |
-| 申请、角色和时间 | 服务校验账号启用、角色、作品发布状态和提交期限。已提交的申请保留用途、范围和申请期限，用于解释历史许可。跨表先后顺序由服务或触发器检查。 |
-| 最终审核与发证 | 审核的主码及许可的申请唯一外码分别防止重复。许可写入前校验审核通过、期限和发证时刻。服务事务在通过时同时写入审核、许可和成功日志。最终审核、许可与操作日志按历史记录保护，不开放修改与删除。 |
+| 申请、角色和时间 | 触发器核验申请人角色、启用状态和作品发布状态。已提交的申请保留原条款，待审申请可以撤回。有效申请状态为 `pending`、`approved`、`rejected`、`withdrawn`，由审核与撤回事实计算。服务负责验证执行人是否有权撤回。 |
+| 最终审核与发证 | 审核的主码及许可的申请唯一外码分别防止重复。许可写入前校验审核通过、期限和发证时刻。通过审核、许可和触发器日志在同一事务提交。审核生成列的延迟外码可以拒绝孤立的通过决定。最终审核、许可和日志由触发器保护。 |
+| 许可状态 | 从查询当日的 UTC 日期和闭区间 `[valid_from, valid_until]` 推导。状态为 `not_yet_valid`、`active`、`expired`。不需要定时更新字段。 |
 | 责任人与审计对象 | 责任账号由外码保护。审计对象可跨多种实体，因此对象类型与主码文本作为历史定位信息。服务检查二者配对及格式，日志不依赖这些对象永久存在。 |
 
 ## 【对应《数据库系统概论》知识点】

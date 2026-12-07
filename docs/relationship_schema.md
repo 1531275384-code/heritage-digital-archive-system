@@ -30,13 +30,13 @@ REGION(region_id, region_code, region_name, region_level, parent_id)
 ## `ich_project` · 非遗项目
 
 ```text
-ICH_PROJECT(project_id, project_code, project_name, region_id, category, description)
+ICH_PROJECT(project_id, project_code, project_name, region_id, category, level, description)
 ```
 
 - **主码**　`project_id`。
 - **候选码**　`project_id`、`project_code`。
 - **外码**　`region_id` → `region.region_id`。
-- **函数依赖**　`project_id` → `project_code`、`project_name`、`region_id`、`category`、`description`。另有 `project_code` → `project_id`、`project_name`、`region_id`、`category`、`description`。
+- **函数依赖**　`project_id` → `project_code`、`project_name`、`region_id`、`category`、`level`、`description`。另有 `project_code` → `project_id`、`project_name`、`region_id`、`category`、`level`、`description`。
 
 ## `inheritor` · 传承人
 
@@ -118,24 +118,24 @@ SYSTEM_USER(user_id, username, password_hash, role, inheritor_id, is_active, cre
 ## `authorization_application` · 作品授权申请
 
 ```text
-AUTHORIZATION_APPLICATION(application_id, application_no, applicant_id, work_id, purpose, usage_scope, requested_start_on, requested_end_on, submitted_at)
+AUTHORIZATION_APPLICATION(application_id, application_no, applicant_id, work_id, purpose, usage_scope, requested_start_on, requested_end_on, submitted_at, withdrawn_at)
 ```
 
 - **主码**　`application_id`。
 - **候选码**　`application_id`、`application_no`。
 - **外码**　`applicant_id` → `system_user.user_id`，`work_id` → `digital_work.work_id`。
-- **函数依赖**　`application_id` → `application_no`、`applicant_id`、`work_id`、`purpose`、`usage_scope`、`requested_start_on`、`requested_end_on`、`submitted_at`。另有 `application_no` → `application_id`、`applicant_id`、`work_id`、`purpose`、`usage_scope`、`requested_start_on`、`requested_end_on`、`submitted_at`。
+- **函数依赖**　`application_id` 与 `application_no` 分别决定全部其他申请属性，包括 `withdrawn_at`。申请状态由撤回事实和审核决定计算。
 
 ## `review_record` · 最终审核记录
 
 ```text
-REVIEW_RECORD(application_id, reviewer_id, decision, review_note, reviewed_at)
+REVIEW_RECORD(application_id, reviewer_id, decision, review_note, reviewed_at, required_license_application_id)
 ```
 
 - **主码**　`application_id`。
 - **候选码**　`application_id`。
-- **外码**　`application_id` → `authorization_application.application_id`，`reviewer_id` → `system_user.user_id`。共享主码实现每申请至多一条最终审核。
-- **函数依赖**　`application_id` → `reviewer_id`、`decision`、`review_note`、`reviewed_at`。
+- **外码**　`application_id` → `authorization_application.application_id`，`reviewer_id` → `system_user.user_id`。生成列 `required_license_application_id` 延迟引用 `license_record.application_id`，只在通过时要求许可。
+- **函数依赖**　`application_id` → `reviewer_id`、`decision`、`review_note`、`reviewed_at`。生成列由 `application_id` 与 `decision` 计算，属于约束实现，没有独立写入值。规范化证明针对基础事实列。
 
 ## `license_record` · 授权许可记录
 
@@ -156,7 +156,7 @@ OPERATION_LOG(log_id, actor_id, action, target_type, target_key, detail, occurre
 
 - **主码**　`log_id`。
 - **候选码**　`log_id`。
-- **外码**　`actor_id` → `system_user.user_id`。
+- **外码**　`actor_id` → `system_user.user_id`。无责任账号的系统日志可为空。
 - **函数依赖**　`log_id` → `actor_id`、`action`、`target_type`、`target_key`、`detail`、`occurred_at`。
 
 ## 三、业务完整性和 SQLite 实施边界
@@ -167,7 +167,7 @@ OPERATION_LOG(log_id, actor_id, action, target_type, target_key, detail, occurre
 | 参照完整性 | 所有数据库连接启用 `PRAGMA foreign_keys = ON`。先录入父记录再录入子记录。一般限制删除被引用记录。关联表允许联动删除无其他引用的纯联系，作品仍引用的传承关系保持受保护。 |
 | 行内检查 | 角色、审核结果和作品状态限制为字典规定的取值。检查活动和使用期间的先后、地区等级与父引用是否允许，以及账号角色与档案绑定是否匹配。 |
 | 跨表检查 | 校验地区父项层级、申请时作品状态和账号角色、审核与发证的时间顺序，以及许可期间是否位于申请期间内。SQLite 的 `CHECK` 不能用子查询读取其他表。后续用触发器或受控服务事务校验。 |
-| 授权事务 | 通过审核后，同一事务内保存最终审核、许可与日志。驳回事务只保存驳回和日志。许可写入前必须已有通过审核。单独的外码或唯一性只能约束存在的记录，服务还需保证「通过后必发证」，并测试失败回滚与并发重复审核。 |
+| 授权事务 | 通过时同一事务保存审核、许可和日志。驳回仅保存审核及日志。许可插入触发器检查通过决定，审核虚拟生成列的延迟外码在提交时要求该许可已存在。撤回仅允许从待审状态进入。 |
 | 历史追溯 | 沿许可 → 申请 → 作品 → 项目查询来源，通过申请联结最终审核及专家账号。申请范围来自原申请，批准日期来自许可。业务历史保留使用时的条款，项目名称等目录文字读自当前档案。 |
 
 SQLite 约束的具体语义见 [SQLite 建表文档](https://www.sqlite.org/lang_createtable.html)和 [SQLite 外码文档](https://www.sqlite.org/foreignkeys.html)。
