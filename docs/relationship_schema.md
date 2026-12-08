@@ -41,13 +41,13 @@ ICH_PROJECT(project_id, project_code, project_name, region_id, category, level, 
 ## `inheritor` · 传承人
 
 ```text
-INHERITOR(inheritor_id, inheritor_code, full_name, biography, inheritor_level)
+INHERITOR(inheritor_id, inheritor_code, full_name, biography, inheritor_level, organization)
 ```
 
 - **主码**　`inheritor_id`。
 - **候选码**　`inheritor_id`、`inheritor_code`。
 - **外码**　无。
-- **函数依赖**　`inheritor_id` → `inheritor_code`、`full_name`、`biography`、`inheritor_level`。另有 `inheritor_code` → `inheritor_id`、`full_name`、`biography`、`inheritor_level`。
+- **函数依赖**　`inheritor_id` → `inheritor_code`、`full_name`、`biography`、`inheritor_level`、`organization`。另有 `inheritor_code` → `inheritor_id`、`full_name`、`biography`、`inheritor_level`、`organization`。
 
 ## `project_inheritor` · 项目与传承人关联
 
@@ -63,24 +63,24 @@ PROJECT_INHERITOR(project_id, inheritor_id, participation_role)
 ## `technique` · 传统技艺
 
 ```text
-TECHNIQUE(technique_id, technique_code, project_id, technique_name, description)
+TECHNIQUE(technique_id, technique_code, project_id, technique_name, description, materials, process_steps)
 ```
 
 - **主码**　`technique_id`。
 - **候选码**　`technique_id`、`technique_code`。
 - **外码**　`project_id` → `ich_project.project_id`。
-- **函数依赖**　`technique_id` → `technique_code`、`project_id`、`technique_name`、`description`。另有 `technique_code` → `technique_id`、`project_id`、`technique_name`、`description`。
+- **函数依赖**　`technique_id` → `technique_code`、`project_id`、`technique_name`、`description`、`materials`、`process_steps`。另有 `technique_code` → `technique_id`、`project_id`、`technique_name`、`description`、`materials`、`process_steps`。
 
 ## `digital_work` · 非遗数字作品
 
 ```text
-DIGITAL_WORK(work_id, work_code, project_id, creator_id, title, media_type, summary, storage_path, archive_status, uploaded_at)
+DIGITAL_WORK(work_id, work_code, project_id, creator_id, title, media_type, summary, storage_path, archive_status, uploaded_at, created_on)
 ```
 
 - **主码**　`work_id`。
 - **候选码**　`work_id`、`work_code`。
 - **外码**　`project_id` → `ich_project.project_id`，`creator_id` → `inheritor.inheritor_id`。另有联合外码 `(project_id, creator_id)`，引用 `project_inheritor(project_id, inheritor_id)`。
-- **函数依赖**　`work_id` → `work_code`、`project_id`、`creator_id`、`title`、`media_type`、`summary`、`storage_path`、`archive_status`、`uploaded_at`。另有 `work_code` → `work_id`、`project_id`、`creator_id`、`title`、`media_type`、`summary`、`storage_path`、`archive_status`、`uploaded_at`。
+- **函数依赖**　`work_id` → `work_code`、`project_id`、`creator_id`、`title`、`media_type`、`summary`、`storage_path`、`archive_status`、`uploaded_at`、`created_on`。另有 `work_code` → `work_id`、`project_id`、`creator_id`、`title`、`media_type`、`summary`、`storage_path`、`archive_status`、`uploaded_at`、`created_on`。
 
 ## `event` · 传承活动
 

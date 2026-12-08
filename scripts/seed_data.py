@@ -107,11 +107,12 @@ def generate_catalog(connection: sqlite3.Connection) -> Catalog:
 
     inheritor_ids = list(range(1, 101))
     connection.executemany(
-        """INSERT INTO inheritor(inheritor_id, inheritor_code, full_name, biography, inheritor_level)
-           VALUES (?, ?, ?, ?, ?)""",
+        """INSERT INTO inheritor(inheritor_id, inheritor_code, full_name, biography, inheritor_level, organization)
+           VALUES (?, ?, ?, ?, ?, ?)""",
         [(i, code("IHR", i), f"【虚构】{random.choice(INHERITOR_ALIASES)}传习员{i:03d}",
           "课程模拟传承人，参与非遗档案示范、资料整理或传习记录。",
-          PROJECT_LEVELS[(i - 1) % len(PROJECT_LEVELS)]) for i in inheritor_ids],
+          PROJECT_LEVELS[(i - 1) % len(PROJECT_LEVELS)],
+          f"【模拟】{REGION_NAMES[(i - 1) % len(REGION_NAMES)][0]}传习工坊") for i in inheritor_ids],
     )
 
     participants = inheritor_ids.copy()
@@ -160,6 +161,7 @@ def generate_resources(connection: sqlite3.Connection, catalog: Catalog) -> None
             techniques.append((
                 tid, code("TEC", tid), project.project_id, f"【模拟】{project.theme}·{label}",
                 f"{project.category}演示项目。{detail}，内容仅作数据库课程示例。",
+                "课程示例用样品、记录纸及归档标签", f"整理演示资料、执行{label}、登记本阶段成果。",
             ))
 
         creators = catalog.creators_by_project[project.project_id]
@@ -178,8 +180,8 @@ def generate_resources(connection: sqlite3.Connection, catalog: Catalog) -> None
                 to_archive.append((wid,))
 
     connection.executemany(
-        """INSERT INTO technique(technique_id, technique_code, project_id, technique_name, description)
-           VALUES (?, ?, ?, ?, ?)""",
+        """INSERT INTO technique(technique_id, technique_code, project_id, technique_name, description, materials, process_steps)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
         techniques,
     )
     connection.executemany(
@@ -381,10 +383,18 @@ def clear_verified_demo(connection: sqlite3.Connection, existing: dict[str, int]
     marker = markers[0]
     same_content = marker[4] == dataset_digest(connection, include_hashes=True)
     if not same_content and not connection.execute(
-        "SELECT 1 FROM inheritor WHERE inheritor_level <> '未定级' LIMIT 1"
+        """SELECT 1 FROM inheritor WHERE organization IS NOT NULL
+           UNION ALL SELECT 1 FROM technique WHERE materials IS NOT NULL OR process_steps IS NOT NULL
+           UNION ALL SELECT 1 FROM digital_work WHERE created_on IS NOT NULL LIMIT 1"""
     ).fetchone():
-        # 旧演示库升级仅补默认等级，旧指纹只在其他内容未改动时有效。
-        same_content = marker[4] == dataset_digest(connection, include_hashes=True, legacy=True)
+        # 仅当新档案字段都未编辑时，才允许识别旧版本生成的模拟库。
+        same_content = marker[4] == dataset_digest(connection, include_hashes=True, archive_legacy=True)
+        if not same_content and not connection.execute(
+            "SELECT 1 FROM inheritor WHERE inheritor_level <> '未定级' LIMIT 1"
+        ).fetchone():
+            same_content = marker[4] == dataset_digest(
+                connection, include_hashes=True, legacy=True, archive_legacy=True,
+            )
     if tuple(marker[:4]) != (None, None, None, MARKER_TIME) or not same_content:
         raise RuntimeError("模拟库内容已修改或包含其他数据。已取消重置，请改用空数据库。")
 

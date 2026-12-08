@@ -8,7 +8,7 @@ from services.project_service import LEVELS
 from utils.validators import choice, only_fields, text_value
 
 
-FIELDS = ("full_name", "biography", "inheritor_level")
+FIELDS = ("full_name", "biography", "inheritor_level", "organization")
 
 
 def list_inheritors(db, filters):
@@ -16,7 +16,15 @@ def list_inheritors(db, filters):
     if filters.get("level"):
         clauses.append("i.inheritor_level = ?")
         values.append(choice(filters["level"], ("未定级", *LEVELS), "level"))
-    return page_rows(db, "SELECT i.* FROM inheritor i", clauses, values, "i.inheritor_id", filters)
+    if filters.get("q"):
+        keyword = text_value(filters["q"], "q", 100)
+        clauses.append("(instr(i.full_name, ?) > 0 OR instr(coalesce(i.organization, ''), ?) > 0)")
+        values.extend((keyword, keyword))
+    return page_rows(db, """SELECT i.*,
+        (SELECT group_concat(project_name, '、') FROM (
+            SELECT project_name FROM v_project_inheritors
+            WHERE inheritor_id = i.inheritor_id ORDER BY project_id
+        )) AS project_names FROM inheritor i""", clauses, values, "i.inheritor_id", filters)
 
 
 def detail(db, iid):
@@ -35,6 +43,7 @@ def _values(data, prior=None):
         text_value(data.get("full_name"), "full_name", 100),
         text_value(data.get("biography"), "biography", 1500, optional=True),
         choice(data.get("inheritor_level", "未定级"), ("未定级", *LEVELS), "inheritor_level"),
+        text_value(data.get("organization"), "organization", 160, optional=True),
     )
 
 
@@ -42,7 +51,8 @@ def create(db, actor, data):
     values = _values(data)
     with write_transaction(db):
         iid = db.execute(
-            "INSERT INTO inheritor(inheritor_code, full_name, biography, inheritor_level) VALUES (?, ?, ?, ?)",
+            """INSERT INTO inheritor(inheritor_code, full_name, biography, inheritor_level, organization)
+               VALUES (?, ?, ?, ?, ?)""",
             (next_code(db, "inheritor"), *values),
         ).lastrowid
         audit(db, actor, "inheritor.create", "inheritor", iid)
@@ -52,7 +62,7 @@ def create(db, actor, data):
 def update(db, actor, iid, data):
     with write_transaction(db):
         old = require_row(db, "SELECT * FROM inheritor WHERE inheritor_id = ?", (iid,))
-        db.execute("UPDATE inheritor SET full_name=?, biography=?, inheritor_level=? WHERE inheritor_id=?",
+        db.execute("UPDATE inheritor SET full_name=?, biography=?, inheritor_level=?, organization=? WHERE inheritor_id=?",
                    (*_values(data, old), iid))
         audit(db, actor, "inheritor.update", "inheritor", iid)
         return detail(db, iid)

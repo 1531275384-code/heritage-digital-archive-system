@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/catalog.js') }}"></script>{% endblock %}
+{% block content %}
+<section data-catalog="{{ resource }}" data-role="{{ g.user.role }}" data-asset="{{ url_for('static', filename='images/archive-craft.jpg') }}">
+  <header class="page-heading">
+    <div><h1>{{ page_title }}</h1><p>{{ page_description }}</p></div>
+    <button class="button primary" type="button" data-record-add hidden>新增</button>
+  </header>
+  <div class="panel catalog-panel">
+    <form class="catalog-filters" data-filters aria-label="筛选档案">
+      <div class="filter-fields" data-filter-fields></div>
+      <div class="filter-controls">
+        <button class="button secondary" type="submit">查询</button>
+        <button class="quiet-button" type="button" data-reset>重置</button>
+      </div>
+    </form>
+    <p class="catalog-message notice" role="status" data-list-message>正在读取档案…</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="{{ page_title }}列表" data-table-scroll>
+      <table class="records"><thead data-columns></thead><tbody data-records></tbody></table>
+    </div>
+    <div class="pagination" aria-label="分页">
+      <span data-page-summary></span>
+      <div><button type="button" class="button secondary compact" data-previous disabled>上一页</button>
+           <button type="button" class="button secondary compact" data-next disabled>下一页</button></div>
+    </div>
+  </div>
+
+  <dialog class="record-dialog" data-record-dialog aria-labelledby="record-dialog-heading">
+    <div class="dialog-top">
+      <h2 id="record-dialog-heading" data-dialog-title></h2>
+      <button class="icon-button" type="button" data-dialog-close aria-label="关闭">×</button>
+    </div>
+    <p class="notice error" data-dialog-error role="alert" hidden></p>
+    <div data-read-panel></div>
+    <form data-record-form hidden>
+      <div class="form-grid" data-record-fields></div>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-dialog-close>取消</button>
+        <button class="button primary" type="submit">保存</button></div>
+    </form>
+  </dialog>
+</section>
+{% endblock %}

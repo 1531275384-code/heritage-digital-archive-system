@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('pages.project_list') }}">← 返回非遗项目</a>
+<header class="page-heading">
+  <div><p class="record-code">{{ project.project_code }}</p><h1>{{ project.project_name }}</h1></div>
+  {% if g.user.role == "admin" %}
+    <a class="button primary" href="{{ url_for('pages.project_list', edit=project.project_id) }}">编辑项目</a>
+  {% endif %}
+</header>
+<div class="record-detail-grid">
+  <section class="panel">
+    <h2>项目档案</h2>
+    <dl class="details">
+      <div><dt>所属地区</dt><dd>{{ project.region_name }}</dd></div>
+      <div><dt>非遗类别</dt><dd>{{ project.category }}</dd></div>
+      <div><dt>保护级别</dt><dd>{{ project.level }}</dd></div>
+      <div><dt>数字作品</dt><dd>{{ project.work_count }} 件</dd></div>
+      <div><dt>关联技艺</dt><dd>{{ project.technique_count }} 项</dd></div>
+      <div><dt>传承活动</dt><dd>{{ project.event_count }} 场</dd></div>
+    </dl>
+    <h3 class="detail-subtitle">项目简介</h3>
+    <p class="long-copy">{{ project.description or "暂无项目简介。" }}</p>
+  </section>
+  <section class="panel">
+    <h2>关联传承人</h2>
+    {% if project.inheritors %}
+    <ul class="record-list">
+      {% for person in project.inheritors %}
+        <li><span>{{ person.full_name }}</span><small>{{ person.participation_role }}</small></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty-note">暂无关联传承人。</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

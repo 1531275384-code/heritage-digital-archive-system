@@ -25,6 +25,7 @@ erDiagram
         TEXT full_name
         TEXT biography
         TEXT inheritor_level
+        TEXT organization
     }
 
     PROJECT_INHERITOR {
@@ -39,6 +40,8 @@ erDiagram
         INTEGER project_id FK
         TEXT technique_name
         TEXT description
+        TEXT materials
+        TEXT process_steps
     }
 
     DIGITAL_WORK {
@@ -52,6 +55,7 @@ erDiagram
         TEXT storage_path
         TEXT archive_status
         TEXT uploaded_at
+        TEXT created_on
     }
 
     EVENT {

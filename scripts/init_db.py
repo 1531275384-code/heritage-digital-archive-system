@@ -15,8 +15,8 @@ from db import DEFAULT_DB_PATH, PROJECT_ROOT, connect_db, write_transaction
 
 SQL_DIR = PROJECT_ROOT / "sql"
 SQL_FILES = ("01_schema.sql", "02_constraints.sql", "03_views.sql", "04_indexes.sql", "05_triggers.sql")
-SCHEMA_VERSION = 3
-MIGRATIONS = {2: "06_inheritor_level.sql", 3: "07_authorization_audit_details.sql"}
+SCHEMA_VERSION = 4
+MIGRATIONS = {2: "06_inheritor_level.sql", 3: "07_authorization_audit_details.sql", 4: "08_archive_profile.sql"}
 REQUIRED_OBJECTS = {
     "table": """
         region ich_project inheritor project_inheritor technique digital_work event event_project
@@ -130,8 +130,14 @@ def initialize(database: Path, sql_dir: Path = SQL_DIR) -> bool:
 
 
 def validate_catalog_version(connection: sqlite3.Connection) -> None:
-    if "inheritor_level" not in {row["name"] for row in connection.execute("PRAGMA table_info(inheritor)")}:
-        raise RuntimeError("传承人等级迁移缺失。")
+    for table, expected in {
+        "inheritor": {"inheritor_level", "organization"},
+        "technique": {"materials", "process_steps"},
+        "digital_work": {"created_on"},
+    }.items():
+        columns = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})")}
+        if not expected <= columns:
+            raise RuntimeError(f"{table} 存在未应用的档案字段迁移。")
 
 
 def main() -> int:

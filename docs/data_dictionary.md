@@ -38,6 +38,7 @@
 | `inheritor_code` | `TEXT` | 否 | `UK` | 无 | 模拟传承人编号 | 形如 `IHR-000001`，表内唯一。 |
 | `full_name` | `TEXT` | 否 | — | 无 | 模拟姓名 | 非空白，允许重名。 |
 | `biography` | `TEXT` | 是 | — | `NULL` | 传承经历简介 | 有值时为非空白文本。 |
+| `organization` | `TEXT` | 是 | — | `NULL` | 所属机构 | 有值时为非空白文本。 |
 | `inheritor_level` | `TEXT` | 否 | — | `'未定级'` | 个人传承等级 | 阶段四迁移加入。取 `未定级`、`国家级`、`省级`、`市级`、`县级`。 |
 
 ## `project_inheritor` · 项目与传承人关联
@@ -57,6 +58,8 @@
 | `project_id` | `INTEGER` | 否 | `FK` | 无 | 技艺所属项目 | 引用 `ich_project.project_id`。必有一个所属项目。 |
 | `technique_name` | `TEXT` | 否 | — | 无 | 技艺名称 | 非空白。 |
 | `description` | `TEXT` | 是 | — | `NULL` | 工序或技艺简介 | 有值时为非空白文本。 |
+| `materials` | `TEXT` | 是 | — | `NULL` | 技艺使用的材料 | 有值时为非空白文本。 |
+| `process_steps` | `TEXT` | 是 | — | `NULL` | 制作步骤 | 有值时为非空白文本。 |
 
 ## `digital_work` · 非遗数字作品
 
@@ -72,6 +75,7 @@
 | `storage_path` | `TEXT` | 否 | — | 无 | 受控媒体根目录下的相对路径 | 非空白，由服务校验路径与文件访问权限。 |
 | `archive_status` | `TEXT` | 否 | — | `'draft'` | 作品归档状态 | 枚举 `draft`、`published`、`archived`。 |
 | `uploaded_at` | `TEXT` | 否 | — | `CURRENT_TIMESTAMP` | 上传档案的 UTC 时刻 | 合法 UTC 时间。 |
+| `created_on` | `TEXT` | 是 | — | `NULL` | 作品创作日期 | 合法日期 YYYY-MM-DD，且不晚于上传日期。 |
 
 ## `event` · 传承活动
 

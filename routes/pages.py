@@ -4,6 +4,9 @@ from functools import wraps
 
 from flask import Blueprint, abort, g, redirect, render_template, request, url_for
 
+from db import get_db
+from services import project_service
+
 
 bp = Blueprint("pages", __name__, url_prefix="/ui")
 ROLE_LABELS = {"admin": "管理员", "inheritor": "传承人", "expert": "专家审核员", "user": "普通用户"}
@@ -26,6 +29,11 @@ def page_access(*roles):
 def layout_context():
     sections = [
         ("", [("home", "⌂", "档案总览", ())]),
+        ("档案管理", [
+            ("pages.project_list", "▤", "非遗项目", ()),
+            ("pages.inheritor_list", "◎", "传承人", ()),
+            ("pages.technique_list", "▧", "传统技艺", ()),
+        ]),
         ("系统", [("pages.statistics", "▥", "数据统计", ("admin",)), ("pages.account", "◎", "个人账户", ())]),
     ]
     actor = g.get("user")
@@ -34,7 +42,8 @@ def layout_context():
         for section, entries in sections:
             visible = [
                 {"url": url_for(endpoint), "icon": icon, "label": label,
-                 "active": request.endpoint == endpoint}
+                 "active": request.endpoint == endpoint
+                 or (endpoint == "pages.project_list" and request.endpoint == "pages.project_detail")}
                 for endpoint, icon, label, roles in entries if not roles or actor["role"] in roles
             ]
             if visible:
@@ -52,3 +61,28 @@ def account():
 @page_access("admin")
 def statistics():
     return render_template("home.html", page_title="数据统计", analytics=True)
+
+
+@bp.get("/projects")
+@page_access()
+def project_list():
+    return render_template("catalog.html", page_title="非遗项目", page_description="按地区、类别和级别检索非遗项目。", resource="projects")
+
+
+@bp.get("/projects/<int:project_id>")
+@page_access()
+def project_detail(project_id):
+    project = project_service.detail(get_db(), project_id, g.user)
+    return render_template("project_detail.html", page_title="项目详情", project=project)
+
+
+@bp.get("/inheritors")
+@page_access()
+def inheritor_list():
+    return render_template("catalog.html", page_title="传承人", page_description="查阅传承等级、所属机构和项目关联。", resource="inheritors")
+
+
+@bp.get("/techniques")
+@page_access()
+def technique_list():
+    return render_template("catalog.html", page_title="传统技艺", page_description="查阅技艺的所属项目、材料与制作步骤。", resource="techniques")

@@ -16,6 +16,12 @@ def listing():
     return service.list_projects(get_db(), request.args, g.user)
 
 
+@bp.get("/options")
+@require_roles()
+def options():
+    return service.options(get_db(), g.user)
+
+
 @bp.get("/<int:project_id>")
 def detail(project_id):
     return service.detail(get_db(), project_id, g.user)

@@ -7,7 +7,7 @@ from utils.validators import integer, only_fields, text_value
 
 BASE = """SELECT t.*, p.project_name, p.project_code FROM technique t
           INNER JOIN ich_project p ON p.project_id = t.project_id"""
-FIELDS = ("project_id", "technique_name", "description")
+FIELDS = ("project_id", "technique_name", "description", "materials", "process_steps")
 
 
 def list_techniques(db, filters):
@@ -15,6 +15,10 @@ def list_techniques(db, filters):
     if filters.get("project_id"):
         clauses.append("t.project_id = ?")
         values.append(integer(filters["project_id"], "project_id"))
+    if filters.get("q"):
+        keyword = text_value(filters["q"], "q", 100)
+        clauses.append("(instr(t.technique_name, ?) > 0 OR instr(coalesce(t.materials, ''), ?) > 0)")
+        values.extend((keyword, keyword))
     return page_rows(db, BASE, clauses, values, "t.technique_id", filters)
 
 
@@ -29,6 +33,8 @@ def _values(data, previous=None):
         integer(data.get("project_id"), "project_id"),
         text_value(data.get("technique_name"), "technique_name", 120),
         text_value(data.get("description"), "description", 1500, optional=True),
+        text_value(data.get("materials"), "materials", 1200, optional=True),
+        text_value(data.get("process_steps"), "process_steps", 2000, optional=True),
     )
 
 
@@ -36,7 +42,8 @@ def create(db, actor, data):
     values = _values(data)
     with write_transaction(db):
         tid = db.execute(
-            "INSERT INTO technique(technique_code, project_id, technique_name, description) VALUES (?, ?, ?, ?)",
+            """INSERT INTO technique(technique_code, project_id, technique_name, description, materials, process_steps)
+               VALUES (?, ?, ?, ?, ?, ?)""",
             (next_code(db, "technique"), *values),
         ).lastrowid
         audit(db, actor, "technique.create", "technique", tid)
@@ -46,7 +53,7 @@ def create(db, actor, data):
 def update(db, actor, tid, data):
     with write_transaction(db):
         old = require_row(db, "SELECT * FROM technique WHERE technique_id=?", (tid,))
-        db.execute("UPDATE technique SET project_id=?,technique_name=?,description=? WHERE technique_id=?",
+        db.execute("UPDATE technique SET project_id=?,technique_name=?,description=?,materials=?,process_steps=? WHERE technique_id=?",
                    (*_values(data, old), tid))
         audit(db, actor, "technique.update", "technique", tid)
         return detail(db, tid)

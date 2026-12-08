@@ -46,6 +46,18 @@ def detail(db, project_id, actor=None):
     return row
 
 
+def options(db, actor):
+    clauses, values = _scope(actor)
+    where = " WHERE " + " AND ".join(clauses) if clauses else ""
+    return {
+        "regions": [dict(row) for row in db.execute("SELECT region_id, region_name FROM region ORDER BY region_code")],
+        "categories": [row[0] for row in db.execute(
+            "SELECT DISTINCT p.category FROM ich_project p" + where + " ORDER BY p.category", values,
+        )],
+        "levels": LEVELS,
+    }
+
+
 def _values(data, previous=None):
     only_fields(data, FIELDS)
     data = dict(previous or {}) | data

@@ -27,7 +27,7 @@
 ## `inheritor` · 传承人
 
 - **含义与作用**　关联非遗项目或创作数字作品的模拟人物档案。
-- **主要属性**　`inheritor_id`、`inheritor_code`、`full_name`、`biography`、`inheritor_level`。等级为个人档案的独立属性。
+- **主要属性**　`inheritor_id`、`inheritor_code`、`full_name`、`biography`、`inheritor_level`、`organization`。等级为个人档案的独立属性。
 - **候选码与主码**　候选码 `inheritor_id`、`inheritor_code`，主码 `inheritor_id`。允许同名。
 - **外码与联系**　本表无外码。经 `project_inheritor` 参与多个项目，是零至多件数字作品的创作者，可选择性绑定一个系统账号。
 - **解决的问题**　保留单一人物档案，支持从创作者反查其项目和作品。
@@ -43,7 +43,7 @@
 ## `technique` · 传统技艺
 
 - **含义与作用**　一个项目下可单独记录和检索的技艺或工序。
-- **主要属性**　`technique_id`、`technique_code`、`project_id`、`technique_name`、`description`。
+- **主要属性**　`technique_id`、`technique_code`、`project_id`、`technique_name`、`description`、`materials`、`process_steps`。
 - **候选码与主码**　候选码 `technique_id`、`technique_code`，主码 `technique_id`。
 - **外码与联系**　`project_id` 引用 `ich_project.project_id`。技艺必须属于一个项目，一个项目可有多项技艺。
 - **解决的问题**　能为项目中的多项技艺独立维护描述，能按项目检索全部工序。
@@ -51,7 +51,7 @@
 ## `digital_work` · 非遗数字作品
 
 - **含义与作用**　待保存、发布和授权的媒体作品档案。
-- **主要属性**　`work_id`、`work_code`、`project_id`、`creator_id`、`title`、`media_type`、`summary`、`storage_path`、`archive_status`、`uploaded_at`。
+- **主要属性**　`work_id`、`work_code`、`project_id`、`creator_id`、`title`、`media_type`、`summary`、`storage_path`、`archive_status`、`uploaded_at`、`created_on`。
 - **候选码与主码**　候选码 `work_id`、`work_code`，主码 `work_id`。
 - **外码与联系**　`project_id`、`creator_id` 分别引用 `ich_project.project_id`、`inheritor.inheritor_id`。联合外码 `(project_id, creator_id)` 引用 `project_inheritor(project_id, inheritor_id)`。一件作品可收到多条申请。
 - **解决的问题**　可验证作品归属及创作者资格，发布与归档状态控制申请入口，授权以同一作品标识追溯。
