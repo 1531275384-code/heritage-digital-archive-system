@@ -7,6 +7,7 @@ const role = screen.dataset.role;
 const tabs = screen.querySelector("[data-filters]");
 const table = screen.querySelector("[data-records]");
 const message = screen.querySelector("[data-list-message]");
+const retry = screen.querySelector("[data-list-retry]");
 const add = screen.querySelector("[data-record-add]");
 const prev = screen.querySelector("[data-previous]");
 const next = screen.querySelector("[data-next]");
@@ -24,6 +25,8 @@ const deletable = row => cfg.deletable ? cfg.deletable(role, row) : appAdmin;
 let selected = null;
 let currentPage = 1;
 let listingVersion = 0;
+let dialogVersion = 0;
+let filtersReady = false;
 
 function choices(source) {
   if (!choiceCache[source]) {
@@ -140,6 +143,8 @@ async function load(page = 1) {
   const version = ++listingVersion;
   message.textContent = "正在读取档案…";
   message.classList.remove("error");
+  retry.hidden = true;
+  prev.disabled = next.disabled = true;
   table.setAttribute("aria-busy","true");
   try {
     const params = Object.fromEntries(new FormData(tabs));
@@ -157,6 +162,8 @@ async function load(page = 1) {
     renderRows([]);
     message.textContent = exception.message;
     message.classList.add("error");
+    retry.hidden = false;
+    screen.querySelector("[data-page-summary]").textContent = "";
     prev.disabled = next.disabled = true;
   } finally {
     if (version === listingVersion) table.setAttribute("aria-busy","false");
@@ -167,13 +174,16 @@ function openDialog(heading) {
   title.textContent = heading;
   error("");
   form.hidden = true;
+  form.querySelector("[data-record-fields]").replaceChildren();
   readPanel.replaceChildren();
   if (!dialog.open) dialog.showModal();
+  return ++dialogVersion;
 }
 async function display(id) {
-  openDialog("正在读取详情…");
+  const version = openDialog("正在读取详情…");
   try {
     const row = await api(cfg.endpoint + "/" + id);
+    if (version !== dialogVersion || !dialog.open) return;
     title.textContent = row[cfg.name];
     const details = element("dl", undefined, "details");
     for (const [key,label] of [...cfg.headings, ...(cfg.details || [])].filter(([key]) => key !== "project_names")) {
@@ -200,11 +210,15 @@ async function display(id) {
       }
       readPanel.append(actions);
     }
-  } catch (exception) { title.textContent = "读取详情失败"; error(exception.message); }
+  } catch (exception) {
+    if (version !== dialogVersion || !dialog.open) return;
+    title.textContent = "读取详情失败";
+    error(exception.message);
+  }
 }
 async function edit(id) {
   selected = id;
-  openDialog(id ? `编辑${cfg.label}` : `新增${cfg.label}`);
+  const version = openDialog(id ? `编辑${cfg.label}` : `新增${cfg.label}`);
   try {
     const row = id ? await api(cfg.endpoint + "/" + id) : {};
     if (!editable(id ? row : undefined)) throw new Error("当前记录不能编辑。");
@@ -217,10 +231,13 @@ async function edit(id) {
         return field;
       });
     }));
+    if (version !== dialogVersion || !dialog.open) return;
     form.querySelector("[data-record-fields]").replaceChildren(...controls);
     form.hidden = false;
     form.querySelector("input,select,textarea")?.focus();
-  } catch (exception) { error(exception.message); }
+  } catch (exception) {
+    if (version === dialogVersion && dialog.open) error(exception.message);
+  }
 }
 async function remove(row, trigger) {
   if (!window.confirm(`确定删除「${row[cfg.name]}」？`)) return;
@@ -250,6 +267,11 @@ form.addEventListener("submit", async (event) => {
   const payload = {};
   for (const spec of fields) {
     let value = data.get(spec.key)?.trim();
+    if (spec.required && !value) {
+      error(`请填写${spec.label}。`);
+      form.elements[spec.key].focus();
+      return;
+    }
     if (spec.type === "datetime-local" && value) {
       value = value.replace("T", " ");
       if (value.length === 16) value += ":00";
@@ -276,7 +298,10 @@ form.addEventListener("submit", async (event) => {
 });
 tabs.addEventListener("submit", event => { event.preventDefault(); load(); });
 tabs.querySelector("[data-reset]").addEventListener("click", () => { tabs.reset(); load(); });
-for (const btn of dialog.querySelectorAll("[data-dialog-close]")) btn.addEventListener("click", () => dialog.close());
+for (const btn of dialog.querySelectorAll("[data-dialog-close]")) btn.addEventListener("click", () => {
+  if (!save.disabled) dialog.close();
+});
+dialog.addEventListener("cancel", event => { if (save.disabled) event.preventDefault(); });
 prev.addEventListener("click", () => load(currentPage - 1));
 next.addEventListener("click", () => load(currentPage + 1));
 add.hidden = !editable();
@@ -284,21 +309,29 @@ add.textContent = `新增${cfg.label}`;
 add.addEventListener("click", () => edit());
 
 async function init() {
-  const tr = element("tr");
-  for (const [,label] of cfg.headings) {
-    const column = element("th",label);
-    column.scope = "col"; tr.append(column);
+  retry.hidden = true;
+  message.textContent = "正在读取筛选条件…";
+  message.classList.remove("error");
+  if (!screen.querySelector("[data-columns] tr")) {
+    const tr = element("tr");
+    for (const label of [...cfg.headings.map(([, label]) => label), "操作"]) {
+      const column = element("th", label);
+      column.scope = "col";
+      tr.append(column);
+    }
+    screen.querySelector("[data-columns]").append(tr);
   }
-  tr.append(element("th","操作"));
-  screen.querySelector("[data-columns]").append(tr);
   try {
     tabs.querySelector("[data-filter-fields]").append(...await Promise.all(cfg.filters.map(spec => control(spec,null,true))));
     await load();
+    filtersReady = true;
     const editId = new URLSearchParams(location.search).get("edit");
     if (appAdmin && /^[1-9]\d*$/.test(editId || "")) edit(editId);
   } catch (exception) {
     message.textContent = exception.message;
     message.classList.add("error");
+    retry.hidden = false;
   }
 }
+retry.addEventListener("click", () => { if (filtersReady) load(currentPage); else init(); });
 init();

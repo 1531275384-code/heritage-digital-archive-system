@@ -8,18 +8,18 @@ Intangible Cultural Heritage Digital Archive & Authorization Traceability System
 
 - 数据库：SQLite，使用 Python 标准库 `sqlite3` 和参数化 SQL。
 - Web 后端：Python、Flask、Jinja2 和 Werkzeug。
-- 完整页面（后续阶段）：HTML、CSS 和 JavaScript。
-- 可视化（计划实现）：使用 JavaScript 展示统计结果。
+- 前端页面：HTML、CSS、Jinja2 和原生 JavaScript。
+- 可视化：Canvas 图表，数据由 Flask 从 SQLite 查询。
 
 ## 开发目标和功能模块
 
 | 功能模块 | 设计目标 | 进度 |
 | --- | --- | --- |
-| 非遗档案 | 查询地区，管理项目、传承人、传统技艺与数字作品。 | 后端接口已实现 |
-| 传承活动 | 管理活动，查询活动涉及的非遗项目。 | 后端接口已实现 |
-| 授权与溯源 | 提交授权申请，执行审核与发放许可，查询授权历史。 | 后端接口已实现 |
-| 用户与日志 | 管理登录与角色权限，保存密码哈希并记录关键业务操作。 | 后端接口已实现 |
-| 数据分析 | 查询档案与授权统计。 | 统计接口已实现 |
+| 非遗档案 | 查询地区，管理项目、传承人、传统技艺与数字作品。 | 已有管理页面 |
+| 传承活动 | 管理活动，查询活动涉及的非遗项目。 | 已有管理页面 |
+| 授权与溯源 | 提交授权申请，执行审核与发放许可，查询授权历史。 | 已有业务页面 |
+| 用户与日志 | 管理登录与角色权限，保存密码哈希并记录关键业务操作。 | 已有登录和个人账户页面，账号管理与日志查询通过接口访问 |
+| 数据分析 | 查询档案与授权统计。 | 已有总览和统计页面 |
 
 ## 数据库设计规划
 
@@ -76,14 +76,14 @@ python scripts/export_data.py
 
 默认数据库会生成 [数据验收报告](docs/seed_data_report.md)。导出使用 UTF-8 CSV 和明确的字段清单，排除口令哈希、受保护媒体路径和内部日志详情。CSV 导出可用 `--output-dir` 指定本地目录。
 
-## 启动 Flask 后端
+## 启动 Flask 系统
 
 ```powershell
 python scripts/init_db.py
 python app.py
 ```
 
-打开 `http://127.0.0.1:5000/login` 使用本机演示账号登录。[后端接口与权限说明](docs/backend.md)
+打开 `http://127.0.0.1:5000/login` 使用本机演示账号登录。[页面与使用说明](docs/frontend.md) · [后端接口与权限说明](docs/backend.md)
 
 ## GitHub 版本管理
 
@@ -91,4 +91,4 @@ python app.py
 
 ## 当前进度
 
-已完成数据库设计、模拟数据生成和 Flask 后端接口。课程实验见 [SQL 实验](docs/sql_experiments.md)，阶段提交见 [开发进度](docs/development_progress.md)。
+已完成数据库设计、模拟数据生成、Flask 后端和阶段五的前端管理页面。课程实验见 [SQL 实验](docs/sql_experiments.md)，阶段提交见 [开发进度](docs/development_progress.md)。

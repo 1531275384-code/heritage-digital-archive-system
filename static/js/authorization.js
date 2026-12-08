@@ -12,6 +12,7 @@ const filters = screen.querySelector("[data-authorization-filters]");
 const rows = screen.querySelector("[data-authorization-rows]");
 const summary = screen.querySelector("[data-page-summary]");
 const message = screen.querySelector("[data-workflow-message]");
+const retry = screen.querySelector("[data-workflow-retry]");
 const previous = screen.querySelector("[data-previous]");
 const next = screen.querySelector("[data-next]");
 const viewTabs = screen.querySelectorAll("[data-review-list]");
@@ -106,6 +107,7 @@ async function load(page = 1) {
   updateScope();
   message.textContent = "正在读取记录…";
   message.classList.remove("error");
+  retry.hidden = true;
   rows.setAttribute("aria-busy", "true");
   previous.disabled = next.disabled = true;
   try {
@@ -124,6 +126,7 @@ async function load(page = 1) {
     summary.textContent = "";
     message.classList.add("error");
     message.textContent = failure.message;
+    retry.hidden = false;
   } finally {
     if (serial === requestSerial) rows.setAttribute("aria-busy", "false");
   }
@@ -295,6 +298,7 @@ dialog.querySelector("[data-dialog-close]").addEventListener("click", () => { if
 dialog.addEventListener("cancel", event => { if (acting) event.preventDefault(); });
 previous.addEventListener("click", () => load(current - 1));
 next.addEventListener("click", () => load(current + 1));
+retry.addEventListener("click", () => load(current));
 load();
 const applyId = recordId(urlParams.get("apply"));
 if (applicant && mode === "applications" && applyId) {

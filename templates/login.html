@@ -15,12 +15,12 @@
       <label class="field">用户名
         <input name="username" required minlength="3" maxlength="32" autocomplete="username">
       </label>
-      <label class="field" for="login-secret">口令
+      <div class="field"><label for="login-secret">口令</label>
         <span class="secret-field">
           <input type="password" name="password" id="login-secret" required maxlength="128" autocomplete="current-password">
           <button class="quiet-button" type="button" data-secret-toggle aria-controls="login-secret" aria-pressed="false">显示</button>
         </span>
-      </label>
+      </div>
       <button type="submit" class="button primary">登录</button>
     </form>
   </section>

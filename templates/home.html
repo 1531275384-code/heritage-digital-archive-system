@@ -13,14 +13,14 @@
   </header>
   {% else %}
   <header class="dashboard-hero">
-    <div><span class="hero-kicker">馆藏与传承</span><h1>档案总览</h1><p>查看馆藏规模、传承活动及作品授权进度。</p></div>
+    <div><h1>档案总览</h1></div>
   </header>
   {% endif %}
   <p class="notice" data-dashboard-message role="status">正在读取统计数据…</p>
   <button class="button secondary" type="button" data-dashboard-retry hidden>重新读取</button>
   <div data-analytics-graphs aria-busy="true">
     <div class="metric-grid">
-      {% for key, label, icon in [('projects','非遗项目','▤'),('inheritors','传承人','◎'),('works','数字作品','◫'),('events','传承活动','◷'),('pending','待审核申请','◇'),('licensed','已授权作品','◈')] %}
+      {% for key, label, icon in [('projects','非遗项目','▤'),('inheritors','传承人','◎'),('works','数字作品' if g.user.role == 'admin' else '公开数字作品','◫'),('events','传承活动','◷'),('pending','待审核申请','◇'),('licensed','已授权作品','◈')] %}
       <article class="metric"><p class="metric-label"><span class="metric-icon" aria-hidden="true">{{ icon }}</span>{{ label }}</p><strong data-metric="{{ key }}">—</strong></article>
       {% endfor %}
     </div>

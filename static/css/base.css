@@ -81,7 +81,7 @@ img { max-width: 100%; display: block; }
 .badge.negative { background: var(--red-pale); color: var(--red-hover); }
 .notice { padding: 10px 13px; background: #eee9df; color: var(--ink); border-radius: 7px; margin-bottom: 13px; }
 .notice.error { background: var(--red-pale); color: var(--red-hover); }
-label.field { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
+.field { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
 .field input, .field select, .field textarea { width: 100%; min-height: 41px; padding: 9px 11px; border: 1px solid #d9d3c6; border-radius: 7px; background: #fffefa; color: var(--ink); font-weight: 400; }
 .field textarea { min-height: 94px; resize: vertical; }
 .field small { font-weight: 400; color: var(--muted); }
@@ -135,4 +135,9 @@ label.field { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
   .login-art { min-height: 245px; padding: 34px; }
   .login-art h1 { font-size: 31px; }
   .details { grid-template-columns: 1fr; gap: 0; }
+  .main-content { padding: 20px 15px; }
+  .account-link strong { max-width: 13ch; overflow: hidden; text-overflow: ellipsis; }
+  .page-heading { margin-bottom: 17px; }
+  .login-art::before { inset: 14px; }
 }
+@media (max-height: 780px) { .brand { margin-bottom: 19px; } .menu a { padding-block: 8px; } }

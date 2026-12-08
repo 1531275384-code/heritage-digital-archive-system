@@ -7,6 +7,12 @@ const statusNames = {pending: "待审核", approved: "已通过", rejected: "已
 const number = new Intl.NumberFormat("zh-CN");
 const charts = new Map();
 
+function tickStep(max) {
+  const target = Math.max(1, max / 5);
+  const unit = 10 ** Math.floor(Math.log10(target));
+  return [1, 2, 5, 10].map(factor => factor * unit).find(step => step >= target);
+}
+
 function paint(canvas, d, type) {
   const ratio = Math.min(devicePixelRatio || 1, 2);
   const width = canvas.clientWidth;
@@ -43,9 +49,9 @@ function paint(canvas, d, type) {
     ctx.font = '12px "Microsoft YaHei UI", sans-serif';
     ctx.fillText("项目", x, y + 21);
   } else {
-    const left = 34, right = width - 14, top = 17, bottom = height - (d.length > 8 ? 49 : 30);
+    const left = 34, right = width - 14, top = 17, bottom = height - 30;
     const max = Math.max(...d.map(item => item.value), 1);
-    const step = Math.max(1, Math.ceil(max / 4));
+    const step = tickStep(max);
     const ceiling = Math.ceil(max / step) * step;
     ctx.textAlign = "right";
     for (let mark = 0; mark <= ceiling; mark += step) {
@@ -55,21 +61,24 @@ function paint(canvas, d, type) {
       ctx.fillText(mark, left - 7, y + 4);
     }
     const slot = (right - left) / d.length;
+    const widest = Math.min(90, Math.max(...d.map(item => ctx.measureText(item.label).width)));
+    const textInterval = Math.max(1, Math.ceil((widest + 8) / slot));
     const points = d.map((item, i) => ({
       x: left + slot * (i + .5), y: bottom - item.value / ceiling * (bottom - top),
       label: item.label, color: item.color,
     }));
-    points.forEach((p) => {
+    points.forEach((p, index) => {
       if (type !== "line") {
         ctx.fillStyle = p.color;
         const bar = Math.max(2, Math.min(44, slot * .64));
         ctx.fillRect(p.x - bar / 2, p.y, bar, bottom - p.y);
       }
-      ctx.save(); ctx.translate(p.x, bottom + 17);
-      ctx.fillStyle = "#62665a"; ctx.textAlign = d.length > 8 ? "right" : "center";
-      if (d.length > 8) ctx.rotate(-.67);
-      ctx.fillText(p.label, 0, 0);
-      ctx.restore();
+      if (index % textInterval === 0) {
+        ctx.fillStyle = "#62665a";
+        ctx.textAlign = "center";
+        const maxWidth = Math.min(slot * textInterval - 4, p.x * 2, (width - p.x) * 2);
+        ctx.fillText(p.label, p.x, bottom + 17, maxWidth);
+      }
     });
     if (type === "line") {
       ctx.strokeStyle = "#567161"; ctx.lineWidth = 2.5; ctx.beginPath();
@@ -123,20 +132,25 @@ const feedback = root.querySelector("[data-dashboard-message]");
 const retry = root.querySelector("[data-dashboard-retry]");
 const filter = root.querySelector("[data-analytics-filter]");
 const graphs = root.querySelector("[data-analytics-graphs]");
+let update = 0;
 async function refresh() {
+  const serial = ++update;
   feedback.textContent = "正在读取统计数据…";
   feedback.classList.remove("error");
   retry.hidden = true;
   graphs.setAttribute("aria-busy", "true");
   try {
-    display(await api(root.dataset.dashboard, {params: filter ? Object.fromEntries(new FormData(filter)) : {}}));
+    const data = await api(root.dataset.dashboard, {params: filter ? Object.fromEntries(new FormData(filter)) : {}});
+    if (serial !== update) return;
+    display(data);
     feedback.textContent = "";
   } catch (error) {
+    if (serial !== update) return;
     feedback.textContent = error.message;
     feedback.classList.add("error");
     retry.hidden = false;
   } finally {
-    graphs.setAttribute("aria-busy", "false");
+    if (serial === update) graphs.setAttribute("aria-busy", "false");
   }
 }
 filter?.addEventListener("submit", (event) => { event.preventDefault(); refresh(); });

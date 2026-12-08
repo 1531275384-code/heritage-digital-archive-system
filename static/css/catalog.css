@@ -7,12 +7,14 @@
 .filter-controls { display: flex; gap: 4px; }
 .catalog-message { margin: 15px 18px 4px; }
 .catalog-message:empty { display: none; }
+.list-retry { margin: 4px 18px 12px; }
 .table-scroll { overflow: auto; }
 .records { width: 100%; min-width: 665px; border-collapse: collapse; text-align: start; }
-.records th { padding: 10px 14px; color: #585c52; background: #f3efe5; font-size: 12px; white-space: nowrap; }
+.records th { padding: 10px 14px; color: #585c52; background: #f3efe5; font-size: 12px; text-align: start; white-space: nowrap; }
 .records td { border-bottom: 1px solid #ebe6db; padding: 11px 14px; vertical-align: middle; }
 .records th:first-child, .records td:first-child { padding-inline-start: 18px; }
 .records tbody tr:hover { background: #fbf6eb; }
+.records tbody tr:focus-within { background: #fbf6eb; }
 .cell-text { display: block; max-width: 28ch; overflow-wrap: anywhere; }
 .cell-code { font: 12px var(--mono); color: var(--muted); }
 .cell-name { font-weight: 700; color: var(--ink); }
@@ -54,4 +56,11 @@
 .state-rejected { background: #f5e6e0; color: #823624; }
 .state-expired, .state-withdrawn { background: #eeece8; color: #585c52; }
 @media (max-width: 690px) { .record-detail-grid { grid-template-columns: 1fr; } }
-@media (max-width: 470px) { .form-grid { grid-template-columns: 1fr; } .catalog-filters { padding: 12px; } .filter-fields { gap: 7px; } }
+@media (max-width: 470px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .catalog-filters { padding: 12px; }
+  .filter-fields { gap: 7px; }
+  .filter-fields .field { max-width: none; }
+  .record-dialog { padding: 15px; }
+  .pagination { padding-inline: 12px; }
+}

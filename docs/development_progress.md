@@ -76,3 +76,24 @@ SQL INSERT、外键、参照完整性、完整性约束、事务、数据库应�
 全量 19 项测试通过。Flask 经本机 HTTP 实测读取演示库（50 个项目、140 件已发布作品），同时在独立测试库通过登录退出、越权拦截、申请、通过发证、驳回、审计和统计流程。运行说明、接口及权限矩阵见 [Flask 后端](backend.md)。
 
 已核对阶段四历史，数据库、导出文件、本地演示口令和会话密钥均留在本机。等待阶段五指令。
+
+## 阶段五 · 前端页面与交互
+
+| 任务 | 浏览器验收 | 提交 | 已核对的远程提交 |
+| --- | --- | --- | --- |
+| 1 | 登录失败提示、登录、个人账户和退出。 | `feat(frontend): add base layout and login page` | `38dfe5bae374e3ff9875bec2355098a52c336df9` |
+| 2 | 真实指标、四幅图表、年度统计阈值和管理员统计权限。 | `feat(frontend): implement dashboard and analytics` | `d3cb0106ac9d0274b6078c30ff5cb4b435fbacda` |
+| 3 | 项目筛选、新增、详情、编辑、删除确认，传承人和技艺检索与录入。 | `feat(frontend): implement heritage management pages` | `745197da23f312eee2036d6f02402cf383bfcfc8` |
+| 4 | 作品检索、创作日期、发布，活动增改、筛选与关联项目维护。 | `feat(frontend): implement works and events pages` | `45c558873dc7d6c7499a3b7d3852d761fd6ce7ab` |
+| 5 | 申请、通过发证、驳回、历史审核与许可筛选。 | `feat(frontend): implement authorization workflow pages` | `174fc4073ce35524a8222ea6b897721876c86513` |
+| 6 | 1440 和 390 像素窗口、键盘导航、分页和读取失败后的重试。 | `style(frontend): improve UI and responsive layout` | 见本记录所属提交。 |
+
+Flask 从完整演示 SQLite 库读取 50 个项目、100 位传承人、200 件作品和 40 场活动。浏览器总览与 SQL 查询相符，显示 30 条待审核申请和 44 件去重后的已授权作品。授权列表查询到 50 张许可。默认演示库由版本 3 升级到版本 4，原有 1,317 条记录保留，外键检查为零错误。
+
+21 项自动化测试通过。Edge 完成六组浏览器验收，Chrome 复核授权流程和桌面、窄窗口看板。
+
+页面入口、图表口径和数据库访问说明见 [阶段五前端说明](frontend.md)。等待阶段六指令。
+
+### 【对应《数据库系统概论》知识点】
+
+数据库应用程序开发、数据库访问接口、SQL 查询结果展示、视图、数据库安全性、数据库与应用程序分层。章节以实际教材版本为准。
