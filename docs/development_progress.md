@@ -61,3 +61,16 @@
 ### 【对应《数据库系统概论》知识点】
 
 SQL INSERT、外键、参照完整性、完整性约束、事务、数据库应用程序及数据管理。章节以实际教材版本为准。
+
+## 阶段四 · Flask 后端业务开发
+
+| 任务 | 验收结果 | 对应知识点 | Commit | Commit SHA 与 Push |
+| --- | --- | --- | --- | --- |
+| 1 | Flask 工厂、真实健康查询、请求独立连接、关闭与测试库隔离。 | 数据库应用程序开发、数据库编程 | `feat(backend): implement Flask application and database layer` | `a4c1f5c39d4a574e9ca21dede320c6706dbe5419`，已推送并核对远程 SHA。 |
+| 2 | 登录、失败提示、退出、CSRF、管理员账户管理及停用后的会话校验。 | 数据库安全性、SQL 数据更新 | `feat(auth): implement authentication and role permissions` | `b89adce110e5b61d206955d059bf2f2dcb2c81cc`，已推送并核对远程 SHA。 |
+| 3 | 项目、传承人和技艺 CRUD、搜索筛选分页、关联保护及可回滚等级迁移。 | SQL 查询与更新、参照完整性、视图、嵌套查询 | `feat(backend): implement heritage project management` | `b5cb27ee98f27b7a9ff2ec46449a9e49cbfe8954`，网络重试后推送并核对远程 SHA。 |
+| 4 | 作品归属、草稿和发布状态、活动筛选、关联替换失败回滚。 | 多表连接、事务、参照完整性 | `feat(backend): implement digital works and events` | `9d8c73a1e8015398b122558c4d1c91ade568ae41`，已推送并核对远程 SHA。 |
+| 5 | 申请、历史、撤回、审核通过及发证、驳回、并发冲突、真实约束失败回滚及审计来源。 | ACID、事务、视图、数据库安全性 | `feat(authorization): implement transactional review workflow` | `d2f421e19168ae47295e00bf51c0662a97c27f21`，已推送并核对远程 SHA。 |
+| 6 | 实测管理员统计、地区类别分组、年份阈值、通过率和审计过滤。 | SQL 数据查询、视图、分组、聚合 | `feat(analytics): implement heritage statistics` | 待提交和远程核对。 |
+
+全量 19 项测试通过。Flask 经本机 HTTP 实测读取演示库（50 个项目、140 件已发布作品），同时在独立测试库通过登录退出、越权拦截、申请、通过发证、驳回、审计和统计流程。运行说明、接口及权限矩阵见 [Flask 后端](backend.md)。
