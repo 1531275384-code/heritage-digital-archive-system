@@ -71,6 +71,8 @@ SQL INSERT、外键、参照完整性、完整性约束、事务、数据库应�
 | 3 | 项目、传承人和技艺 CRUD、搜索筛选分页、关联保护及可回滚等级迁移。 | SQL 查询与更新、参照完整性、视图、嵌套查询 | `feat(backend): implement heritage project management` | `b5cb27ee98f27b7a9ff2ec46449a9e49cbfe8954`，网络重试后推送并核对远程 SHA。 |
 | 4 | 作品归属、草稿和发布状态、活动筛选、关联替换失败回滚。 | 多表连接、事务、参照完整性 | `feat(backend): implement digital works and events` | `9d8c73a1e8015398b122558c4d1c91ade568ae41`，已推送并核对远程 SHA。 |
 | 5 | 申请、历史、撤回、审核通过及发证、驳回、并发冲突、真实约束失败回滚及审计来源。 | ACID、事务、视图、数据库安全性 | `feat(authorization): implement transactional review workflow` | `d2f421e19168ae47295e00bf51c0662a97c27f21`，已推送并核对远程 SHA。 |
-| 6 | 实测管理员统计、地区类别分组、年份阈值、通过率和审计过滤。 | SQL 数据查询、视图、分组、聚合 | `feat(analytics): implement heritage statistics` | 待提交和远程核对。 |
+| 6 | 实测管理员统计、地区类别分组、年份阈值、通过率和审计过滤。 | SQL 数据查询、视图、分组、聚合 | `feat(analytics): implement heritage statistics` | `2adc5cc95a30022e0df98b0c7b15b7ec1a8ad08b`，网络重试后推送并核对远程 SHA。 |
 
 全量 19 项测试通过。Flask 经本机 HTTP 实测读取演示库（50 个项目、140 件已发布作品），同时在独立测试库通过登录退出、越权拦截、申请、通过发证、驳回、审计和统计流程。运行说明、接口及权限矩阵见 [Flask 后端](backend.md)。
+
+已核对阶段四历史，数据库、导出文件、本地演示口令和会话密钥均留在本机。等待阶段五指令。
