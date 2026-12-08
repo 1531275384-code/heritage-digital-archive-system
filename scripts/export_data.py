@@ -20,10 +20,10 @@ DEFAULT_EXPORT_DIR = PROJECT_ROOT / "exports"
 EXPORT_COLUMNS = {
     "region": "region_id,region_code,region_name,region_level,parent_id",
     "ich_project": "project_id,project_code,project_name,region_id,category,level,description",
-    "inheritor": "inheritor_id,inheritor_code,full_name,biography,inheritor_level",
+    "inheritor": "inheritor_id,inheritor_code,full_name,biography,inheritor_level,organization",
     "project_inheritor": "project_id,inheritor_id,participation_role",
-    "technique": "technique_id,technique_code,project_id,technique_name,description",
-    "digital_work": "work_id,work_code,project_id,creator_id,title,media_type,summary,archive_status,uploaded_at",
+    "technique": "technique_id,technique_code,project_id,technique_name,description,materials,process_steps",
+    "digital_work": "work_id,work_code,project_id,creator_id,title,media_type,summary,archive_status,uploaded_at,created_on",
     "event": "event_id,event_code,event_name,event_type,venue,starts_at,ends_at,description",
     "event_project": "event_id,project_id",
     "system_user": "user_id,role,inheritor_id,is_active,created_at",

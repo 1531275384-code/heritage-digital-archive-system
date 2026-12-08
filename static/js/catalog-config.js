@@ -1,5 +1,8 @@
 const grade = ["国家级","省级","市级","县级"];
 const options = values => values.map(value => [value,value]);
+const media = [["image","图像"],["audio","音频"],["video","视频"],["document","文档"]];
+const archive = [["draft","草稿"],["published","已发布"],["archived","已归档"]];
+const eventTypes = [["workshop","传习体验"],["exhibition","展览"],["performance","展演"],["lecture","讲座"],["other","其他"]];
 export const scope = {
   projects: {
     endpoint: "/api/projects", id: "project_id", name: "project_name", label: "项目", link: "/ui/projects/",
@@ -35,5 +38,40 @@ export const scope = {
              {key:"materials",label:"材料",area:true,limit:1200},
              {key:"description",label:"工艺说明",area:true,limit:1500},
              {key:"process_steps",label:"制作步骤",area:true,limit:2000}],
+  },
+  works: {
+    endpoint: "/api/works", id: "work_id", name: "title", label: "作品",
+    headings: [["title","作品","cover"],["media_type","作品类型"],["project_name","所属项目"],
+               ["creator_name","创作者"],["created_on","创作日期"],["archive_status","归档状态","badge"]],
+    labels: {media_type:media, archive_status:archive},
+    details: [["work_code","作品编号"],["summary","档案说明"],["uploaded_at","入档时间（UTC）"]],
+    filters: [{key:"q",label:"搜索作品",placeholder:"作品名称或编号",limit:100},
+              {key:"media_type",label:"作品类型",options:media},{key:"archive_status",label:"归档状态",options:archive},
+              {key:"project_id",label:"所属项目",source:"projects"}],
+    fields: [{key:"title",label:"作品名称",required:true,limit:120},
+             {key:"media_type",label:"作品类型",options:media,required:true},
+             {key:"project_id",label:"所属项目",source:"projects",required:true,integer:true},
+             {key:"creator_id",label:"创作者",source:"creators",required:true,integer:true,admin:true},
+             {key:"created_on",label:"创作日期",type:"date"},
+             {key:"summary",label:"档案说明",area:true,required:true,limit:1500}],
+    editable: (role, row) => role === "admin" || (role === "inheritor" && (!row || row.archive_status === "draft")),
+    deletable: (role, row) => row.archive_status === "draft" && ["admin","inheritor"].includes(role),
+    statusActions: {draft:["发布","published"],published:["归档","archived"]},
+  },
+  events: {
+    endpoint: "/api/events", id:"event_id", name:"event_name", label:"活动",
+    headings: [["event_name","活动名称","name"],["event_type","类型","badge"],["starts_at","开始时间（UTC）"],
+               ["ends_at","结束时间（UTC）"],["venue","活动地点"],["project_names","关联项目"]],
+    details: [["event_code","活动编号"],["description","活动简介"]], labels:{event_type:eventTypes},
+    filters: [{key:"q",label:"搜索活动",placeholder:"名称或场地",limit:100},
+              {key:"event_type",label:"活动类型",options:eventTypes},
+              {key:"from",label:"开始日期（UTC）",type:"date"},{key:"to",label:"结束日期（UTC）",type:"date"}],
+    fields: [{key:"event_name",label:"活动名称",required:true,limit:120},{key:"event_type",label:"活动类型",required:true,options:eventTypes},
+             {key:"venue",label:"活动地点",required:true,limit:160},
+             {key:"starts_at",label:"开始时间（UTC）",type:"datetime-local",required:true},
+             {key:"ends_at",label:"结束时间（UTC）",type:"datetime-local",required:true},
+             {key:"project_ids",label:"关联项目（可多选）",source:"projects",multiple:true},
+             {key:"description",label:"活动简介",area:true,limit:1500}],
+    deletable: () => false,
   },
 };

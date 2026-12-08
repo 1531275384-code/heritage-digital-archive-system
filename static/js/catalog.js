@@ -18,6 +18,9 @@ const readPanel = dialog.querySelector("[data-read-panel]");
 const save = form.querySelector('button[type="submit"]');
 const choiceCache = {};
 const appAdmin = role === "admin";
+const fields = cfg.fields.filter(spec => !spec.admin || appAdmin);
+const editable = row => cfg.editable ? cfg.editable(role, row) : appAdmin;
+const deletable = row => cfg.deletable ? cfg.deletable(role, row) : appAdmin;
 let selected = null;
 let currentPage = 1;
 let listingVersion = 0;
@@ -26,6 +29,8 @@ function choices(source) {
   if (!choiceCache[source]) {
     if (source === "projects") {
       choiceCache[source] = allPages("/api/projects").then(rows => rows.map(row => [row.project_id,row.project_name]));
+    } else if (source === "creators") {
+      choiceCache[source] = allPages("/api/inheritors").then(rows => rows.map(row => [row.inheritor_id,row.full_name]));
     } else {
       choiceCache[source] = api("/api/projects/options").then(data => source === "regions"
         ? data.regions.map(row => [row.region_id,row.region_name]) : data.categories.map(value => [value,value]));
@@ -39,14 +44,19 @@ async function control(spec, value, forFilter = false) {
   const label = element("label", undefined, "field");
   const caption = element("span", spec.label);
   caption.id = `catalog-${forFilter ? "filter" : "field"}-${spec.key}`;
-  if (spec.area) label.classList.add("wide");
+  if (spec.area || spec.multiple) label.classList.add("wide");
   if (spec.key === "q") label.classList.add("field-search");
   let input;
   if (spec.options || spec.source) {
     input = element("select");
-    const blank = element("option", forFilter ? "全部" : "请选择");
-    blank.value = "";
-    input.append(blank);
+    input.multiple = Boolean(spec.multiple);
+    if (spec.multiple) {
+      input.size = 4;
+    } else {
+      const blank = element("option", forFilter ? "全部" : "请选择");
+      blank.value = "";
+      input.append(blank);
+    }
     for (const [id, name] of (spec.options || await choices(spec.source))) {
       const option = element("option", name);
       option.value = id;
@@ -55,13 +65,19 @@ async function control(spec, value, forFilter = false) {
   } else {
     input = element(spec.area ? "textarea" : "input");
     if (!spec.area) input.type = spec.type || "text";
+    if (spec.type === "datetime-local") input.step = "1";
+    if (spec.key === "created_on") input.max = new Date().toISOString().slice(0, 10);
     if (spec.limit) input.maxLength = spec.limit;
     if (spec.placeholder) input.placeholder = spec.placeholder;
   }
   input.name = spec.key;
   input.setAttribute("aria-labelledby", caption.id);
   input.required = Boolean(spec.required);
-  input.value = value ?? spec.default ?? "";
+  if (spec.multiple) {
+    for (const option of input.options) option.selected = (value || []).includes(Number(option.value));
+  } else {
+    input.value = value ?? spec.default ?? "";
+  }
   label.append(caption, input);
   return label;
 }
@@ -78,14 +94,27 @@ function button(label, handler, kind = "") {
   return action;
 }
 
+function labelFor(key, value) {
+  return cfg.labels?.[key]?.find(([code]) => code === value)?.[1] ?? value ?? "未登记";
+}
+
 function renderRows(rows) {
   table.replaceChildren();
   for (const row of rows) {
     const tr = element("tr");
     for (const [key, , style] of cfg.headings) {
       const cell = element("td");
-      const value = row[key];
-      cell.append(element("span", value ?? "未登记", style === "badge" ? "badge" : `cell-text ${style ? "cell-" + style : ""}`));
+      const value = labelFor(key, row[key]);
+      if (style === "cover") {
+        const entry = element("span", undefined, "work-cover");
+        const thumbnail = element("img");
+        thumbnail.src = screen.dataset.asset;
+        thumbnail.alt = "";
+        entry.append(thumbnail, element("span", value, "cell-name"));
+        cell.append(entry);
+      } else {
+        cell.append(element("span", value, style === "badge" ? "badge" : `cell-text ${style ? "cell-" + style : ""}`));
+      }
       tr.append(cell);
     }
     const cell = element("td");
@@ -97,9 +126,11 @@ function renderRows(rows) {
     } else {
       actions.append(button("详情", () => display(row[cfg.id])));
     }
-    if (appAdmin) {
-      actions.append(button("编辑", () => edit(row[cfg.id])));
-      actions.append(button("删除", () => remove(row), "danger"));
+    if (editable(row)) actions.append(button("编辑", () => edit(row[cfg.id])));
+    if (deletable(row)) actions.append(button("删除", event => remove(row, event.currentTarget), "danger"));
+    const transition = cfg.statusActions?.[row.archive_status];
+    if (appAdmin && transition) {
+      actions.append(button(transition[0], event => changeStatus(row, transition, event.currentTarget)));
     }
     cell.append(actions); tr.append(cell); table.append(tr);
   }
@@ -145,14 +176,15 @@ async function display(id) {
     const row = await api(cfg.endpoint + "/" + id);
     title.textContent = row[cfg.name];
     const details = element("dl", undefined, "details");
-    for (const [key,label] of cfg.headings.filter(([key]) => key !== "project_names")) {
+    for (const [key,label] of [...cfg.headings, ...(cfg.details || [])].filter(([key]) => key !== "project_names")) {
       const wrapper = element("div");
-      wrapper.append(element("dt",label), element("dd",row[key] ?? "未登记", "long-copy"));
+      wrapper.append(element("dt",label), element("dd",labelFor(key,row[key]), "long-copy"));
       details.append(wrapper);
     }
     if (Array.isArray(row.projects)) {
       const wrapper = element("div");
-      wrapper.append(element("dt","参与项目"), element("dd",row.projects.map(p=>p.project_name).join("、") || "暂无"));
+      wrapper.append(element("dt",screen.dataset.catalog === "events" ? "关联项目" : "参与项目"),
+        element("dd",row.projects.map(p=>p.project_name).join("、") || "暂无"));
       details.append(wrapper);
     }
     readPanel.append(details);
@@ -163,28 +195,59 @@ async function edit(id) {
   openDialog(id ? `编辑${cfg.label}` : `新增${cfg.label}`);
   try {
     const row = id ? await api(cfg.endpoint + "/" + id) : {};
-    const controls = await Promise.all(cfg.fields.map(spec => control(spec,row[spec.key])));
+    if (!editable(id ? row : undefined)) throw new Error("当前记录不能编辑。");
+    const controls = await Promise.all(fields.map(spec => {
+      let value = row[spec.key];
+      if (spec.multiple) value = row.projects?.map(project => project.project_id);
+      if (spec.type === "datetime-local" && value) value = value.replace(" ", "T");
+      return control(spec, value).then(field => {
+        if (spec.key === "created_on" && row.uploaded_at) field.querySelector("input").max = row.uploaded_at.slice(0, 10);
+        return field;
+      });
+    }));
     form.querySelector("[data-record-fields]").replaceChildren(...controls);
     form.hidden = false;
     form.querySelector("input,select,textarea")?.focus();
   } catch (exception) { error(exception.message); }
 }
-async function remove(row) {
+async function remove(row, trigger) {
   if (!window.confirm(`确定删除「${row[cfg.name]}」？`)) return;
-  try {
-    await api(cfg.endpoint + "/" + row[cfg.id], {method:"DELETE"});
-    notify("删除成功。");
-    await load();
-  } catch (exception) { notify(exception.message,true); }
+  await busy(trigger, "删除中…", async () => {
+    try {
+      await api(cfg.endpoint + "/" + row[cfg.id], {method:"DELETE"});
+      notify("删除成功。");
+      await load();
+    } catch (exception) { notify(exception.message,true); }
+  });
+}
+
+async function changeStatus(row, [label, status], trigger) {
+  if (!window.confirm(`确定${label}「${row[cfg.name]}」？`)) return;
+  await busy(trigger, `${label}中…`, async () => {
+    try {
+      await api(cfg.endpoint + "/" + row[cfg.id] + "/status", {method:"PATCH",body:{archive_status:status}});
+      notify(`作品已${label}。`);
+      await load(currentPage);
+    } catch (exception) { notify(exception.message, true); }
+  });
 }
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
   const data = new FormData(form);
   const payload = {};
-  for (const spec of cfg.fields) {
-    const value = data.get(spec.key)?.trim();
-    payload[spec.key] = spec.integer ? Number(value) : value || null;
+  for (const spec of fields) {
+    let value = data.get(spec.key)?.trim();
+    if (spec.type === "datetime-local" && value) {
+      value = value.replace("T", " ");
+      if (value.length === 16) value += ":00";
+    }
+    payload[spec.key] = spec.multiple ? data.getAll(spec.key).map(Number)
+      : spec.integer ? Number(value) : value || null;
+  }
+  if (payload.ends_at < payload.starts_at) {
+    error("结束时间不得早于开始时间。");
+    return;
   }
   error("");
   await busy(save,"保存中…",async () => {
@@ -204,7 +267,7 @@ tabs.querySelector("[data-reset]").addEventListener("click", () => { tabs.reset(
 for (const btn of dialog.querySelectorAll("[data-dialog-close]")) btn.addEventListener("click", () => dialog.close());
 prev.addEventListener("click", () => load(currentPage - 1));
 next.addEventListener("click", () => load(currentPage + 1));
-add.hidden = !appAdmin;
+add.hidden = !editable();
 add.textContent = `新增${cfg.label}`;
 add.addEventListener("click", () => edit());
 

@@ -14,6 +14,10 @@ BASE = "SELECT e.* FROM event e"
 
 def list_events(db, filters):
     clauses, values = [], []
+    if filters.get("q"):
+        query = text_value(filters["q"], "q", 100)
+        clauses.append("(instr(e.event_name, ?) > 0 OR instr(e.venue, ?) > 0)")
+        values.extend((query, query))
     start = date_value(filters["from"], "from") if filters.get("from") else None
     end = date_value(filters["to"], "to") if filters.get("to") else None
     if start and end and start > end:
@@ -30,7 +34,11 @@ def list_events(db, filters):
     if filters.get("project_id"):
         clauses.append("EXISTS (SELECT 1 FROM event_project ep WHERE ep.event_id=e.event_id AND ep.project_id=?)")
         values.append(integer(filters["project_id"], "project_id"))
-    return page_rows(db, BASE, clauses, values, "e.starts_at, e.event_id", filters)
+    # 聚合多对多关联，保证每个活动在分页表格中只出现一次。
+    listing = """SELECT e.*, (SELECT group_concat(p.project_name, '、')
+        FROM event_project ep JOIN ich_project p ON p.project_id=ep.project_id
+        WHERE ep.event_id=e.event_id) AS project_names FROM event e"""
+    return page_rows(db, listing, clauses, values, "e.starts_at, e.event_id", filters)
 
 
 def detail(db, eid):

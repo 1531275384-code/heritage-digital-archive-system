@@ -37,5 +37,8 @@
 .long-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
 .empty-note { padding-block: 11px; }
 .record-code { font: 12px var(--mono); }
+.work-cover { display: flex; align-items: center; gap: 10px; min-width: 165px; }
+.work-cover img { width: 46px; height: 42px; border: 1px solid var(--line); border-radius: 6px; object-fit: cover; }
+.form-grid select[multiple] { min-height: 104px; }
 @media (max-width: 690px) { .record-detail-grid { grid-template-columns: 1fr; } }
 @media (max-width: 470px) { .form-grid { grid-template-columns: 1fr; } .catalog-filters { padding: 12px; } .filter-fields { gap: 7px; } }

@@ -173,6 +173,7 @@ def generate_resources(connection: sqlite3.Connection, catalog: Catalog) -> None
                 f"【模拟】{project.theme}·{label}（{wid:03d}）", kind,
                 f"{project.name}的{label}示例。媒体路径为虚构档案定位符。",
                 f"demo/media/{kind}/{code('WRK', wid)}.{extension}", timestamp(uploaded),
+                (uploaded.date() - timedelta(days=7)).isoformat(),
             ))
             if offset < 3:
                 to_publish.append((wid,))
@@ -186,8 +187,8 @@ def generate_resources(connection: sqlite3.Connection, catalog: Catalog) -> None
     )
     connection.executemany(
         """INSERT INTO digital_work(work_id, work_code, project_id, creator_id, title, media_type,
-                                    summary, storage_path, uploaded_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                    summary, storage_path, uploaded_at, created_on)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         works,
     )
     # 作品插入时必须是草稿。后续发布和归档依次经过现有状态触发器。

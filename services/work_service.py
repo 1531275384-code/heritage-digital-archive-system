@@ -6,14 +6,14 @@ from flask import abort
 
 from db import write_transaction
 from services.common import audit, next_code, page_rows, require_row
-from utils.validators import choice, integer, only_fields, text_value
+from utils.validators import choice, date_value, integer, only_fields, text_value
 
 
-FIELDS = ("project_id", "creator_id", "title", "media_type", "summary", "storage_path")
+FIELDS = ("project_id", "creator_id", "title", "media_type", "summary", "storage_path", "created_on")
 MEDIA = ("image", "audio", "video", "document")
 STATES = ("draft", "published", "archived")
 BASE = """SELECT w.work_id, w.work_code, w.project_id, w.creator_id, w.title,
-                 w.media_type, w.summary, w.archive_status, w.uploaded_at,
+                 w.media_type, w.summary, w.archive_status, w.uploaded_at, w.created_on,
                  i.full_name AS creator_name, p.project_name, p.project_code
           FROM digital_work w INNER JOIN inheritor i ON i.inheritor_id = w.creator_id
           INNER JOIN ich_project p ON p.project_id = w.project_id"""
@@ -35,6 +35,13 @@ def _scope(actor):
 
 def list_works(db, filters, actor):
     clauses, values = _scope(actor)
+    if filters.get("q"):
+        query = text_value(filters["q"], "q", 100)
+        clauses.append("(instr(w.title, ?) > 0 OR instr(w.work_code, ?) > 0)")
+        values.extend((query, query))
+    if filters.get("media_type"):
+        clauses.append("w.media_type = ?")
+        values.append(choice(filters["media_type"], MEDIA, "media_type"))
     for field in ("project_id", "creator_id"):
         if filters.get(field):
             clauses.append(f"w.{field} = ?")
@@ -70,10 +77,12 @@ def _values(db, actor, values):
         abort(403, description="传承人只能登记自己创作的作品。")
     if not db.execute("SELECT 1 FROM project_inheritor WHERE project_id=? AND inheritor_id=?", (pid, iid)).fetchone():
         abort(409, description="创作者须参与作品所属项目。")
+    created_on = values.get("created_on")
     return (
         pid, iid, text_value(values.get("title"), "title", 120),
         choice(values.get("media_type"), MEDIA, "media_type"),
         text_value(values.get("summary"), "summary", 1500), _storage_reference(values.get("storage_path")),
+        date_value(created_on, "created_on") if created_on is not None else None,
     )
 
 
@@ -93,8 +102,8 @@ def create(db, actor, data):
         number = next_code(db, "digital_work")
         values = {"storage_path": f"demo/metadata/{number}"} | data
         wid = db.execute(
-            """INSERT INTO digital_work(work_code, project_id, creator_id, title, media_type, summary, storage_path)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""", (number, *_values(db, actor, values)),
+            """INSERT INTO digital_work(work_code, project_id, creator_id, title, media_type, summary, storage_path, created_on)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", (number, *_values(db, actor, values)),
         ).lastrowid
         audit(db, actor["user_id"], "work.create", "digital_work", wid, "登记数字作品草稿")
         return detail(db, wid, actor)
@@ -105,7 +114,7 @@ def update(db, actor, wid, data):
     with write_transaction(db):
         old = _editable(db, wid, actor)
         db.execute(
-            """UPDATE digital_work SET project_id=?, creator_id=?, title=?, media_type=?, summary=?, storage_path=?
+            """UPDATE digital_work SET project_id=?, creator_id=?, title=?, media_type=?, summary=?, storage_path=?, created_on=?
                WHERE work_id=?""", (*_values(db, actor, dict(old) | data), wid),
         )
         audit(db, actor["user_id"], "work.update", "digital_work", wid, "维护数字作品元数据")

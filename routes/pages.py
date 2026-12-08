@@ -33,6 +33,8 @@ def layout_context():
             ("pages.project_list", "▤", "非遗项目", ()),
             ("pages.inheritor_list", "◎", "传承人", ()),
             ("pages.technique_list", "▧", "传统技艺", ()),
+            ("pages.work_list", "▣", "数字作品", ()),
+            ("pages.event_list", "▦", "传承活动", ()),
         ]),
         ("系统", [("pages.statistics", "▥", "数据统计", ("admin",)), ("pages.account", "◎", "个人账户", ())]),
     ]
@@ -86,3 +88,15 @@ def inheritor_list():
 @page_access()
 def technique_list():
     return render_template("catalog.html", page_title="传统技艺", page_description="查阅技艺的所属项目、材料与制作步骤。", resource="techniques")
+
+
+@bp.get("/works")
+@page_access()
+def work_list():
+    return render_template("catalog.html", page_title="数字作品", page_description="检索数字档案，查阅作品的项目、创作者与归档状态。", resource="works")
+
+
+@bp.get("/events")
+@page_access()
+def event_list():
+    return render_template("catalog.html", page_title="传承活动", page_description="按类型和时间检索展览、展演、传习活动及相关项目。", resource="events")
