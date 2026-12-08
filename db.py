@@ -30,6 +30,30 @@ def connect_db(database: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
     return connection
 
 
+def get_db() -> sqlite3.Connection:
+    """数据库应用程序开发：同一次请求共享连接，其他请求各用自己的连接。"""
+    from flask import current_app, g
+
+    if "db" not in g:
+        path = current_app.config["DATABASE"]
+        if not path.is_file():
+            raise sqlite3.OperationalError("project database is not initialized")
+        g.db = connect_db(path)
+    return g.db
+
+
+def close_db(error=None) -> None:
+    from flask import g
+
+    connection = g.pop("db", None)
+    if connection is not None:
+        connection.close()
+
+
+def init_app(app) -> None:
+    app.teardown_appcontext(close_db)
+
+
 @contextmanager
 def write_transaction(connection: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
     """提前取得写锁，并在执行写入或提交失败时回滚。"""
