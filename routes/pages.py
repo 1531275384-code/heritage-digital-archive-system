@@ -26,7 +26,7 @@ def page_access(*roles):
 def layout_context():
     sections = [
         ("", [("home", "⌂", "档案总览", ())]),
-        ("系统", [("pages.account", "◎", "个人账户", ())]),
+        ("系统", [("pages.statistics", "▥", "数据统计", ("admin",)), ("pages.account", "◎", "个人账户", ())]),
     ]
     actor = g.get("user")
     navigation = []
@@ -46,3 +46,9 @@ def layout_context():
 @page_access()
 def account():
     return render_template("account.html", page_title="个人账户")
+
+
+@bp.get("/statistics")
+@page_access("admin")
+def statistics():
+    return render_template("home.html", page_title="数据统计", analytics=True)

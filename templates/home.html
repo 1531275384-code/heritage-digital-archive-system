@@ -1,4 +1,41 @@
 {% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
 {% block content %}
-<header class="page-heading"><div><h1>档案总览</h1><p>查询档案、传承活动及作品授权。</p></div></header>
+<div data-dashboard="{{ url_for('reports.summary' if analytics else 'reports.dashboard') }}">
+  {% if analytics %}
+  <header class="page-heading analytics-header">
+    <div><h1>数据统计</h1><p>汇总非遗档案、传承活动及授权审核。</p></div>
+    <form class="analytics-filter" data-analytics-filter>
+      <label class="field">年份最少活动数<input name="min_events" type="number" value="1" min="1" max="1000000" required></label>
+      <button class="button secondary" type="submit">更新统计</button>
+    </form>
+  </header>
+  {% else %}
+  <header class="dashboard-hero">
+    <div><span class="hero-kicker">馆藏与传承</span><h1>档案总览</h1><p>查看馆藏规模、传承活动及作品授权进度。</p></div>
+  </header>
+  {% endif %}
+  <p class="notice" data-dashboard-message role="status">正在读取统计数据…</p>
+  <button class="button secondary" type="button" data-dashboard-retry hidden>重新读取</button>
+  <div data-analytics-graphs aria-busy="true">
+    <div class="metric-grid">
+      {% for key, label, icon in [('projects','非遗项目','▤'),('inheritors','传承人','◎'),('works','数字作品','◫'),('events','传承活动','◷'),('pending','待审核申请','◇'),('licensed','已授权作品','◈')] %}
+      <article class="metric"><p class="metric-label"><span class="metric-icon" aria-hidden="true">{{ icon }}</span>{{ label }}</p><strong data-metric="{{ key }}">—</strong></article>
+      {% endfor %}
+    </div>
+    {% if analytics %}
+    <section class="panel analytics-rate"><h2>授权通过率</h2><strong data-approval-rate>—</strong><p>通过数 ÷ 已完成的最终审核数</p></section>
+    {% endif %}
+    <div class="chart-grid">
+      {% for key,title,note in [('category','非遗类别分布','项目数'),('region','地区项目数量','直接归属'),('year','年度活动数量','按开始年份'),('status','授权申请状态','申请数')] %}
+      <section class="panel chart-card" data-chart="{{ key }}">
+        <div class="chart-head"><h2>{{ title }}</h2><small>{{ note }}</small></div>
+        <canvas role="img" aria-label="{{ title }}，数值见下方图例"></canvas>
+        <ul class="chart-legend" aria-label="{{ title }}数据"></ul>
+      </section>
+      {% endfor %}
+    </div>
+  </div>
+</div>
 {% endblock %}

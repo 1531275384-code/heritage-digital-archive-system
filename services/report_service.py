@@ -10,29 +10,41 @@ LOG_SOURCE = """CASE WHEN o.action GLOB 'web.*' THEN 'web'
                    ELSE 'other' END"""
 
 
-def summary(db, minimum_events):
+def summary(db, minimum_events, actor=None):
     minimum = integer(minimum_events, "min_events", 1_000_000)
+    is_admin = actor is None or actor["role"] == "admin"
+    scope, values = "", ()
+    if not is_admin:
+        role = actor["role"]
+        scope = {
+            "user": "AND applicant_id = ?",
+            "inheritor": "AND creator_id = ?",
+            "expert": "AND (application_status = 'pending' OR reviewer_id = ?)",
+        }[role]
+        values = (actor["inheritor_id"] if role == "inheritor" else actor["user_id"],)
     # WAL 下的同一个只读事务保证多个分组使用同一数据库快照。
     db.execute("BEGIN")
     try:
         totals = dict(db.execute("""
             SELECT (SELECT count(*) FROM ich_project) AS projects,
                    (SELECT count(*) FROM inheritor) AS inheritors,
-                   (SELECT count(*) FROM digital_work) AS works,
+                   (SELECT count(*) FROM digital_work WHERE ? = 1 OR archive_status='published') AS works,
                    (SELECT count(*) FROM event) AS events
-        """).fetchone())
-        applications = dict(db.execute("""
+        """, (int(is_admin),)).fetchone())
+        applications = dict(db.execute(f"""
             WITH states AS (
-                SELECT count(*) FILTER (WHERE status='pending') AS pending,
-                       count(*) FILTER (WHERE status='approved') AS approved,
-                       count(*) FILTER (WHERE status='rejected') AS rejected,
-                       count(*) FILTER (WHERE status='withdrawn') AS withdrawn
-                FROM v_application_status
+                SELECT count(*) FILTER (WHERE application_status='pending') AS pending,
+                       count(*) FILTER (WHERE application_status='approved') AS approved,
+                       count(*) FILTER (WHERE application_status='rejected') AS rejected,
+                       count(*) FILTER (WHERE application_status='withdrawn') AS withdrawn,
+                       count(DISTINCT work_id) FILTER (WHERE license_id IS NOT NULL) AS licensed_works
+                FROM v_work_authorization WHERE application_id IS NOT NULL {scope}
             )
             SELECT *, approved + rejected AS decided,
                    round(100.0 * approved / nullif(approved + rejected, 0), 2) AS approval_rate_pct
             FROM states
-        """).fetchone())
+        """, values).fetchone())
+        licensed_works = applications.pop("licensed_works")
         regions = [dict(row) for row in db.execute("""
             SELECT region_id, region_code, region_name, parent_id, direct_project_count, subtree_project_count
             FROM v_region_statistics ORDER BY region_code
@@ -47,7 +59,7 @@ def summary(db, minimum_events):
             FROM event GROUP BY year HAVING count(*) >= ? ORDER BY year
         """, (minimum,))]
         return {
-            "totals": totals, "applications": applications,
+            "totals": totals, "applications": applications, "licensed_works": licensed_works,
             "regions": regions, "categories": categories, "annual_events": annual_events,
         }
     finally:
