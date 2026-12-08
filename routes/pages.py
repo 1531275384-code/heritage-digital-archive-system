@@ -36,6 +36,11 @@ def layout_context():
             ("pages.work_list", "▣", "数字作品", ()),
             ("pages.event_list", "▦", "传承活动", ()),
         ]),
+        ("授权溯源", [
+            ("pages.applications", "◇", "授权申请", ()),
+            ("pages.reviews", "✓", "专家审核", ("expert",)),
+            ("pages.licenses", "▱", "授权记录", ()),
+        ]),
         ("系统", [("pages.statistics", "▥", "数据统计", ("admin",)), ("pages.account", "◎", "个人账户", ())]),
     ]
     actor = g.get("user")
@@ -100,3 +105,24 @@ def work_list():
 @page_access()
 def event_list():
     return render_template("catalog.html", page_title="传承活动", page_description="按类型和时间检索展览、展演、传习活动及相关项目。", resource="events")
+
+
+@bp.get("/applications")
+@page_access()
+def applications():
+    return render_template("authorization.html", page_title="授权申请", mode="applications",
+                           page_description="查看账号可见的申请、审核意见与处理进度。")
+
+
+@bp.get("/reviews")
+@page_access("expert")
+def reviews():
+    return render_template("authorization.html", page_title="专家审核", mode="reviews",
+                           page_description="核对作品使用条件，填写审核意见并查阅本人经办记录。")
+
+
+@bp.get("/licenses")
+@page_access()
+def licenses():
+    return render_template("authorization.html", page_title="授权记录", mode="licenses",
+                           page_description="按授权编号、作品或申请人查询许可证与溯源记录。")

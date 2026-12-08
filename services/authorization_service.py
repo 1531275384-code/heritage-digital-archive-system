@@ -10,8 +10,10 @@ from utils.validators import choice, date_value, integer, only_fields, text_valu
 
 
 STATES = ("pending", "approved", "rejected", "withdrawn")
-BASE = """SELECT a.*, w.media_type, w.summary FROM v_work_authorization a
-          INNER JOIN digital_work w ON w.work_id=a.work_id"""
+LICENSE_STATES = ("not_yet_valid", "active", "expired")
+BASE = """SELECT a.*, w.media_type, w.summary, u.username AS applicant_name
+          FROM v_work_authorization a INNER JOIN digital_work w ON w.work_id=a.work_id
+          INNER JOIN system_user u ON u.user_id=a.applicant_id"""
 
 
 def _scope(actor):
@@ -42,13 +44,28 @@ def list_applications(db, actor, filters):
     if filters.get("work_id"):
         clauses.append("a.work_id=?")
         values.append(integer(filters["work_id"], "work_id"))
+    if filters.get("q"):
+        keyword = text_value(filters["q"], "q", 100)
+        clauses.append("""(instr(a.application_no, ?) > 0 OR instr(a.title, ?) > 0 OR
+            instr(u.username, ?) > 0 OR instr(coalesce(a.license_no, ''), ?) > 0)""")
+        values.extend((keyword,) * 4)
+    if filters.get("license_status"):
+        clauses.append("a.license_status=?")
+        values.append(choice(filters["license_status"], LICENSE_STATES, "license_status"))
+    if filters.get("reviewed"):
+        if actor["role"] != "expert":
+            abort(403, description="历史经办筛选只适用于专家。")
+        clauses.append("a.reviewer_id=?")
+        values.append(actor["user_id"])
     result = page_rows(db, BASE, clauses, values, "a.submitted_at DESC, a.application_id DESC", filters)
     result["items"] = [_application_dict(row) for row in result["items"]]
     return result
 
 
 def pending(db, filters):
-    return page_rows(db, "SELECT q.* FROM v_pending_reviews q", [], [],
+    query = """SELECT q.*, u.username AS applicant_name FROM v_pending_reviews q
+               INNER JOIN system_user u ON q.applicant_id=u.user_id"""
+    return page_rows(db, query, [], [],
                      "q.submitted_at, q.application_id", filters)
 
 

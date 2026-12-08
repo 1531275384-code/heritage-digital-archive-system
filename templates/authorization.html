@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/authorization.js') }}"></script>{% endblock %}
+{% block content %}
+<section data-authorization="{{ mode }}" data-role="{{ g.user.role }}">
+  <header class="page-heading">
+    <div><h1>{{ page_title }}</h1><p>{{ page_description }}</p></div>
+    {% if mode == 'applications' and g.user.role == 'user' %}
+    <button class="button primary" type="button" data-new-application>提交新申请</button>
+    {% endif %}
+  </header>
+  <div class="panel catalog-panel">
+    {% if mode == 'reviews' %}
+    <div class="workflow-tabs" aria-label="审核范围">
+      <button class="button secondary" type="button" data-review-list="pending" aria-pressed="true">待审核</button>
+      <button class="button secondary" type="button" data-review-list="reviewed" aria-pressed="false">历史审核</button>
+    </div>
+    {% else %}
+    <form class="catalog-filters" data-authorization-filters aria-label="筛选授权">
+      <div class="filter-fields">
+        <label class="field field-search">关键词
+          <input type="search" name="q" maxlength="100" placeholder="{{ '授权编号、作品名或申请人' if mode == 'licenses' else '申请编号、作品名或申请人' }}">
+        </label>
+        {% if mode == 'licenses' %}
+        <label class="field">授权状态
+          <select name="license_status"><option value="">全部</option><option value="active">有效</option>
+            <option value="not_yet_valid">未生效</option><option value="expired">已到期</option></select>
+        </label>
+        {% else %}
+        <label class="field">审核状态
+          <select name="status"><option value="">全部</option><option value="pending">待审核</option>
+            <option value="approved">已通过</option><option value="rejected">已驳回</option><option value="withdrawn">已撤回</option></select>
+        </label>
+        {% endif %}
+      </div>
+      <div class="filter-controls">
+        <button class="button secondary" type="submit">查询</button>
+        <button class="quiet-button" type="button" data-clear-filters>重置</button>
+      </div>
+    </form>
+    <p class="workflow-filter" data-work-filter hidden></p>
+    {% endif %}
+    <p class="catalog-message notice" role="status" data-workflow-message>正在读取记录…</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="{{ page_title }}列表">
+      <table class="records"><thead data-authorization-columns></thead><tbody data-authorization-rows></tbody></table>
+    </div>
+    <div class="pagination" aria-label="分页">
+      <span data-page-summary></span>
+      <div><button type="button" class="button secondary compact" data-previous disabled>上一页</button>
+           <button type="button" class="button secondary compact" data-next disabled>下一页</button></div>
+    </div>
+  </div>
+  <dialog class="record-dialog" data-authorization-dialog aria-labelledby="authorization-dialog-heading">
+    <div class="dialog-top">
+      <h2 id="authorization-dialog-heading" data-dialog-title></h2>
+      <button class="icon-button" type="button" data-dialog-close aria-label="关闭">×</button>
+    </div>
+    <p class="notice error" role="alert" data-dialog-error hidden></p>
+    <div data-dialog-content></div>
+  </dialog>
+  {% if g.user.role == 'user' %}
+  <template data-apply-template>
+    <form>
+      <div class="form-grid">
+        <label class="field wide"><span id="apply-work-caption">申请作品</span>
+          <select name="work_id" required aria-labelledby="apply-work-caption"></select>
+        </label>
+        <label class="field wide">授权用途<input name="purpose" required maxlength="500"></label>
+        <label class="field wide">授权范围<textarea name="usage_scope" required maxlength="1500"></textarea></label>
+        <label class="field wide">申请时间（UTC）<input value="提交时由服务器登记" readonly></label>
+        <label class="field">申请开始日期（UTC）<input type="date" name="requested_start_on" required></label>
+        <label class="field">申请结束日期（UTC）<input type="date" name="requested_end_on" required></label>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="button primary">提交申请</button></div>
+    </form>
+  </template>
+  {% endif %}
+  {% if mode == 'reviews' %}
+  <template data-review-template>
+    <form>
+      <div class="form-grid">
+        <label class="field wide">审核意见<textarea name="review_note" required maxlength="1200"></textarea></label>
+      </div>
+      <p class="form-note">通过后在申请期限内生成授权；早于 UTC 今日的起始日顺延至今日。驳回只保存审核意见。</p>
+      <div class="dialog-actions">
+        <button type="submit" value="rejected" class="button secondary danger">驳回</button>
+        <button type="submit" value="approved" class="button primary">通过</button>
+      </div>
+    </form>
+  </template>
+  {% endif %}
+</section>
+{% endblock %}

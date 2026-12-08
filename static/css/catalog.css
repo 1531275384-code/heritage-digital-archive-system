@@ -40,5 +40,18 @@
 .work-cover { display: flex; align-items: center; gap: 10px; min-width: 165px; }
 .work-cover img { width: 46px; height: 42px; border: 1px solid var(--line); border-radius: 6px; object-fit: cover; }
 .form-grid select[multiple] { min-height: 104px; }
+.workflow-tabs { display: flex; gap: 8px; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+.workflow-tabs [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
+.workflow-filter, .form-note { color: var(--muted); font-size: 13px; }
+.workflow-filter { margin: 10px 18px; }
+.form-note { margin: 12px 0 0; }
+.workflow-details { margin: 0 0 16px; }
+.workflow-history { margin: 10px 0; padding-left: 23px; }
+.workflow-history li { padding: 7px 0; }
+.workflow-history time { display: inline-block; padding-left: 10px; color: var(--muted); font-size: 12px; }
+.workflow-history p { color: var(--muted); margin: 2px 0 0; }
+.state-approved, .state-active { background: #e7efe3; color: #315142; }
+.state-rejected { background: #f5e6e0; color: #823624; }
+.state-expired, .state-withdrawn { background: #eeece8; color: #585c52; }
 @media (max-width: 690px) { .record-detail-grid { grid-template-columns: 1fr; } }
 @media (max-width: 470px) { .form-grid { grid-template-columns: 1fr; } .catalog-filters { padding: 12px; } .filter-fields { gap: 7px; } }

@@ -188,6 +188,18 @@ async function display(id) {
       details.append(wrapper);
     }
     readPanel.append(details);
+    if (screen.dataset.catalog === "works") {
+      const actions = element("div", undefined, "dialog-actions");
+      const license = element("a", "查看授权记录", "button secondary");
+      license.href = "/ui/licenses?work_id=" + row.work_id;
+      actions.append(license);
+      if (role === "user" && row.archive_status === "published") {
+        const apply = element("a", "申请授权", "button primary");
+        apply.href = "/ui/applications?apply=" + row.work_id;
+        actions.append(apply);
+      }
+      readPanel.append(actions);
+    }
   } catch (exception) { title.textContent = "读取详情失败"; error(exception.message); }
 }
 async function edit(id) {
