@@ -65,7 +65,7 @@ def create(db, actor, data):
             """INSERT INTO ich_project(project_code, project_name, region_id, category, level, description)
                VALUES (?, ?, ?, ?, ?, ?)""", (next_code(db, "ich_project"), *values),
         ).lastrowid
-        audit(db, actor, "project.create", "ich_project", pid)
+        audit(db, actor, "project.create", "ich_project", pid, "登记非遗项目")
         return detail(db, pid)
 
 
@@ -76,7 +76,7 @@ def update(db, actor, pid, data):
             """UPDATE ich_project SET project_name=?, region_id=?, category=?, level=?, description=?
                WHERE project_id=?""", (*_values(data, old), pid),
         )
-        audit(db, actor, "project.update", "ich_project", pid)
+        audit(db, actor, "project.update", "ich_project", pid, "修改非遗项目档案")
         return detail(db, pid)
 
 
@@ -92,7 +92,7 @@ def delete(db, actor, pid):
         ).fetchone():
             abort(409, description="项目存在重要关联记录，禁止直接删除。")
         db.execute("DELETE FROM ich_project WHERE project_id = ?", (pid,))
-        audit(db, actor, "project.delete", "ich_project", pid)
+        audit(db, actor, "project.delete", "ich_project", pid, "移除无关联的非遗项目")
 
 
 def replace_inheritors(db, actor, pid, data):
