@@ -107,9 +107,11 @@ def generate_catalog(connection: sqlite3.Connection) -> Catalog:
 
     inheritor_ids = list(range(1, 101))
     connection.executemany(
-        "INSERT INTO inheritor(inheritor_id, inheritor_code, full_name, biography) VALUES (?, ?, ?, ?)",
+        """INSERT INTO inheritor(inheritor_id, inheritor_code, full_name, biography, inheritor_level)
+           VALUES (?, ?, ?, ?, ?)""",
         [(i, code("IHR", i), f"【虚构】{random.choice(INHERITOR_ALIASES)}传习员{i:03d}",
-          "课程模拟传承人，参与非遗档案示范、资料整理或传习记录。") for i in inheritor_ids],
+          "课程模拟传承人，参与非遗档案示范、资料整理或传习记录。",
+          PROJECT_LEVELS[(i - 1) % len(PROJECT_LEVELS)]) for i in inheritor_ids],
     )
 
     participants = inheritor_ids.copy()
@@ -377,7 +379,13 @@ def clear_verified_demo(connection: sqlite3.Connection, existing: dict[str, int]
     if existing != TARGET_COUNTS or len(markers) != 1:
         raise RuntimeError("无法确认只含本程序生成的模拟数据。已取消重置，请改用空数据库。")
     marker = markers[0]
-    if tuple(marker[:4]) != (None, None, None, MARKER_TIME) or marker[4] != dataset_digest(connection, include_hashes=True):
+    same_content = marker[4] == dataset_digest(connection, include_hashes=True)
+    if not same_content and not connection.execute(
+        "SELECT 1 FROM inheritor WHERE inheritor_level <> '未定级' LIMIT 1"
+    ).fetchone():
+        # 旧演示库升级仅补默认等级，旧指纹只在其他内容未改动时有效。
+        same_content = marker[4] == dataset_digest(connection, include_hashes=True, legacy=True)
+    if tuple(marker[:4]) != (None, None, None, MARKER_TIME) or not same_content:
         raise RuntimeError("模拟库内容已修改或包含其他数据。已取消重置，请改用空数据库。")
 
     # 日志、审核等生产触发器会拒绝删除。仅在此专用连接清理时暂停，

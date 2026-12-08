@@ -99,13 +99,15 @@ def row_counts(connection: sqlite3.Connection) -> dict[str, int]:
     return {table: connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0] for table in TARGET_COUNTS}
 
 
-def dataset_digest(connection: sqlite3.Connection, *, include_hashes: bool = False) -> str:
+def dataset_digest(connection: sqlite3.Connection, *, include_hashes: bool = False, legacy: bool = False) -> str:
     """按主码顺序编码数据。业务指纹跳过账号哈希和本地所有权标记。"""
     result = hashlib.sha256()
     for table in TARGET_COUNTS:
         # SQL 标识符仅来自本模块固定的表名和列名。
         columns = ("user_id, username, role, inheritor_id, is_active, created_at"
                    if table == "system_user" and not include_hashes else "*")
+        if table == "inheritor" and legacy:
+            columns = "inheritor_id, inheritor_code, full_name, biography"
         order = UNIQUE_KEYS[table][0]
         if table == "operation_log":
             rows = connection.execute(f"SELECT {columns} FROM {table} WHERE action <> ? ORDER BY {order}", (MARKER_ACTION,))

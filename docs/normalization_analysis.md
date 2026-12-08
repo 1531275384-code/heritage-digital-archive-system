@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | `region` | `region_id` / `region_code`，主码 `region_id` | `region_id ↔ region_code`，`region_id → region_name, region_level, parent_id` | 每列单值。候选码均单列，本表无部分依赖。子地区的名称和父项由地区码决定，父项可有多个不同子地区，表内无非码到非主属性的传递依赖，满足 3NF。 |
 | `ich_project` | `project_id` / `project_code`，主码 `project_id` | `project_id ↔ project_code`，`project_id → project_name, region_id, category, level, description` | 每个项目有一个地区引用及一个类别值。候选码均单列，满足 2NF。地区名称留在 `region`，地区码也不决定项目级别，满足 3NF。 |
-| `inheritor` | `inheritor_id` / `inheritor_code`，主码 `inheritor_id` | `inheritor_id ↔ inheritor_code`，`inheritor_id → full_name, biography` | 姓名和简介均是单个描述值。姓名允许重名且不能决定简介。两个单列候选码下满足 2NF 和 3NF。 |
+| `inheritor` | `inheritor_id` / `inheritor_code`，主码 `inheritor_id` | `inheritor_id ↔ inheritor_code`，`inheritor_id → full_name, biography, inheritor_level` | 姓名、简介和个人等级均为单值。姓名允许重名且不能决定简介或等级。两个单列候选码下满足 2NF 和 3NF。 |
 | `project_inheritor` | `(project_id, inheritor_id)`，也是主码 | `(project_id, inheritor_id) → participation_role` | 每行一个项目与传承人配对。职责可随同一人的不同项目而变，也可随同一项目中的不同人而变，任一分量都不能单独确定职责，满足 2NF。无其他非主属性可产生传递依赖，满足 3NF。 |
 | `technique` | `technique_id` / `technique_code`，主码 `technique_id` | `technique_id ↔ technique_code`，`technique_id → project_id, technique_name, description` | 每行一项技艺，候选码均单列，满足 1NF 和 2NF。项目可含多项不同技艺，项目名由项目表保存，满足 3NF。 |
 | `digital_work` | `work_id` / `work_code`，主码 `work_id` | `work_id ↔ work_code`，`work_id → project_id, creator_id, title, media_type, summary, storage_path, archive_status, uploaded_at` | 每列单值，单列码无部分依赖。项目和创作者组合只校验参与关系，相同组合允许多件作品。参与职责留在关联表，满足 3NF。 |

@@ -41,13 +41,13 @@ ICH_PROJECT(project_id, project_code, project_name, region_id, category, level, 
 ## `inheritor` · 传承人
 
 ```text
-INHERITOR(inheritor_id, inheritor_code, full_name, biography)
+INHERITOR(inheritor_id, inheritor_code, full_name, biography, inheritor_level)
 ```
 
 - **主码**　`inheritor_id`。
 - **候选码**　`inheritor_id`、`inheritor_code`。
 - **外码**　无。
-- **函数依赖**　`inheritor_id` → `inheritor_code`、`full_name`、`biography`。另有 `inheritor_code` → `inheritor_id`、`full_name`、`biography`。
+- **函数依赖**　`inheritor_id` → `inheritor_code`、`full_name`、`biography`、`inheritor_level`。另有 `inheritor_code` → `inheritor_id`、`full_name`、`biography`、`inheritor_level`。
 
 ## `project_inheritor` · 项目与传承人关联
 

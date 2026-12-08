@@ -38,6 +38,7 @@
 | `inheritor_code` | `TEXT` | 否 | `UK` | 无 | 模拟传承人编号 | 形如 `IHR-000001`，表内唯一。 |
 | `full_name` | `TEXT` | 否 | — | 无 | 模拟姓名 | 非空白，允许重名。 |
 | `biography` | `TEXT` | 是 | — | `NULL` | 传承经历简介 | 有值时为非空白文本。 |
+| `inheritor_level` | `TEXT` | 否 | — | `'未定级'` | 个人传承等级 | 阶段四迁移加入。取 `未定级`、`国家级`、`省级`、`市级`、`县级`。 |
 
 ## `project_inheritor` · 项目与传承人关联
 

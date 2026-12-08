@@ -15,7 +15,8 @@ from db import DEFAULT_DB_PATH, PROJECT_ROOT, connect_db, write_transaction
 
 SQL_DIR = PROJECT_ROOT / "sql"
 SQL_FILES = ("01_schema.sql", "02_constraints.sql", "03_views.sql", "04_indexes.sql", "05_triggers.sql")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+MIGRATIONS = {2: "06_inheritor_level.sql"}
 REQUIRED_OBJECTS = {
     "table": """
         region ich_project inheritor project_inheritor technique digital_work event event_project
@@ -63,7 +64,7 @@ def execute_sql_file(connection: sqlite3.Connection, path: Path) -> None:
         raise ValueError(f"{path.name} 结尾有未完成的 SQL 语句。")
 
 
-def schema_state(connection: sqlite3.Connection) -> tuple[bool, set[tuple[str, str]]]:
+def schema_state(connection: sqlite3.Connection) -> tuple[int, set[tuple[str, str]]]:
     """判断文件是已登记的项目库，还是可供首次初始化的空库。"""
     version = connection.execute("PRAGMA user_version").fetchone()[0]
     objects = {
@@ -72,10 +73,10 @@ def schema_state(connection: sqlite3.Connection) -> tuple[bool, set[tuple[str, s
             "SELECT type, name FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*'"
         )
     }
-    if version == SCHEMA_VERSION:
-        return True, objects
+    if 1 <= version <= SCHEMA_VERSION:
+        return version, objects
     if version == 0 and not objects:
-        return False, objects
+        return 0, objects
     raise RuntimeError(f"目标含有未登记或不兼容的数据库结构（user_version={version}）。请另选空路径。")
 
 
@@ -96,8 +97,8 @@ def initialize(database: Path, sql_dir: Path = SQL_DIR) -> bool:
     database.parent.mkdir(parents=True, exist_ok=True)
 
     with closing(connect_db(database)) as connection:
-        existing, present = schema_state(connection)
-        if existing:
+        version, present = schema_state(connection)
+        if version:
             validate_schema(connection, present)
 
         # journal_mode 需要在写事务外设置，之后再以锁内检查为准。
@@ -106,19 +107,31 @@ def initialize(database: Path, sql_dir: Path = SQL_DIR) -> bool:
             raise RuntimeError(f"无法启用 WAL，实际模式为 {mode}。")
 
         with write_transaction(connection):
-            existing, present = schema_state(connection)
-            if existing:
+            version, present = schema_state(connection)
+            if version == SCHEMA_VERSION:
                 validate_schema(connection, present)
+                validate_catalog_version(connection)
                 return False
 
-            for filename in SQL_FILES:
-                execute_sql_file(connection, sql_dir / filename)
+            created = version == 0
+            if created:
+                for filename in SQL_FILES:
+                    execute_sql_file(connection, sql_dir / filename)
+                version = 1
+            for next_version in range(version + 1, SCHEMA_VERSION + 1):
+                execute_sql_file(connection, sql_dir / MIGRATIONS[next_version])
 
             # user_version 和 DDL 一起提交，失败时不会留下部分建表记录。
             connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             _, present = schema_state(connection)
             validate_schema(connection, present)
-        return True
+            validate_catalog_version(connection)
+        return created
+
+
+def validate_catalog_version(connection: sqlite3.Connection) -> None:
+    if "inheritor_level" not in {row["name"] for row in connection.execute("PRAGMA table_info(inheritor)")}:
+        raise RuntimeError("传承人等级迁移缺失。")
 
 
 def main() -> int:

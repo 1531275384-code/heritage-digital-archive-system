@@ -27,7 +27,7 @@
 ## `inheritor` · 传承人
 
 - **含义与作用**　关联非遗项目或创作数字作品的模拟人物档案。
-- **主要属性**　`inheritor_id`、`inheritor_code`、`full_name`、`biography`。
+- **主要属性**　`inheritor_id`、`inheritor_code`、`full_name`、`biography`、`inheritor_level`。等级为个人档案的独立属性。
 - **候选码与主码**　候选码 `inheritor_id`、`inheritor_code`，主码 `inheritor_id`。允许同名。
 - **外码与联系**　本表无外码。经 `project_inheritor` 参与多个项目，是零至多件数字作品的创作者，可选择性绑定一个系统账号。
 - **解决的问题**　保留单一人物档案，支持从创作者反查其项目和作品。
