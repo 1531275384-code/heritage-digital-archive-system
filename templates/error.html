@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% macro message() %}
+<section class="panel error-panel">
+  <p class="error-number">{{ error.code }}</p><h1>无法进入页面</h1><p>{{ error.description }}</p>
+  <a class="button primary" href="{{ url_for('home') }}">返回档案总览</a>
+</section>
+{% endmacro %}
+{% block content %}{{ message() }}{% endblock %}
+{% block guest %}{{ message() }}{% endblock %}

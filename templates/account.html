@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading"><h1>个人账户</h1><p>查看当前账号和登录状态。</p></header>
+<section class="panel account-panel">
+  <div class="account-heading">
+    <span class="avatar avatar-large" aria-hidden="true">{{ role_labels[g.user.role][0] }}</span>
+    <div><h2>{{ g.user.username }}</h2><span class="badge positive">启用</span></div>
+  </div>
+  <dl class="details">
+    <div><dt>账号角色</dt><dd>{{ role_labels[g.user.role] }}</dd></div>
+    <div><dt>账号编号</dt><dd>{{ g.user.user_id }}</dd></div>
+    <div><dt>创建时间（UTC）</dt><dd>{{ g.user.created_at }}</dd></div>
+    {% if g.user.inheritor_id %}<div><dt>传承人档案编号</dt><dd>{{ g.user.inheritor_id }}</dd></div>{% endif %}
+  </dl>
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+    <button class="button secondary" type="submit">退出登录</button>
+  </form>
+</section>
+{% endblock %}

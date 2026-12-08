@@ -32,7 +32,8 @@ class ApplicationTests(unittest.TestCase):
             for connection in seen:
                 with self.assertRaises(sqlite3.ProgrammingError):
                     connection.execute("SELECT 1")
-            self.assertIn("非遗数字档案", client.get("/").get_data(as_text=True))
+            self.assertEqual(client.get("/").status_code, 302)
+            self.assertIn("非遗数字档案", client.get("/login").get_data(as_text=True))
 
     def test_missing_database_does_not_create_a_file(self):
         with TemporaryDirectory() as temp:

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{{ page_title|default('登录') }} · 非遗数字档案</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/archive-craft.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  {% block styles %}{% endblock %}
+  <script defer src="{{ url_for('static', filename='js/shell.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="{{ 'workspace' if g.user else 'guest' }}">
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+  {% if g.user %}
+  <div class="workspace-shell">
+    <aside class="sidebar" id="site-navigation" aria-label="主导航">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-seal" aria-hidden="true">藏</span>
+        <span><strong>非遗数字档案</strong><span>传承与授权溯源</span></span>
+      </a>
+      <nav class="menu">
+      {% for group, items in navigation %}
+        {% if group %}<p class="menu-caption">{{ group }}</p>{% endif %}
+        {% for item in items %}
+        <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+          <span aria-hidden="true" class="menu-icon">{{ item.icon }}</span>{{ item.label }}
+        </a>
+        {% endfor %}
+      {% endfor %}
+      </nav>
+      <div class="sidebar-foot"><span aria-hidden="true"></span>课程模拟档案</div>
+    </aside>
+
+    <div class="workspace-body">
+      <header class="topbar">
+        <div class="topbar-location">
+          <button class="icon-button nav-toggle" type="button" data-nav-toggle aria-controls="site-navigation" aria-expanded="false" aria-label="打开导航">☰</button>
+          <span>工作台</span><span aria-hidden="true">/</span><strong>{{ page_title|default('档案总览') }}</strong>
+        </div>
+        <div class="topbar-actions">
+          <a class="account-link" href="{{ url_for('pages.account') }}">
+            <span class="avatar" aria-hidden="true">{{ role_labels[g.user.role][0] }}</span>
+            <span><strong>{{ g.user.username }}</strong><small>{{ role_labels[g.user.role] }}</small></span>
+          </a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="quiet-button" type="submit">退出</button>
+          </form>
+        </div>
+      </header>
+      <main class="main-content" id="main-content">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="footer">非遗数字档案与传承授权溯源管理系统</footer>
+    </div>
+  </div>
+  {% else %}
+    <main id="main-content" class="guest-main">{% block guest %}{% endblock %}</main>
+  {% endif %}
+  <div class="toast-stack" data-toasts aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

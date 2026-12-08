@@ -1,17 +1,28 @@
-<!doctype html>
-<html lang="zh-CN">
-<head><meta charset="utf-8"><title>登录 · 非遗数字档案</title></head>
-<body>
-  <main>
-    <h1>登录</h1>
-    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    <form method="post" action="{{ url_for('auth.login_page') }}">
+{% extends "base.html" %}
+{% block guest %}
+<div class="login-layout">
+  <section class="login-art" aria-label="系统简介">
+    <span class="brand-seal" aria-hidden="true">藏</span>
+    <h1>非遗数字档案</h1>
+    <p>传承授权溯源管理系统</p>
+  </section>
+  <section class="login-pane" aria-labelledby="login-heading">
+    <h2 id="login-heading">登录档案系统</h2>
+    <p>使用你的课程演示账号登录工作台。</p>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <form class="login-fields" method="post" action="{{ url_for('auth.login_page') }}" data-login-form>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label>用户名 <input name="username" required autocomplete="username"></label>
-      <label>口令 <input type="password" name="password" required autocomplete="current-password"></label>
-      <button type="submit">登录</button>
+      <label class="field">用户名
+        <input name="username" required minlength="3" maxlength="32" autocomplete="username">
+      </label>
+      <label class="field" for="login-secret">口令
+        <span class="secret-field">
+          <input type="password" name="password" id="login-secret" required maxlength="128" autocomplete="current-password">
+          <button class="quiet-button" type="button" data-secret-toggle aria-controls="login-secret" aria-pressed="false">显示</button>
+        </span>
+      </label>
+      <button type="submit" class="button primary">登录</button>
     </form>
-    <a href="{{ url_for('home') }}">返回目录</a>
-  </main>
-</body>
-</html>
+  </section>
+</div>
+{% endblock %}

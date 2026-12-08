@@ -73,6 +73,8 @@ def session_status():
 
 @bp.get("/login")
 def login_page():
+    if g.user:
+        return redirect(url_for("home"))
     return render_template("login.html")
 
 
@@ -118,8 +120,8 @@ def login():
     return redirect(url_for("home"), code=303)
 
 
-@bp.post("/logout")
 @bp.post("/api/logout")
+@bp.post("/logout")
 @require_roles()
 def logout():
     session.clear()
