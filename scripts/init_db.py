@@ -15,8 +15,8 @@ from db import DEFAULT_DB_PATH, PROJECT_ROOT, connect_db, write_transaction
 
 SQL_DIR = PROJECT_ROOT / "sql"
 SQL_FILES = ("01_schema.sql", "02_constraints.sql", "03_views.sql", "04_indexes.sql", "05_triggers.sql")
-SCHEMA_VERSION = 2
-MIGRATIONS = {2: "06_inheritor_level.sql"}
+SCHEMA_VERSION = 3
+MIGRATIONS = {2: "06_inheritor_level.sql", 3: "07_authorization_audit_details.sql"}
 REQUIRED_OBJECTS = {
     "table": """
         region ich_project inheritor project_inheritor technique digital_work event event_project
