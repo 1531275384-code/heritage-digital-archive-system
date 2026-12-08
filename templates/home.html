@@ -5,6 +5,15 @@
   <main>
     <h1>非遗数字档案与传承授权溯源管理系统</h1>
     <p>数据库课程模拟系统</p>
+    {% if g.user %}
+      <p>{{ g.user.username }} · {{ g.user.role }}</p>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">退出</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login_page') }}">登录</a>
+    {% endif %}
     <a href="{{ url_for('health') }}">查看数据库连接状态</a>
   </main>
 </body>

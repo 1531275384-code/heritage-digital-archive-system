@@ -1,5 +1,9 @@
 """阶段性注册后端业务 Blueprint，保持应用工厂独立。"""
 
 
+from routes import auth
+
+
 def register_blueprints(app):
-    """由各业务模块提供 Blueprint。"""
+    auth.init_app(app)
+    app.register_blueprint(auth.bp)
