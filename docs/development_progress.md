@@ -97,3 +97,15 @@ Flask 从完整演示 SQLite 库读取 50 个项目、100 位传承人、200 件
 ### 【对应《数据库系统概论》知识点】
 
 数据库应用程序开发、数据库访问接口、SQL 查询结果展示、视图、数据库安全性、数据库与应用程序分层。章节以实际教材版本为准。
+
+## 阶段六 · 数据库测试、事务验证与查询优化
+
+| 任务 | 验收结果 | Commit | 远程 SHA |
+| --- | --- | --- | --- |
+| 1 | 主键、外键、CHECK、级联、SQL 和视图通过，中文登录名迁移已核对。 | `test(database): add schema integrity and query tests` | `c599e1d32fc2d9b55c1b4d075917eb1955e54677` |
+| 2 | 触发器、审核提交与回滚、重复审核、WAL 读写隔离和备份恢复通过。 | `test(database): verify triggers and transaction rollback` | `762f2725df1dda6ca8900ea74fe19fda81ded106` |
+| 3 | Session、CSRF、口令哈希、接口权限、参数字面匹配和元数据边界通过。 | `test(security): verify authentication and permissions` | `631f78c9126b1d8dd3eae401f3b522954e74ad6f` |
+| 4 | 以同一批模拟数据对照索引和扫描路径，复核待审视图和作品排序候选索引。 | `test(performance): analyze query plans and indexes` | `81e8f3dde9188601c802a6a0772bb116cc4eda5f` |
+| 5 | 汇总全量 57 项通过结果、实际查询计划、事务证据、恢复及并发限制。 | `docs(test): complete database test report` | 见本记录所属提交。 |
+
+全量测试使用独立数据库，实际耗时 67.481 秒。阶段六报告见 [数据库测试报告](test_report.md)。等待阶段七指令。
