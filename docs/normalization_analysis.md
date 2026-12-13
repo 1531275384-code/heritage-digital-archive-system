@@ -14,10 +14,10 @@
 | --- | --- | --- | --- |
 | `region` | `region_id` / `region_code`，主码 `region_id` | `region_id ↔ region_code`，`region_id → region_name, region_level, parent_id` | 每列单值。候选码均单列，本表无部分依赖。子地区的名称和父项由地区码决定，父项可有多个不同子地区，表内无非码到非主属性的传递依赖，满足 3NF。 |
 | `ich_project` | `project_id` / `project_code`，主码 `project_id` | `project_id ↔ project_code`，`project_id → project_name, region_id, category, level, description` | 每个项目有一个地区引用及一个类别值。候选码均单列，满足 2NF。地区名称留在 `region`，地区码也不决定项目级别，满足 3NF。 |
-| `inheritor` | `inheritor_id` / `inheritor_code`，主码 `inheritor_id` | `inheritor_id ↔ inheritor_code`，`inheritor_id → full_name, biography, inheritor_level` | 姓名、简介和个人等级均为单值。姓名允许重名且不能决定简介或等级。两个单列候选码下满足 2NF 和 3NF。 |
+| `inheritor` | `inheritor_id` / `inheritor_code`，主码 `inheritor_id` | `inheritor_id ↔ inheritor_code`，`inheritor_id → full_name, biography, inheritor_level, organization` | 姓名、简介、个人等级和所属机构均为单值。姓名允许重名且不能决定简介、等级或机构。两个单列候选码下满足 2NF 和 3NF。 |
 | `project_inheritor` | `(project_id, inheritor_id)`，也是主码 | `(project_id, inheritor_id) → participation_role` | 每行一个项目与传承人配对。职责可随同一人的不同项目而变，也可随同一项目中的不同人而变，任一分量都不能单独确定职责，满足 2NF。无其他非主属性可产生传递依赖，满足 3NF。 |
-| `technique` | `technique_id` / `technique_code`，主码 `technique_id` | `technique_id ↔ technique_code`，`technique_id → project_id, technique_name, description` | 每行一项技艺，候选码均单列，满足 1NF 和 2NF。项目可含多项不同技艺，项目名由项目表保存，满足 3NF。 |
-| `digital_work` | `work_id` / `work_code`，主码 `work_id` | `work_id ↔ work_code`，`work_id → project_id, creator_id, title, media_type, summary, storage_path, archive_status, uploaded_at` | 每列单值，单列码无部分依赖。项目和创作者组合只校验参与关系，相同组合允许多件作品。参与职责留在关联表，满足 3NF。 |
+| `technique` | `technique_id` / `technique_code`，主码 `technique_id` | `technique_id ↔ technique_code`，`technique_id → project_id, technique_name, description, materials, process_steps` | 每行一项技艺，候选码均单列，满足 1NF 和 2NF。项目可含多项不同技艺，项目名由项目表保存，满足 3NF。 |
+| `digital_work` | `work_id` / `work_code`，主码 `work_id` | `work_id ↔ work_code`，`work_id → project_id, creator_id, title, media_type, summary, storage_path, archive_status, uploaded_at, created_on` | 每列单值，单列码无部分依赖。项目和创作者组合只校验参与关系，相同组合允许多件作品。参与职责留在关联表，满足 3NF。 |
 | `event` | `event_id` / `event_code`，主码 `event_id` | `event_id ↔ event_code`，`event_id → event_name, event_type, venue, starts_at, ends_at, description` | 时间与地点均为单值，候选码均单列。活动地点不决定活动日期，结束时间必须晚于或等于开始的规则不是函数依赖，满足 3NF。 |
 | `event_project` | `(event_id, project_id)`，也是主码 | 两分量可分别重复，无非平凡函数依赖 | 单值外码构成一个配对。没有非主属性或单列候选码，满足 1NF、2NF、3NF。 |
 | `system_user` | `user_id` / `username`，主码 `user_id` | `user_id ↔ username`，`user_id → password_hash, role, inheritor_id, is_active, created_at` | 每号一个角色，单列候选码满足 2NF。角色不能决定具体用户或档案。非空档案绑定的唯一性只对传承人子集成立，可空外码不是全表候选码。基本事实列满足 3NF。 |

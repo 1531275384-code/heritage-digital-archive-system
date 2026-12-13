@@ -109,3 +109,51 @@ Flask 从完整演示 SQLite 库读取 50 个项目、100 位传承人、200 件
 | 5 | 汇总全量 57 项通过结果、实际查询计划、事务证据、恢复及并发限制。 | `docs(test): complete database test report` | 见本记录所属提交。 |
 
 全量测试使用独立数据库，实际耗时 67.481 秒。阶段六报告见 [数据库测试报告](test_report.md)。等待阶段七指令。
+
+## 阶段七 · 课程设计报告与交付材料
+
+| 任务 | 验收结果 | Commit |
+| --- | --- | --- |
+| 1 | 十章报告及 17 页 Word 版，含封面、目录、页码、E-R 图和实际界面截图。已逐页核对。 | `079ef8d4b374ca2732ef326f5cc12881b38971d8` |
+| 2 | 完成 Windows 运行说明、数据库设计摘要、答辩提纲、测试补记和最终提交索引。 | `docs(project): complete final project documentation`（本记录所属提交） |
+
+独立数据库复验包含初始化、重置、1,317 条初始记录、13 份 CSV、E-R 字段一致性和浏览器授权流程。全量 57 项测试通过。教材知识点表单独交付，书目信息有公开出处，课堂教材版次以本人用书为准。
+
+### 截至课程报告提交的完整历史
+
+```text
+971f914 chore: initialize project and GitHub workflow
+3ba98b2 docs(progress): record verified initial GitHub push
+35578bb docs(design): complete system requirements analysis
+c0240e3 docs(database): define entities and data dictionary
+6cbbebc docs(design): complete ER model and relational schema
+f63f60a docs(progress): record verified phase one delivery
+53ea921 database(schema): create relational tables and integrity rules
+e6db8d6 database(objects): implement views indexes and triggers
+9cb53e8 feat(database): implement SQLite initialization workflow
+bdabb5a docs(progress): record verified stage two delivery
+8de6c13 feat(seed): generate regions projects and inheritors
+ec2f219 feat(seed): generate techniques works and events
+7fedb16 feat(seed): generate authorization and audit data
+478027f test(seed): verify mock data consistency
+55bb7ab docs(progress): record verified stage three delivery
+a4c1f5c feat(backend): implement Flask application and database layer
+b89adce feat(auth): implement authentication and role permissions
+b5cb27e feat(backend): implement heritage project management
+9d8c73a feat(backend): implement digital works and events
+d2f421e feat(authorization): implement transactional review workflow
+2adc5cc feat(analytics): implement heritage statistics
+310842d docs(progress): record verified stage four delivery
+38dfe5b feat(frontend): add base layout and login page
+d3cb010 feat(frontend): implement dashboard and analytics
+745197d feat(frontend): implement heritage management pages
+45c5588 feat(frontend): implement works and events pages
+174fc40 feat(frontend): implement authorization workflow pages
+dd213e4 style(frontend): improve UI and responsive layout
+c599e1d test(database): add schema integrity and query tests
+762f272 test(database): verify triggers and transaction rollback
+631f78c test(security): verify authentication and permissions
+81e8f3d test(performance): analyze query plans and indexes
+9a62231 docs(test): complete database test report
+079ef8d docs(report): complete database course design report
+```
