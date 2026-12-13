@@ -29,7 +29,7 @@ heritage_system/
 ├── scripts/                     初始化、模拟数据、导出和查询计划
 ├── templates/ / static/         页面模板、样式、交互与本地插图
 ├── tests/                       数据库、事务、权限、备份与接口测试
-├── docs/                        课程报告、设计、测试与答辩材料
+├── docs/                        课程报告、数据库设计和测试记录
 └── instance/                    本机数据库及本机演示账号文件
 ```
 
@@ -70,7 +70,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe scripts/analyze_query_plans.py
 ```
 
-测试使用隔离数据库。课程知识点覆盖 E-R 建模、关系模型、候选码与外键、函数依赖及 3NF、SQL 查询与更新、视图、索引、触发器、事务、并发、安全与备份恢复。[课程报告 Markdown](docs/course_design_report.md) · [课程报告 Word](docs/course_design_report.docx) · [测试报告](docs/test_report.md) · [答辩提纲](docs/defense_outline.md) · [后端接口](docs/backend.md)
+测试使用隔离数据库。课程知识点覆盖 E-R 建模、关系模型、候选码与外键、函数依赖及 3NF、SQL 查询与更新、视图、索引、触发器、事务、并发、安全与备份恢复。[课程报告 Markdown](docs/course_design_report.md) · [课程报告 Word](docs/course_design_report.docx) · [测试报告](docs/test_report.md) · [后端接口](docs/backend.md)
 
 ## GitHub 版本管理
 
