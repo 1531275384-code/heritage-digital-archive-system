@@ -141,7 +141,7 @@ erDiagram
     AUTHORIZATION_APPLICATION ||--o| REVIEW_RECORD : "产生最终审核"
     SYSTEM_USER ||..o{ REVIEW_RECORD : "专家作出决定"
     AUTHORIZATION_APPLICATION ||..o| LICENSE_RECORD : "通过时生成许可"
-    REVIEW_RECORD |o..o| LICENSE_RECORD : "通过时须在提交前有许可"
+    REVIEW_RECORD ||..o| LICENSE_RECORD : "通过时须在提交前有许可"
     SYSTEM_USER |o..o{ OPERATION_LOG : "承担操作责任"
 
     %% PROJECT_INHERITOR 联合主码为 (project_id, inheritor_id)
