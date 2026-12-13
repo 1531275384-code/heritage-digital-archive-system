@@ -13,7 +13,7 @@
     <form class="login-fields" method="post" action="{{ url_for('auth.login_page') }}" data-login-form>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label class="field">用户名
-        <input name="username" required minlength="3" maxlength="32" autocomplete="username">
+        <input name="username" required minlength="2" maxlength="32" autocomplete="username">
       </label>
       <div class="field"><label for="login-secret">口令</label>
         <span class="secret-field">

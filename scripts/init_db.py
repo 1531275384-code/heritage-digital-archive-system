@@ -1,7 +1,7 @@
 """在 Windows PowerShell 中可直接运行 python scripts/init_db.py。"""
 
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 import sqlite3
 import sys
@@ -15,8 +15,13 @@ from db import DEFAULT_DB_PATH, PROJECT_ROOT, connect_db, write_transaction
 
 SQL_DIR = PROJECT_ROOT / "sql"
 SQL_FILES = ("01_schema.sql", "02_constraints.sql", "03_views.sql", "04_indexes.sql", "05_triggers.sql")
-SCHEMA_VERSION = 4
-MIGRATIONS = {2: "06_inheritor_level.sql", 3: "07_authorization_audit_details.sql", 4: "08_archive_profile.sql"}
+SCHEMA_VERSION = 5
+MIGRATIONS = {
+    2: "06_inheritor_level.sql",
+    3: "07_authorization_audit_details.sql",
+    4: "08_archive_profile.sql",
+    5: "09_chinese_usernames.sql",
+}
 REQUIRED_OBJECTS = {
     "table": """
         region ich_project inheritor project_inheritor technique digital_work event event_project
@@ -92,6 +97,22 @@ def validate_schema(connection: sqlite3.Connection, present: set[tuple[str, str]
         raise RuntimeError("数据库结构快速检查未通过。")
 
 
+@contextmanager
+def schema_transaction(connection, rebuild_user_table):
+    if rebuild_user_table:
+        # SQLite 重建被引用的表时，在事务外调整此连接的设置。
+        # 旧表与新表换名期间，其他表的外键及触发器继续引用 system_user。
+        connection.execute("PRAGMA foreign_keys = OFF")
+        connection.execute("PRAGMA legacy_alter_table = ON")
+    try:
+        with write_transaction(connection):
+            yield
+    finally:
+        if rebuild_user_table:
+            connection.execute("PRAGMA legacy_alter_table = OFF")
+            connection.execute("PRAGMA foreign_keys = ON")
+
+
 def initialize(database: Path, sql_dir: Path = SQL_DIR) -> bool:
     """创建并核验数据库。返回 True 表示首次创建，False 表示已存在且通过验证。"""
     database.parent.mkdir(parents=True, exist_ok=True)
@@ -106,7 +127,7 @@ def initialize(database: Path, sql_dir: Path = SQL_DIR) -> bool:
         if mode.lower() != "wal":
             raise RuntimeError(f"无法启用 WAL，实际模式为 {mode}。")
 
-        with write_transaction(connection):
+        with schema_transaction(connection, rebuild_user_table=version < 5):
             version, present = schema_state(connection)
             if version == SCHEMA_VERSION:
                 validate_schema(connection, present)

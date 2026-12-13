@@ -63,9 +63,9 @@ def utc_timestamp(value, field):
 def username_value(value):
     if isinstance(value, str):
         value = value.strip().lower()
-        if re.fullmatch(r"[a-z0-9_]{3,32}", value):
+        if re.fullmatch(r"[a-z0-9_]{3,32}|[一-鿿]{2,32}", value):
             return value
-    abort(400, description="登录名须包含 3 至 32 个字母、数字或下划线。")
+    abort(400, description="登录名须为 2 至 32 个汉字，或 3 至 32 个英文字母、数字或下划线。")
 
 
 def password_value(value):

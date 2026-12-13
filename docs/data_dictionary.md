@@ -102,7 +102,7 @@
 | 字段 | 类型 | 可空 | 键 | 默认值 | 业务含义 | 约束说明 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `user_id` | `INTEGER` | 否 | `PK` | 自动分配 | 系统账号内部标识 | 正整数，由 SQLite 分配。 |
-| `username` | `TEXT` | 否 | `UK` | 无 | 登录名 | 服务规范化为小写，3 至 32 个 ASCII 字母、数字或下划线。 |
+| `username` | `TEXT` | 否 | `UK` | 无 | 登录名 | 2 至 32 个基本区汉字，或 3 至 32 个 ASCII 小写字母、数字或下划线。 |
 | `password_hash` | `TEXT` | 否 | — | 无 | 密码哈希 | 非空白，存储应用生成的完整安全哈希串。 |
 | `role` | `TEXT` | 否 | — | 无 | 角色 | 枚举 `admin`、`inheritor`、`expert`、`user`。 |
 | `inheritor_id` | `INTEGER` | 是 | `FK, UK` | `NULL` | 账号绑定的传承人 | 引用 `inheritor.inheritor_id`。仅 `inheritor` 角色必填。其他角色为空。非空值唯一。 |
