@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "regions": [
+    {
+      "region_code": "RGN-900001",
+      "region_name": "【模拟】样本省",
+      "region_level": "province",
+      "parent_code": null
+    }
+  ],
+  "projects": [
+    {
+      "project_code": "PRJ-900001",
+      "project_name": "【模拟】双色纸带编排",
+      "region_code": "RGN-900001",
+      "category": "传统技艺",
+      "level": "县级",
+      "description": "课程自编的图案排列练习。",
+      "techniques": [
+        {
+          "technique_code": "TEC-900001",
+          "technique_name": "交替排布",
+          "description": "按行交替放置色带。",
+          "materials": "纸带",
+          "process_steps": "取两条色带，交替排列。"
+        }
+      ],
+      "sources": [
+        {
+          "source_type": "simulation",
+          "provider": "课程样本组",
+          "external_id": "CAT-001",
+          "collected_on": "2026-12-18"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+﻿table,small,medium,large
+region,15,15,15
+ich_project,50,400,4100
+inheritor,100,800,8200
+project_inheritor,150,1200,12300
+technique,150,1200,12300
+digital_work,200,1600,16400
+event,40,320,3280
+event_project,80,640,6560
+system_user,12,12,12
+authorization_application,100,800,8200
+review_record,70,560,5740
+license_record,50,400,4100
+operation_log,300,1840,18120
+合计,1317,9787,99327

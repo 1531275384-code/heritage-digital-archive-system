@@ -125,6 +125,38 @@ erDiagram
         TEXT occurred_at
     }
 
+    IMPORT_BATCH {
+        INTEGER batch_id PK
+        TEXT source_file
+        TEXT format
+        TEXT imported_at
+        TEXT status
+        INTEGER inserted_rows
+        TEXT quality_result
+    }
+    PROJECT_SOURCE {
+        INTEGER source_id PK
+        INTEGER project_id FK
+        INTEGER batch_id FK
+        TEXT source_type
+        TEXT provider "与 external_id 组合唯一"
+        TEXT external_id "提供方内部的记录号"
+        TEXT collected_on
+    }
+    WORK_ASSET {
+        INTEGER asset_id PK
+        INTEGER work_id FK
+        INTEGER version "与 work_id 组合唯一"
+        TEXT relative_path
+        TEXT media_type FK
+        INTEGER byte_size
+        TEXT sha256
+        TEXT registered_at
+    }
+
+    ICH_PROJECT ||..o{ PROJECT_SOURCE : "登记来源"
+    IMPORT_BATCH ||..o{ PROJECT_SOURCE : "交付来源记录"
+    DIGITAL_WORK ||..o{ WORK_ASSET : "登记文件版本与媒体类别"
     REGION |o..o{ REGION : "上级辖有下级"
     REGION ||..o{ ICH_PROJECT : "包含项目"
     ICH_PROJECT ||--o{ PROJECT_INHERITOR : "登记传承关系"
@@ -141,7 +173,7 @@ erDiagram
     AUTHORIZATION_APPLICATION ||--o| REVIEW_RECORD : "产生最终审核"
     SYSTEM_USER ||..o{ REVIEW_RECORD : "专家作出决定"
     AUTHORIZATION_APPLICATION ||..o| LICENSE_RECORD : "通过时生成许可"
-    REVIEW_RECORD ||..o| LICENSE_RECORD : "通过时须在提交前有许可"
+    LICENSE_RECORD |o..o| REVIEW_RECORD : "通过决定延迟引用同一申请的许可"
     SYSTEM_USER |o..o{ OPERATION_LOG : "承担操作责任"
 
     %% PROJECT_INHERITOR 联合主码为 (project_id, inheritor_id)

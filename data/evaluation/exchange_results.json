@@ -1,0 +1,99 @@
+{
+  "json_import": {
+    "batch_id": 1,
+    "status": "accepted",
+    "counts": {
+      "regions": 1,
+      "projects": 1,
+      "techniques": 1,
+      "sources": 1
+    },
+    "inserted": 4
+  },
+  "csv_import": {
+    "batch_id": 1,
+    "status": "accepted",
+    "counts": {
+      "regions": 1,
+      "projects": 1,
+      "techniques": 1,
+      "sources": 1
+    },
+    "inserted": 4
+  },
+  "round_trip_equal": true,
+  "rejected": {
+    "batch_id": 1,
+    "status": "rejected",
+    "location": "projects[0].sources[0]",
+    "error": "CHECK constraint failed: source_type IN ('simulation','institution','publication')",
+    "inserted": 0
+  },
+  "retained_after_rejection": {
+    "region": 0,
+    "ich_project": 0,
+    "technique": 0,
+    "project_source": 0,
+    "import_batch": 1
+  },
+  "media": [
+    {
+      "work_code": "WRK-000001",
+      "version": 1,
+      "bytes": 209,
+      "sha256": "b4ac65cee52568fd61caa95d2991cf5f80795de6cfa59903e2e4d7b342308cf3",
+      "status": "matched"
+    },
+    {
+      "work_code": "WRK-000002",
+      "version": 1,
+      "bytes": 8044,
+      "sha256": "20b7218390882e255aa7f869c19c1f3ffa5593bd024add566308a1e68d2d5a8e",
+      "status": "matched"
+    },
+    {
+      "work_code": "WRK-000003",
+      "version": 1,
+      "bytes": 9292,
+      "sha256": "7cb979d125c63df2cd2cb763f0bbd5a4552e797fdb29ca313886b21f24786943",
+      "status": "matched"
+    },
+    {
+      "work_code": "WRK-000004",
+      "version": 1,
+      "bytes": 92,
+      "sha256": "f17b0b725ed71048681bae54a7232a2ee3ffa7282b30b8ac0743c109e647d4ec",
+      "status": "matched"
+    }
+  ],
+  "features": {
+    "schema_version": 1,
+    "format": "csr",
+    "shape": [
+      1,
+      3
+    ],
+    "row_keys": [
+      "PRJ-900001"
+    ],
+    "columns": [
+      "category=传统技艺",
+      "level=县级",
+      "materials=纸带"
+    ],
+    "indptr": [
+      0,
+      3
+    ],
+    "indices": [
+      0,
+      1,
+      2
+    ],
+    "data": [
+      1,
+      1,
+      1
+    ]
+  }
+}

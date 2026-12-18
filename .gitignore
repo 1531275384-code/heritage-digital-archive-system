@@ -13,6 +13,13 @@ backups/
 uploads/
 exports/
 *.csv
+!data/samples/csv/*.csv
+!data/evaluation/scale_counts.csv
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
 .pytest_cache/
 .coverage
 htmlcov/

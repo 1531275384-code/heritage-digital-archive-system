@@ -81,12 +81,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="导出非遗课程库的 CSV 文件。")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="SQLite 数据库文件")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_EXPORT_DIR, help="本地 CSV 输出目录")
+    parser.add_argument("--format", choices=("csv", "catalog-csv", "json"), default="csv",
+                        help="13 表白名单 CSV 快照，或可往返的目录交换包")
     args = parser.parse_args()
     try:
         directory = args.output_dir.expanduser().resolve()
+        if args.format != "csv":
+            from scripts.catalog_exchange import export_catalog
+            export_catalog(args.db, directory, "csv" if args.format == "catalog-csv" else "json")
+            print(f"已导出目录交换包：{directory}")
+            return 0
         counts = export_database(args.db.expanduser().resolve(), directory)
-    except (OSError, RuntimeError, sqlite3.Error) as error:
-        print(f"CSV 导出失败：{error}", file=sys.stderr)
+    except (OSError, ValueError, RuntimeError, sqlite3.Error) as error:
+        print(f"数据导出失败：{error}", file=sys.stderr)
         return 1
     print(f"已导出 {len(counts)} 份 CSV，共 {sum(counts.values())} 条记录。目录：{directory}")
     return 0

@@ -1,0 +1,34 @@
+[
+  {
+    "path": "grid.png",
+    "work_code": "WRK-000001",
+    "version": 1,
+    "media_type": "image",
+    "bytes": 209,
+    "sha256": "b4ac65cee52568fd61caa95d2991cf5f80795de6cfa59903e2e4d7b342308cf3"
+  },
+  {
+    "path": "tone.wav",
+    "work_code": "WRK-000002",
+    "version": 1,
+    "media_type": "audio",
+    "bytes": 8044,
+    "sha256": "20b7218390882e255aa7f869c19c1f3ffa5593bd024add566308a1e68d2d5a8e"
+  },
+  {
+    "path": "motion.y4m",
+    "work_code": "WRK-000003",
+    "version": 1,
+    "media_type": "video",
+    "bytes": 9292,
+    "sha256": "7cb979d125c63df2cd2cb763f0bbd5a4552e797fdb29ca313886b21f24786943"
+  },
+  {
+    "path": "note.txt",
+    "work_code": "WRK-000004",
+    "version": 1,
+    "media_type": "document",
+    "bytes": 92,
+    "sha256": "f17b0b725ed71048681bae54a7232a2ee3ffa7282b30b8ac0743c109e647d4ec"
+  }
+]

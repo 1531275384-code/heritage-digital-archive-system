@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "region_code": {
+            "type": "string",
+            "pattern": "^RGN-[0-9]{6}$"
+          },
+          "region_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region_level": {
+            "enum": [
+              "province",
+              "city",
+              "county"
+            ]
+          },
+          "parent_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^RGN-[0-9]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "region_code",
+          "region_name",
+          "region_level",
+          "parent_code"
+        ]
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_code": {
+            "type": "string",
+            "pattern": "^PRJ-[0-9]{6}$"
+          },
+          "project_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region_code": {
+            "type": "string",
+            "pattern": "^RGN-[0-9]{6}$"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "level": {
+            "enum": [
+              "国家级",
+              "省级",
+              "市级",
+              "县级"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "techniques": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "technique_code": {
+                  "type": "string",
+                  "pattern": "^TEC-[0-9]{6}$"
+                },
+                "technique_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                },
+                "materials": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                },
+                "process_steps": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "technique_code",
+                "technique_name",
+                "description",
+                "materials",
+                "process_steps"
+              ]
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_type": {
+                  "enum": [
+                    "simulation",
+                    "institution",
+                    "publication"
+                  ]
+                },
+                "provider": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "external_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "collected_on": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "source_type",
+                "provider",
+                "external_id",
+                "collected_on"
+              ]
+            }
+          }
+        },
+        "required": [
+          "project_code",
+          "project_name",
+          "region_code",
+          "category",
+          "level",
+          "description",
+          "techniques",
+          "sources"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "regions",
+    "projects"
+  ]
+}

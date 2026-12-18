@@ -73,6 +73,6 @@ class CatalogTests(WebCase):
                 db.execute("PRAGMA user_version=1")
         self.assertFalse(initialize(old_path))
         with closing(connect_db(old_path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
             self.assertEqual(tuple(db.execute("SELECT full_name, inheritor_level FROM inheritor").fetchone()),
                              ("原有虚构档案", "未定级"))

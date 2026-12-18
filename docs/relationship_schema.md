@@ -1,6 +1,6 @@
 # 关系模式与理论说明
 
-本文件将 [E-R 图](erd.mmd) 转换为可用于 SQLite 建表的关系模式。字段类型、默认值、空值和业务域见 [数据字典](data_dictionary.md)。本次验证设计文档的一致性，SQL 表与触发器将在后续阶段实现。
+本文件将 [E-R 图](erd.mmd) 转换为可用于 SQLite 建表的关系模式。字段类型、默认值、空值和业务域见 [数据字典](data_dictionary.md)。版本 6 在原有 13 张核心关系表之外增加 3 张扩展表。
 
 ## 一、模型转换与读图
 
@@ -186,3 +186,11 @@ SQLite 约束的具体语义见 [SQLite 建表文档](https://www.sqlite.org/lan
 ## 【对应《数据库系统概论》知识点】
 
 数据库系统、数据库需求分析、数据模型、关系模型、E-R 模型、实体与联系、数据库概念结构设计、关系模式、关系代数、主键和外键、实体完整性、参照完整性、用户定义完整性、函数依赖、规范化和事务。章节以实际教材版本为准。
+
+## 版本 6 的数据管理关系
+
+- import_batch(**batch_id**, source_file, format, imported_at, status, inserted_rows, quality_result)。同一输入可多次尝试，每次分配独立批号。
+- project_source(**source_id**, project_id → ich_project, batch_id → import_batch, source_type, provider, external_id, collected_on)。候选码还有 (provider, external_id)。
+- work_asset(**asset_id**, work_id, version, relative_path, media_type, byte_size, sha256, registered_at)。候选码还有 (work_id, version)。复合外码 (work_id, media_type) 指向 digital_work 的同名唯一列组，以保持父子类型一致。
+
+三条扩展关系均为一对多。既有项目或作品可以没有来源或媒体行。一个导入批次可以没有来源明细，例如被整批拒收的批次。

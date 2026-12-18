@@ -140,7 +140,16 @@ def duplicate_groups(connection: sqlite3.Connection) -> int:
     return total
 
 
-def verify_data(connection: sqlite3.Connection) -> DataReport:
+SCALE_FACTORS = {"small": 1, "medium": 8, "large": 82}
+
+
+def expected_counts(factor):
+    counts = {table: n * factor for table, n in TARGET_COUNTS.items()}
+    counts.update(region=15, system_user=12, operation_log=220 * factor + 80)
+    return counts
+
+
+def verify_data(connection: sqlite3.Connection, factor=1) -> DataReport:
     """使用实际查询验证规模、引用、授权和日期事实。失败时不返回通过报告。"""
     counts = row_counts(connection)
     states = dict(connection.execute("SELECT status, count(*) FROM v_application_status GROUP BY status"))
@@ -154,14 +163,14 @@ def verify_data(connection: sqlite3.Connection) -> DataReport:
         "重复主码或业务键分组": duplicate_groups(connection),
         **{label: connection.execute(sql).fetchone()[0] for label, sql in ISSUE_QUERIES.items()},
     }
-    if counts != TARGET_COUNTS or states != TARGET_STATES or roles != DEMO_ROLES:
+    if counts != expected_counts(factor) or states != {s: n * factor for s, n in TARGET_STATES.items()} or roles != DEMO_ROLES:
         raise RuntimeError(f"数量或分布未达预期。记录数 {counts}，授权状态 {states}，角色 {roles}。")
-    if decisions != {"approved": 50, "rejected": 20} or len(categories) != 7 or len(levels) != 4:
+    if decisions != {"approved": 50 * factor, "rejected": 20 * factor} or len(categories) != 7 or len(levels) != 4:
         raise RuntimeError("审核决定、项目类别或级别分布未达预期。")
     trigger_logs = {
         "application.pending": 100, "application.approved": 50, "application.rejected": 20, "license.issue": 50,
     }
-    if {action: audit.get(action, 0) for action in trigger_logs} != trigger_logs or audit.get(MARKER_ACTION) != 1:
+    if {action: audit.get(action, 0) for action in trigger_logs} != {k: v * factor for k, v in trigger_logs.items()} or audit.get(MARKER_ACTION) != 1:
         raise RuntimeError("授权触发器日志或模拟库标记数量不匹配。")
     failures = {name: number for name, number in issues.items() if number}
     if failures:
@@ -177,7 +186,8 @@ def report_markdown(data: DataReport) -> str:
         "## 表记录数量", "",
         "| 数据表 | 目标 | 实际 |", "| --- | ---: | ---: |",
     ]
-    lines.extend(f"| `{name}` | {TARGET_COUNTS[name]} | {count} |" for name, count in data.counts.items())
+    targets = expected_counts(data.counts["ich_project"] // TARGET_COUNTS["ich_project"])
+    lines.extend(f"| `{name}` | {targets[name]} | {count} |" for name, count in data.counts.items())
 
     lines.extend(["", "## 业务分布", "", "| 项目 | 值 | 实际 |", "| --- | --- | ---: |"])
     for label, group in (

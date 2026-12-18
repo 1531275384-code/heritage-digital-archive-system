@@ -1,6 +1,6 @@
 # 数据字典
 
-本字典约定 13 张核心表的全部字段，作为后续 SQLite 建表与测试的输入。字段类型采用 SQLite 的 `INTEGER` 和 `TEXT`。键标记 `PK` 为主码，`FK` 为外码，`UK` 为唯一性约束。多个字段标为 `PK` 时共同组成一个联合主码。
+本字典描述版本 6 的 13 张核心表和 3 张扩展表。字段类型采用 SQLite 的 `INTEGER` 和 `TEXT`。键标记 `PK` 为主码，`FK` 为外码，`UK` 为唯一性约束。多个字段标为 `PK` 时共同组成一个联合主码。
 
 - 「无」表示无默认值，字段通常由写入方提供。「自动分配」用于独立整数主码，后续采用 SQLite 自增主码避免已提交编号被自动复用。历史记录和引用使用稳定的标识。
 - 业务编号由对应前缀和六位数字组成，例如 `PRJ-000001`。编号唯一性约束在各自的表内。普通文本要求非空白时按去除首尾空白后检查。
@@ -173,3 +173,18 @@
 ## 【对应《数据库系统概论》知识点】
 
 数据库系统、数据库需求分析、数据模型、关系模型、E-R 模型、实体与联系、数据库概念结构设计、关系模式、主键和外键、实体完整性、参照完整性及用户定义完整性。章节以实际教材版本为准。
+
+## 版本 6 扩展字段
+
+全部扩展表均为 STRICT。下表各字段必填；三个整数主码由 SQLite 分配，两个登记时间字段默认 CURRENT_TIMESTAMP（UTC）。版本、大小和计数为 INTEGER，其他非键字段为 TEXT。
+
+| 关系 | 字段 | 值域与用途 |
+| --- | --- | --- |
+| import_batch | batch_id（PK），source_file，format | 一次尝试、来源文件或 CSV 包目录名、csv/json |
+| import_batch | imported_at，status，inserted_rows，quality_result | 处理时间、accepted/rejected、实际写入交换行数、由装载器序列化的 JSON 结果；拒收时计数为零 |
+| project_source | source_id（PK），project_id（FK），batch_id（FK） | 来源行、归属项目、导入批次；限制删除被引用的父行 |
+| project_source | provider，external_id，source_type，collected_on | 提供方与外部编号组合唯一；类型 simulation/institution/publication；采集日 YYYY-MM-DD |
+| work_asset | asset_id（PK），work_id，media_type，version | 作品和媒体类型组成复合外键；正整数版本在同一作品内唯一 |
+| work_asset | relative_path，byte_size，sha256，registered_at | 受控相对路径、1 至 16,777,216 字节、64 位小写十六进制摘要、首次登记时间 |
+
+来源按项目及批次建索引，媒体按摘要建索引，作品与类型的唯一索引支持复合外键。文件内容保存在受控目录；库中保留每一版本的元数据。

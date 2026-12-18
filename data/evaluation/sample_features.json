@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "format": "csr",
+  "shape": [
+    1,
+    3
+  ],
+  "row_keys": [
+    "PRJ-900001"
+  ],
+  "columns": [
+    "category=传统技艺",
+    "level=县级",
+    "materials=纸带"
+  ],
+  "indptr": [
+    0,
+    3
+  ],
+  "indices": [
+    0,
+    1,
+    2
+  ],
+  "data": [
+    1,
+    1,
+    1
+  ]
+}

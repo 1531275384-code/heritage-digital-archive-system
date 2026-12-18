@@ -16,9 +16,9 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from db import DEFAULT_DB_PATH, PROJECT_ROOT, connect_db, write_transaction
-from scripts.init_db import initialize
+from scripts.init_db import EXTENSIONS, initialize
 from scripts.seed_validation import (
-    DEMO_ROLES, MARKER_ACTION, SEED, TARGET_COUNTS, TARGET_STATES, DataReport,
+    DEMO_ROLES, MARKER_ACTION, SEED, TARGET_COUNTS, TARGET_STATES, SCALE_FACTORS, expected_counts, DataReport,
     dataset_digest, row_counts, verify_data, write_report,
 )
 
@@ -81,15 +81,15 @@ def generate_regions(connection: sqlite3.Connection) -> list[int]:
     return [row[0] for row in rows]
 
 
-def generate_catalog(connection: sqlite3.Connection) -> Catalog:
-    """生成地区、项目、100 名虚构传承人与 150 条参与关系。"""
+def generate_catalog(connection: sqlite3.Connection, factor=1) -> Catalog:
+    """每 50 个项目分配 100 名虚构传承人与 150 条参与关系。"""
     random.seed(SEED)
     region_ids = generate_regions(connection)
     random.shuffle(region_ids)
     categories = tuple(CATEGORY_THEMES)
     project_rows = []
     projects = []
-    for pid in range(1, 51):
+    for pid in range(1, 50 * factor + 1):
         category = categories[(pid - 1) % len(categories)]
         theme = random.choice(CATEGORY_THEMES[category])
         name = f"【模拟】{random.choice(PROJECT_MOTIFS)}·{theme}（{pid:02d}）"
@@ -105,7 +105,7 @@ def generate_catalog(connection: sqlite3.Connection) -> Catalog:
         project_rows,
     )
 
-    inheritor_ids = list(range(1, 101))
+    inheritor_ids = list(range(1, 100 * factor + 1))
     connection.executemany(
         """INSERT INTO inheritor(inheritor_id, inheritor_code, full_name, biography, inheritor_level, organization)
            VALUES (?, ?, ?, ?, ?, ?)""",
@@ -121,7 +121,12 @@ def generate_catalog(connection: sqlite3.Connection) -> Catalog:
     memberships = []
     for index, project in enumerate(projects):
         first, second = participants[index * 2:index * 2 + 2]
-        collaborator = random.choice([i for i in inheritor_ids if i not in (first, second)])
+        if factor == 1:
+            collaborator = random.choice([i for i in inheritor_ids if i not in (first, second)])
+        else:
+            collaborator = random.choice(inheritor_ids)
+            while collaborator in (first, second):
+                collaborator = random.choice(inheritor_ids)
         assignments[project.project_id] = (first, second, collaborator)
         for person, role in zip(assignments[project.project_id], ("主讲传习", "示范协作", "档案整理"), strict=True):
             memberships.append((project.project_id, person, role))
@@ -206,12 +211,12 @@ def generate_resources(connection: sqlite3.Connection, catalog: Catalog) -> None
         ("lecture", "口述分享"),
         ("other", "课程交流"),
     )
-    for offset in range(40):
+    for offset in range(len(project_order) * 4 // 5):
         eid = offset + 1
         lead = project_order[offset]
         partner = project_order[(offset + 40) % len(project_order)]
         kind, label = event_types[offset % len(event_types)]
-        starts = SIMULATION_START + timedelta(days=60 + offset * 5, hours=random.choice((0, 1, 4)))
+        starts = SIMULATION_START + timedelta(days=60 + (offset % 40) * 5, hours=random.choice((0, 1, 4)))
         ends = starts + timedelta(minutes=random.choice((60, 90, 120, 150)))
         event_rows.append((
             eid, code("EVT", eid), f"【模拟】{lead.theme}·{label}（{eid:02d}）",
@@ -278,7 +283,7 @@ def generate_users(connection: sqlite3.Connection) -> list[DemoAccount]:
     return credentials
 
 
-def generate_authorizations(connection: sqlite3.Connection) -> None:
+def generate_authorizations(connection: sqlite3.Connection, factor=1) -> None:
     """先插入所有申请，然后写审核和许可。同一事务保证通过记录有许可。"""
     def users_with_role(role: str) -> list[int]:
         return [row[0] for row in connection.execute(
@@ -290,9 +295,9 @@ def generate_authorizations(connection: sqlite3.Connection) -> None:
     eligible = [row[0] for row in connection.execute(
         "SELECT work_id FROM digital_work WHERE archive_status = 'published' ORDER BY work_id"
     )]
-    sampled_works = random.sample(eligible, 75)
-    work_ids = sampled_works + random.choices(sampled_works, k=25)
-    states = [state for state, n in TARGET_STATES.items() for _ in range(n)]
+    sampled_works = random.sample(eligible, 75 * factor)
+    work_ids = sampled_works + random.choices(sampled_works, k=25 * factor)
+    states = [state for state, n in TARGET_STATES.items() for _ in range(n * factor)]
     random.shuffle(states)
 
     applications = []
@@ -300,7 +305,7 @@ def generate_authorizations(connection: sqlite3.Connection) -> None:
     licenses = []
     for idx, (work_id, state) in enumerate(zip(work_ids, states, strict=True)):
         aid = idx + 1
-        submitted = SIMULATION_START + timedelta(days=60 + idx, hours=random.randrange(7))
+        submitted = SIMULATION_START + timedelta(days=60 + idx % 100, hours=random.randrange(7))
         start = submitted.date() + timedelta(days=random.randint(4, 21))
         end = start + timedelta(days=random.choice((20, 35, 60, 90, 180, 300)))
         purpose, scope = random.choice(APPLICATION_NOTES)
@@ -343,10 +348,10 @@ def generate_authorizations(connection: sqlite3.Connection) -> None:
     )
 
 
-def generate_audit_log(connection: sqlite3.Connection) -> None:
-    """保留授权触发器产生的 220 行，再补 79 行档案操作。"""
-    if connection.execute("SELECT count(*) FROM operation_log").fetchone()[0] != 220:
-        raise RuntimeError("授权触发器应已生成 220 条日志，请检查数据库版本。")
+def generate_audit_log(connection: sqlite3.Connection, factor=1) -> None:
+    """每 100 份申请产生 220 条触发器日志，另保留 79 条档案操作。"""
+    if connection.execute("SELECT count(*) FROM operation_log").fetchone()[0] != 220 * factor:
+        raise RuntimeError(f"授权触发器应已生成 {220 * factor} 条日志，请检查数据库版本。")
     admin_id = connection.execute(
         "SELECT user_id FROM system_user WHERE role = 'admin' ORDER BY user_id LIMIT 1"
     ).fetchone()[0]
@@ -373,13 +378,13 @@ def generate_audit_log(connection: sqlite3.Connection) -> None:
         )
 
 
-def clear_verified_demo(connection: sqlite3.Connection, existing: dict[str, int]) -> None:
+def clear_verified_demo(connection: sqlite3.Connection, existing: dict[str, int], factor=1) -> None:
     """只清理内容仍与模拟数据标记一致的数据库，不改写任何结构。"""
     markers = connection.execute(
         "SELECT actor_id, target_type, target_key, occurred_at, detail FROM operation_log WHERE action = ?",
         (MARKER_ACTION,),
     ).fetchall()
-    if existing != TARGET_COUNTS or len(markers) != 1:
+    if existing != expected_counts(factor) or len(markers) != 1:
         raise RuntimeError("无法确认只含本程序生成的模拟数据。已取消重置，请改用空数据库。")
     marker = markers[0]
     same_content = marker[4] == dataset_digest(connection, include_hashes=True)
@@ -438,7 +443,8 @@ def save_credentials(database: Path, accounts: list[DemoAccount]) -> Path:
     return destination
 
 
-def seed_database(database: Path, *, reset: bool = False) -> SeedResult:
+def seed_database(database: Path, *, reset: bool = False, size='small') -> SeedResult:
+    factor = SCALE_FACTORS[size]
     initialize(database)
     with closing(connect_db(database)) as connection:
         credentials = None
@@ -447,26 +453,29 @@ def seed_database(database: Path, *, reset: bool = False) -> SeedResult:
                 tables = {row[0] for row in connection.execute(
                     "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT GLOB 'sqlite_*'"
                 )}
-                if tables != set(TARGET_COUNTS):
+                if tables != set(TARGET_COUNTS) | set(EXTENSIONS['table']):
                     raise RuntimeError("目标库包含非预期数据表，请使用独立的课程演示库。")
+                if any(connection.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
+                       for table in EXTENSIONS["table"]):
+                    raise RuntimeError("已有扩展业务记录，请使用独立实验库。")
                 existing = row_counts(connection)
                 if any(existing.values()):
                     if not reset:
                         raise RuntimeError("数据库已有数据。确认要替换完整模拟库时才使用 --reset。")
-                    clear_verified_demo(connection, existing)
+                    clear_verified_demo(connection, existing, factor)
 
                 # 自动日志主码也参与指纹，空库与安全重置后的编号都从 1 开始。
                 connection.executemany("DELETE FROM sqlite_sequence WHERE name = ?", ((t,) for t in TARGET_COUNTS))
-                catalog = generate_catalog(connection)
+                catalog = generate_catalog(connection, factor)
                 generate_resources(connection, catalog)
                 accounts = generate_users(connection)
-                generate_authorizations(connection)
-                generate_audit_log(connection)
+                generate_authorizations(connection, factor)
+                generate_audit_log(connection, factor)
                 connection.execute(
                     "INSERT INTO operation_log(action, detail, occurred_at) VALUES (?, ?, ?)",
                     (MARKER_ACTION, dataset_digest(connection, include_hashes=True), MARKER_TIME),
                 )
-                report = verify_data(connection)
+                report = verify_data(connection, factor)
                 credentials = save_credentials(database, accounts)
         except BaseException:
             if credentials is not None:
@@ -475,13 +484,13 @@ def seed_database(database: Path, *, reset: bool = False) -> SeedResult:
     return SeedResult(credentials, report)
 
 
-def verify_database(database: Path) -> DataReport:
+def verify_database(database: Path, size='small') -> DataReport:
     if not database.is_file():
         raise RuntimeError("未找到数据库，请先生成模拟数据。")
     with closing(connect_db(database)) as connection:
         connection.execute("PRAGMA query_only = ON")
         connection.execute("BEGIN")
-        return verify_data(connection)
+        return verify_data(connection, SCALE_FACTORS[size])
 
 
 def main() -> int:
@@ -491,6 +500,7 @@ def main() -> int:
     mode.add_argument("--reset", action="store_true", help="重置内容未被修改的完整模拟库")
     mode.add_argument("--verify-only", action="store_true", help="仅校验现有数据")
     parser.add_argument("--report", type=Path, help="可选的 Markdown 验收报告路径")
+    parser.add_argument("--size", choices=SCALE_FACTORS, default="small", help="核心记录规模")
     args = parser.parse_args()
     database = args.db.expanduser().resolve()
     report_path = args.report.expanduser().resolve() if args.report else (
@@ -500,10 +510,10 @@ def main() -> int:
         parser.error("--report 必须指向独立的 .md 文件。")
     try:
         if args.verify_only:
-            report = verify_database(database)
+            report = verify_database(database, args.size)
             print(f"模拟数据校验通过，共 {sum(report.counts.values())} 条。")
         else:
-            result = seed_database(database, reset=args.reset)
+            result = seed_database(database, reset=args.reset, size=args.size)
             report = result.report
             print(f"模拟数据写入并校验完成，共 {sum(report.counts.values())} 条。")
             print(f"本机演示账号文件：{result.credentials_file}")
