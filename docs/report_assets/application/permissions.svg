@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="416" viewBox="0 0 960 416"><title>现有角色权限矩阵</title><rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="10" width="234" height="49" fill="#19364A" stroke="white"/>
+<text x="129.0" y="34" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="white">业务动作</text>
+<rect x="246" y="10" width="165" height="49" fill="#19364A" stroke="white"/>
+<text x="328.5" y="34" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="white">管理员</text>
+<rect x="411" y="10" width="170" height="49" fill="#19364A" stroke="white"/>
+<text x="496.0" y="34" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="white">传承人</text>
+<rect x="581" y="10" width="169" height="49" fill="#19364A" stroke="white"/>
+<text x="665.5" y="34" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="white">专家</text>
+<rect x="750" y="10" width="198" height="49" fill="#19364A" stroke="white"/>
+<text x="849.0" y="34" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="white">普通用户</text>
+<rect x="12" y="60" width="234" height="49" fill="#E7F2F0" stroke="white"/>
+<text x="129.0" y="84" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#19364A">作品可见范围</text>
+<rect x="246" y="60" width="165" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="328.5" y="84" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">全部</text>
+<rect x="411" y="60" width="170" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="496.0" y="84" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">本人作品</text>
+<rect x="581" y="60" width="169" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="665.5" y="84" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">发布及审务相关</text>
+<rect x="750" y="60" width="198" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="849.0" y="84" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">已发布</text>
+<rect x="12" y="110" width="234" height="49" fill="#E7F2F0" stroke="white"/>
+<text x="129.0" y="134" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#19364A">登记作品草稿</text>
+<rect x="246" y="110" width="165" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="328.5" y="134" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">可</text>
+<rect x="411" y="110" width="170" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="496.0" y="134" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">本人参与项目</text>
+<rect x="581" y="110" width="169" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="665.5" y="134" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="750" y="110" width="198" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="849.0" y="134" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="12" y="160" width="234" height="49" fill="#E7F2F0" stroke="white"/>
+<text x="129.0" y="184" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#19364A">发布／归档作品</text>
+<rect x="246" y="160" width="165" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="328.5" y="184" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">可</text>
+<rect x="411" y="160" width="170" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="496.0" y="184" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="581" y="160" width="169" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="665.5" y="184" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="750" y="160" width="198" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="849.0" y="184" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="12" y="210" width="234" height="49" fill="#E7F2F0" stroke="white"/>
+<text x="129.0" y="234" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#19364A">申请／撤回待审项</text>
+<rect x="246" y="210" width="165" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="328.5" y="234" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="411" y="210" width="170" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="496.0" y="234" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="581" y="210" width="169" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="665.5" y="234" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="750" y="210" width="198" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="849.0" y="234" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">本人申请</text>
+<rect x="12" y="260" width="234" height="49" fill="#E7F2F0" stroke="white"/>
+<text x="129.0" y="284" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#19364A">作出最终审核</text>
+<rect x="246" y="260" width="165" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="328.5" y="284" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="411" y="260" width="170" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="496.0" y="284" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="581" y="260" width="169" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="665.5" y="284" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">待审事项</text>
+<rect x="750" y="260" width="198" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="849.0" y="284" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="12" y="310" width="234" height="49" fill="#E7F2F0" stroke="white"/>
+<text x="129.0" y="334" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#19364A">查询授权历史</text>
+<rect x="246" y="310" width="165" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="328.5" y="334" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">全部</text>
+<rect x="411" y="310" width="170" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="496.0" y="334" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">本人作品</text>
+<rect x="581" y="310" width="169" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="665.5" y="334" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">待审及本人经办</text>
+<rect x="750" y="310" width="198" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="849.0" y="334" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">本人申请</text>
+<rect x="12" y="360" width="234" height="49" fill="#E7F2F0" stroke="white"/>
+<text x="129.0" y="384" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#19364A">查看系统操作日志</text>
+<rect x="246" y="360" width="165" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="328.5" y="384" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">可</text>
+<rect x="411" y="360" width="170" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="496.0" y="384" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="581" y="360" width="169" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="665.5" y="384" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+<rect x="750" y="360" width="198" height="49" fill="#F2F6F7" stroke="white"/>
+<text x="849.0" y="384" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">—</text>
+</svg>

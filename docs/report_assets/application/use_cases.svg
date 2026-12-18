@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="445" viewBox="0 0 960 445"><title>四种角色与业务用例</title><rect width="100%" height="100%" fill="white"/>
+<rect x="226" y="15" width="706" height="415" fill="#F7FAFB" stroke="#78919F"/>
+<text x="580" y="41" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" fill="#19364A">非遗档案及授权业务</text>
+<rect x="17" y="71" width="155" height="54" fill="#E8EFF2" stroke="white"/>
+<text x="95" y="98" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" fill="#19364A">档案管理员</text>
+<polyline points="172,98 201,98 201,68 567,68 567,73" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="201,98 254,98" fill="none" stroke="#607787" stroke-width="2"/>
+<ellipse cx="388.5" cy="98.0" rx="134.5" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
+<text x="388" y="98" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">维护档案、发布作品</text>
+<polyline points="567,73 567,98 619,98" fill="none" stroke="#607787" stroke-width="2"/>
+<ellipse cx="765.0" cy="98.0" rx="146.0" ry="25.0" fill="#FAF1E7" stroke="#99551F"/>
+<text x="765" y="98" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增 · 复核来源与证据</text>
+<rect x="17" y="162" width="155" height="54" fill="#E8EFF2" stroke="white"/>
+<text x="95" y="189" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" fill="#19364A">传承人</text>
+<polyline points="172,189 201,189 201,159 567,159 567,164" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="201,189 254,189" fill="none" stroke="#607787" stroke-width="2"/>
+<ellipse cx="388.5" cy="189.0" rx="134.5" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
+<text x="388" y="189" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">登记本人作品草稿</text>
+<polyline points="567,164 567,189 619,189" fill="none" stroke="#607787" stroke-width="2"/>
+<ellipse cx="765.0" cy="189.0" rx="146.0" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
+<text x="765" y="189" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">查看本人作品授权历史</text>
+<rect x="17" y="253" width="155" height="54" fill="#E8EFF2" stroke="white"/>
+<text x="95" y="280" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" fill="#19364A">专家审核人员</text>
+<polyline points="172,280 201,280 201,250 567,250 567,255" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="201,280 254,280" fill="none" stroke="#607787" stroke-width="2"/>
+<ellipse cx="388.5" cy="280.0" rx="134.5" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
+<text x="388" y="280" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">处理待审申请</text>
+<polyline points="567,255 567,280 619,280" fill="none" stroke="#607787" stroke-width="2"/>
+<ellipse cx="765.0" cy="280.0" rx="146.0" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
+<text x="765" y="280" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">复查本人经办事项</text>
+<rect x="17" y="344" width="155" height="54" fill="#E8EFF2" stroke="white"/>
+<text x="95" y="371" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" fill="#19364A">普通用户</text>
+<polyline points="172,371 201,371 201,341 567,341 567,346" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="201,371 254,371" fill="none" stroke="#607787" stroke-width="2"/>
+<ellipse cx="388.5" cy="371.0" rx="134.5" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
+<text x="388" y="371" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">申请使用、撤回待审项</text>
+<polyline points="567,346 567,371 619,371" fill="none" stroke="#607787" stroke-width="2"/>
+<ellipse cx="765.0" cy="371.0" rx="146.0" ry="25.0" fill="#FAF1E7" stroke="#99551F"/>
+<text x="765" y="371" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增 · 按主题发现作品</text>
+</svg>

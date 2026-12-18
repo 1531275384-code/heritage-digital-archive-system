@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="325" viewBox="0 0 960 325"><title>问题、算法、数据和算力</title><rect width="100%" height="100%" fill="white"/>
+<rect x="12" y="28" width="216" height="57" fill="#19364A" stroke="white"/>
+<text x="120" y="56" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="white">问题</text>
+<rect x="12" y="86" width="216" height="156" fill="#EEF5F5" stroke="white"/>
+<text x="120" y="113" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">归集与发现</text>
+<text x="120" y="159" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">辨别关联</text>
+<text x="120" y="205" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">核对用权依据</text>
+<polyline points="229,160 249,160" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="240.13005077220717,164.61779175541483 249,160 240.13005077220717,155.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<rect x="251" y="28" width="216" height="57" fill="#19364A" stroke="white"/>
+<text x="359" y="56" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="white">算法</text>
+<rect x="251" y="86" width="216" height="156" fill="#EEF5F5" stroke="white"/>
+<text x="359" y="113" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">字面匹配、关系查询</text>
+<text x="359" y="159" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增排序与路径解释</text>
+<text x="359" y="205" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增证据核验</text>
+<polyline points="468,160 488,160" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="479.13005077220714,164.61779175541483 488,160 479.13005077220714,155.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<rect x="490" y="28" width="216" height="57" fill="#19364A" stroke="white"/>
+<text x="598" y="56" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="white">数据</text>
+<rect x="490" y="86" width="216" height="156" fill="#EEF5F5" stroke="white"/>
+<text x="598" y="113" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">13 表、CSV、元数据</text>
+<text x="598" y="159" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增交换用 JSON</text>
+<text x="598" y="205" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增版本与来源凭据</text>
+<polyline points="707,160 727,160" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="718.1300507722071,164.61779175541483 727,160 718.1300507722071,155.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<rect x="729" y="28" width="216" height="57" fill="#19364A" stroke="white"/>
+<text x="837" y="56" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="white">算力</text>
+<rect x="729" y="86" width="216" height="156" fill="#EEF5F5" stroke="white"/>
+<text x="837" y="113" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">Flask、SQLite 索引</text>
+<text x="837" y="159" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">批量构建与在线查询</text>
+<text x="837" y="205" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">测延迟、空间与内存</text>
+<rect x="12" y="269" width="933" height="45" fill="#E5F2EE" stroke="white"/>
+<text x="477" y="291" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" fill="#12665F">案例验收：以可见作品完成发现与申请，以作品编号复核来源、版本和许可</text>
+</svg>

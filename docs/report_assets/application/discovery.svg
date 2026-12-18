@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="417" viewBox="0 0 960 417"><title>资源发现与授权申请</title><rect width="100%" height="100%" fill="white"/>
+<text x="101" y="19" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#526976">责任角色</text>
+<text x="442" y="19" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#526976">业务动作与状态</text>
+<text x="803" y="19" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#526976">返回或留存</text>
+<rect x="26" y="43" width="156" height="47" fill="#EAF0F3" stroke="white"/>
+<text x="104" y="66" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">普通用户</text>
+<rect x="225" y="43" width="438" height="47" fill="#FAF1E7" stroke="#99551F"/>
+<text x="445" y="66" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">拟增 · 输入主题，限定可见作品</text>
+<polyline points="183,66 223,66" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="214.13005077220717,70.61779175541483 223,66 214.13005077220717,61.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="665,66 704,66" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="695.1300507722071,70.61779175541483 704,66 695.1300507722071,61.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<text x="822" y="66" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">查询词与候选范围</text>
+<polyline points="445,91 445,116" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="440.3822082445852,107.13005077220716 445,116 449.6177917554148,107.13005077220716" fill="none" stroke="#607787" stroke-width="2"/>
+<rect x="26" y="118" width="156" height="47" fill="#EAF0F3" stroke="white"/>
+<text x="104" y="141" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">检索服务</text>
+<rect x="225" y="118" width="438" height="47" fill="#FAF1E7" stroke="#99551F"/>
+<text x="445" y="141" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">拟增 · 按相关性排序并解释命中</text>
+<polyline points="183,141 223,141" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="214.13005077220717,145.61779175541483 223,141 214.13005077220717,136.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="665,141 704,141" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="695.1300507722071,145.61779175541483 704,141 695.1300507722071,136.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<text x="822" y="141" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">名次与命中字段</text>
+<polyline points="445,166 445,191" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="440.3822082445852,182.13005077220717 445,191 449.6177917554148,182.13005077220717" fill="none" stroke="#607787" stroke-width="2"/>
+<rect x="26" y="193" width="156" height="47" fill="#EAF0F3" stroke="white"/>
+<text x="104" y="216" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">普通用户</text>
+<rect x="225" y="193" width="438" height="47" fill="#FAF1E7" stroke="#99551F"/>
+<text x="445" y="216" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">拟增 · 阅读关系路径，选择作品</text>
+<polyline points="183,216 223,216" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="214.13005077220717,220.61779175541483 223,216 214.13005077220717,211.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="665,216 704,216" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="695.1300507722071,220.61779175541483 704,216 695.1300507722071,211.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
+<text x="822" y="216" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">作品编号与关系依据</text>
+<polyline points="445,241 445,266" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="440.3822082445852,257.13005077220714 445,266 449.6177917554148,257.13005077220714" fill="none" stroke="#607787" stroke-width="2"/>
+<rect x="26" y="268" width="156" height="47" fill="#EAF0F3" stroke="white"/>
+<text x="104" y="291" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">普通用户</text>
+<rect x="225" y="268" width="438" height="47" fill="#E6F3EF" stroke="#12665F"/>
+<text x="445" y="291" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#12665F">现有 · 填写用途、范围、期限</text>
+<polyline points="183,291 223,291" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="214.13005077220717,295.6177917554148 223,291 214.13005077220717,286.3822082445852" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="665,291 704,291" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="695.1300507722071,295.6177917554148 704,291 695.1300507722071,286.3822082445852" fill="none" stroke="#607787" stroke-width="2"/>
+<text x="822" y="291" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">申请表单</text>
+<polyline points="445,316 445,341" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="440.3822082445852,332.13005077220714 445,341 449.6177917554148,332.13005077220714" fill="none" stroke="#607787" stroke-width="2"/>
+<rect x="26" y="343" width="156" height="47" fill="#EAF0F3" stroke="white"/>
+<text x="104" y="366" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">授权服务</text>
+<rect x="225" y="343" width="438" height="47" fill="#E6F3EF" stroke="#12665F"/>
+<text x="445" y="366" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#12665F">现有 · 核对发布状态并提交</text>
+<polyline points="183,366 223,366" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="214.13005077220717,370.6177917554148 223,366 214.13005077220717,361.3822082445852" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="665,366 704,366" fill="none" stroke="#607787" stroke-width="2"/>
+<polyline points="695.1300507722071,370.6177917554148 704,366 695.1300507722071,361.3822082445852" fill="none" stroke="#607787" stroke-width="2"/>
+<text x="822" y="366" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">待审编号或状态冲突</text>
+</svg>
