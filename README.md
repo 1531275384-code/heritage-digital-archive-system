@@ -1,6 +1,6 @@
 # 面向非遗数字资源的智能档案检索、数据治理与授权溯源系统
 
-本轮升级围绕档案归集、资源发现、关联解释与授权复核展开。现有版本提供目录查询、档案管理及授权办理；版本 6 增加来源与批次管理、CSV/JSON 目录交换、媒体版本登记及文件指纹复核；相关性排序与授权事件链待后续实现。[需求规格](docs/requirements.md) · [应用案例与图件](docs/application_scenarios.md) · [四维技术框架](docs/system_overview.md) · [升级报告](docs/upgrade_report.md) · [Word 初稿](docs/upgrade_report.docx)
+系统已提供多字段 TF-IDF 检索、可见档案的关联路径以及授权证据核验。SQLite 版本 6 支持项目来源、CSV/JSON 目录交换、媒体版本和文件指纹。[运行接口](docs/algorithms.md) · [需求规格](docs/requirements.md) · [应用案例](docs/application_scenarios.md) · [技术报告](docs/upgrade_report.md) · [Word 初稿](docs/upgrade_report.docx)
 
 关系数据库课程设计项目。系统管理非遗项目、传承人、技艺、数字作品元数据和传承活动。普通用户对已发布作品提交授权申请，专家作出最终决定，审核通过时在同一 SQLite 事务发放许可。用户按权限查询授权历史。项目名称、人物及授权资料均为教学模拟数据。
 

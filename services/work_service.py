@@ -19,7 +19,7 @@ BASE = """SELECT w.work_id, w.work_code, w.project_id, w.creator_id, w.title,
           INNER JOIN ich_project p ON p.project_id = w.project_id"""
 
 
-def _scope(actor):
+def visibility(actor):
     role = actor["role"] if actor else None
     if role == "admin":
         return [], []
@@ -34,7 +34,7 @@ def _scope(actor):
 
 
 def list_works(db, filters, actor):
-    clauses, values = _scope(actor)
+    clauses, values = visibility(actor)
     if filters.get("q"):
         query = text_value(filters["q"], "q", 100)
         clauses.append("(instr(w.title, ?) > 0 OR instr(w.work_code, ?) > 0)")
@@ -53,7 +53,7 @@ def list_works(db, filters, actor):
 
 
 def detail(db, wid, actor=None):
-    clauses, values = _scope(actor)
+    clauses, values = visibility(actor)
     where = " AND ".join(["w.work_id = ?", *clauses])
     row = dict(require_row(db, BASE + " WHERE " + where, [wid, *values], "未找到可查看的作品。"))
     if actor and actor["role"] in ("admin", "inheritor"):

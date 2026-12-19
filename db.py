@@ -55,6 +55,16 @@ def init_app(app) -> None:
 
 
 @contextmanager
+def read_snapshot(connection: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
+    """为跨查询的只读结果固定 SQLite 读快照。"""
+    connection.execute("BEGIN")
+    try:
+        yield connection
+    finally:
+        connection.execute("ROLLBACK")
+
+
+@contextmanager
 def write_transaction(connection: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
     """提前取得写锁，并在执行写入或提交失败时回滚。"""
     connection.execute("BEGIN IMMEDIATE")

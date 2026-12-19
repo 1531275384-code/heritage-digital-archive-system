@@ -5,6 +5,7 @@ from pathlib import Path
 import os
 import secrets
 
+from algorithms.retrieval import DEFAULT_WEIGHTS, weights_for
 from db import DEFAULT_DB_PATH
 
 
@@ -32,7 +33,13 @@ def configure(app, overrides=None) -> None:
         SESSION_COOKIE_SECURE=os.environ.get("HERITAGE_HTTPS") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     )
+    weights = os.environ.get("HERITAGE_SEARCH_WEIGHTS")
+    app.config.update(
+        ARCHIVE_SEARCH_WEIGHTS=tuple(map(float, weights.split(","))) if weights else DEFAULT_WEIGHTS,
+        ARCHIVE_MEDIA_ROOT=os.environ.get("HERITAGE_MEDIA_ROOT", str(Path(app.instance_path) / "media")),
+    )
     app.config.update(overrides or {})
+    app.config["ARCHIVE_SEARCH_WEIGHTS"] = weights_for(app.config["ARCHIVE_SEARCH_WEIGHTS"])
     path = Path(app.config["DATABASE"]).expanduser().resolve()
     if app.testing and path == DEFAULT_DB_PATH.resolve():
         raise RuntimeError("测试应用必须明确指定独立的 SQLite 文件。")

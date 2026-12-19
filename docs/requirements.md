@@ -1,5 +1,7 @@
 # 面向非遗数字资源的智能档案检索、数据治理与授权溯源系统
 
+阶段 3 的算法与接口交付见[运行说明](algorithms.md)和[报告第五章](upgrade_report.md#algorithm-design)。以下保留阶段 1 制定的设计和验收口径。
+
 阶段 1 设计基线。版本 6 的实际数据交付、接口范围与验收结果见[报告第四章](upgrade_report.md#data-design)。
 
 ## 需求规格说明

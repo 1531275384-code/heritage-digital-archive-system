@@ -1,0 +1,81 @@
+{
+  "corpus": {
+    "seed": 2026,
+    "size": "small",
+    "fingerprint": "c4645a25a13826e17bd762320707ac0ce1e08093ebad7f52bf8e072eea95877a",
+    "visibility": "public"
+  },
+  "k": 5,
+  "validation_queries": 6,
+  "results": {
+    "initial": {
+      "weights": [
+        0.35,
+        0.3,
+        0.25,
+        0.1
+      ],
+      "target_ranks": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        null
+      ],
+      "mrr_at_5": 0.72222222
+    },
+    "balanced": {
+      "weights": [
+        0.35,
+        0.25,
+        0.25,
+        0.15
+      ],
+      "target_ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        null
+      ],
+      "mrr_at_5": 0.83333333
+    },
+    "associations": {
+      "weights": [
+        0.35,
+        0.2,
+        0.2,
+        0.25
+      ],
+      "target_ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "mrr_at_5": 0.91666667
+    },
+    "name": {
+      "weights": [
+        0.55,
+        0.2,
+        0.15,
+        0.1
+      ],
+      "target_ranks": [
+        1,
+        1,
+        4,
+        1,
+        1,
+        null
+      ],
+      "mrr_at_5": 0.70833333
+    }
+  },
+  "selected": "associations"
+}

@@ -11,14 +11,14 @@ LEVELS = ("国家级", "省级", "市级", "县级")
 FIELDS = ("project_name", "region_id", "category", "level", "description")
 
 
-def _scope(actor):
+def visibility(actor):
     if actor and actor["role"] == "inheritor":
         return ["EXISTS (SELECT 1 FROM project_inheritor pi WHERE pi.project_id = p.project_id AND pi.inheritor_id = ?)"], [actor["inheritor_id"]]
     return [], []
 
 
 def list_projects(db, filters, actor):
-    clauses, values = _scope(actor)
+    clauses, values = visibility(actor)
     if filters.get("q"):
         # instr 做字面匹配，输入里的百分号不会成为匹配通配符。
         keyword = text_value(filters["q"], "q", 100)
@@ -36,7 +36,7 @@ def list_projects(db, filters, actor):
 
 
 def detail(db, project_id, actor=None):
-    clauses, values = _scope(actor)
+    clauses, values = visibility(actor)
     query = "SELECT p.* FROM v_project_overview p WHERE " + " AND ".join(["p.project_id = ?", *clauses])
     row = dict(require_row(db, query, [project_id, *values], "未找到项目。"))
     row["inheritors"] = [dict(item) for item in db.execute(
@@ -47,7 +47,7 @@ def detail(db, project_id, actor=None):
 
 
 def options(db, actor):
-    clauses, values = _scope(actor)
+    clauses, values = visibility(actor)
     where = " WHERE " + " AND ".join(clauses) if clauses else ""
     return {
         "regions": [dict(row) for row in db.execute("SELECT region_id, region_name FROM region ORDER BY region_code")],

@@ -1,0 +1,24 @@
+digraph ArchiveAlgorithms {
+  graph [rankdir=TB, bgcolor="white", pad=.18, nodesep=.28, ranksep=.34];
+  node [shape=box, fixedsize=true, width=2.65, height=.68, style="rounded,filled", fontname="Microsoft YaHei", fontsize=14, color="#527779", fillcolor="#e8f4f1"];
+  edge [color="#4d6f7c", arrowsize=.65];
+  a [group=search, label="查询词、筛选条件与身份", fillcolor="#d9ebe7"];
+  b [group=relations, label="起点、深度与身份", fillcolor="#d9ebe7"];
+  c [group=evidence, label="申请、版本与身份", fillcolor="#d9ebe7"];
+  a1 [group=search, label="按权限选择可见作品"];
+  a2 [group=search, label="编号或 SQL 字面匹配\n字符特征与加权排序"];
+  a3 [group=search, label="Top-K 与命中字段"];
+  b1 [group=relations, label="外键和桥表构建邻接表\n保留可见节点及边"];
+  b2 [group=relations, label="BFS 按层遍历并记录前驱"];
+  b3 [group=relations, label="最短路径与关联作品"];
+  c1 [group=evidence, label="读取可见授权记录\n关联作品、审核与许可"];
+  c2 [group=evidence, label="核对日期、关系与日志\n复算已登记文件指纹"];
+  c3 [group=evidence, label="证据节点、边与核验状态"];
+  {rank=same; a;b;c}
+  {rank=same; a1;b1;c1}
+  {rank=same; a2;b2;c2}
+  {rank=same; a3;b3;c3}
+  a->a1->a2->a3;
+  b->b1->b2->b3;
+  c->c1->c2->c3;
+}
