@@ -1,0 +1,263 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "flask": "3.1.3",
+    "waitress": "3.0.2"
+  },
+  "dataset": {
+    "size": "large",
+    "counts": {
+      "region": 15,
+      "ich_project": 4100,
+      "inheritor": 8200,
+      "project_inheritor": 12300,
+      "technique": 12300,
+      "digital_work": 16400,
+      "event": 3280,
+      "event_project": 6560,
+      "system_user": 12,
+      "authorization_application": 8200,
+      "review_record": 5740,
+      "license_record": 4100,
+      "operation_log": 18120
+    },
+    "core_rows": 99327,
+    "fingerprint": "bc103ba082198c202a1336242bd2c95ea4a3109cf86c08826dcf4759670aae7b"
+  },
+  "sql": {
+    "authorization_history": {
+      "returned_rows": 3,
+      "parameters": [
+        "31",
+        "1"
+      ],
+      "before": {
+        "plan": [
+          "SCAN operation_log"
+        ],
+        "requests": 80,
+        "mean_ms": 3.5178,
+        "p95_ms": 5.0166,
+        "wall_seconds": 0.281673,
+        "process_cpu_seconds": 0.25,
+        "cpu_percent_of_one_core": 88.76,
+        "throughput_per_second": 284.02,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 1691
+      },
+      "after": {
+        "plan": [
+          "MULTI-INDEX OR",
+          "INDEX 1",
+          "SEARCH operation_log USING INDEX idx_log_target (target_type=? AND target_key=?)",
+          "INDEX 2",
+          "SEARCH operation_log USING INDEX idx_log_target (target_type=? AND target_key=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "requests": 80,
+        "mean_ms": 0.0758,
+        "p95_ms": 0.2483,
+        "wall_seconds": 0.006109,
+        "process_cpu_seconds": 0.0,
+        "cpu_percent_of_one_core": 0.0,
+        "throughput_per_second": 13095.0,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 1691
+      }
+    },
+    "project_region_category": {
+      "returned_rows": 20,
+      "parameters": [
+        1,
+        "传统技艺"
+      ],
+      "before": {
+        "plan": [
+          "SEARCH ich_project USING INDEX idx_project_region (region_id=?)"
+        ],
+        "requests": 80,
+        "mean_ms": 0.1096,
+        "p95_ms": 0.1837,
+        "wall_seconds": 0.0088,
+        "process_cpu_seconds": 0.0,
+        "cpu_percent_of_one_core": 0.0,
+        "throughput_per_second": 9090.91,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 1947
+      },
+      "after": {
+        "plan": [
+          "SEARCH ich_project USING COVERING INDEX idx_project_region_category (region_id=? AND category=?)"
+        ],
+        "requests": 80,
+        "mean_ms": 0.0519,
+        "p95_ms": 0.0843,
+        "wall_seconds": 0.004234,
+        "process_cpu_seconds": 0.0,
+        "cpu_percent_of_one_core": 0.0,
+        "throughput_per_second": 18892.88,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 1947
+      }
+    },
+    "work_join_filters": {
+      "returned_rows": 20,
+      "parameters": [
+        1,
+        "传统技艺",
+        "image"
+      ],
+      "before": {
+        "plan": [
+          "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)",
+          "SEARCH p USING INDEX idx_project_region (region_id=?)",
+          "SEARCH w USING INDEX idx_work_project (project_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "requests": 80,
+        "mean_ms": 0.2814,
+        "p95_ms": 0.5836,
+        "wall_seconds": 0.022564,
+        "process_cpu_seconds": 0.03125,
+        "cpu_percent_of_one_core": 138.5,
+        "throughput_per_second": 3545.49,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 2008
+      },
+      "after": {
+        "plan": [
+          "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)",
+          "SEARCH p USING COVERING INDEX idx_project_region_category (region_id=? AND category=?)",
+          "SEARCH w USING INDEX idx_work_project (project_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "requests": 80,
+        "mean_ms": 0.0987,
+        "p95_ms": 0.1173,
+        "wall_seconds": 0.007919,
+        "process_cpu_seconds": 0.0,
+        "cpu_percent_of_one_core": 0.0,
+        "throughput_per_second": 10102.03,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 2008
+      }
+    },
+    "public_offset_page": {
+      "returned_rows": 20,
+      "parameters": [
+        20,
+        5740
+      ],
+      "before": {
+        "plan": [
+          "SCAN w",
+          "SEARCH i USING INTEGER PRIMARY KEY (rowid=?)",
+          "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        "requests": 80,
+        "mean_ms": 11.8854,
+        "p95_ms": 18.1523,
+        "wall_seconds": 0.95096,
+        "process_cpu_seconds": 0.765625,
+        "cpu_percent_of_one_core": 80.51,
+        "throughput_per_second": 84.13,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 18268
+      },
+      "after": {
+        "plan": [
+          "MATERIALIZE chosen",
+          "SCAN w USING COVERING INDEX idx_work_public_order",
+          "SCAN chosen",
+          "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+          "SEARCH i USING INTEGER PRIMARY KEY (rowid=?)",
+          "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "requests": 80,
+        "mean_ms": 0.4432,
+        "p95_ms": 0.7473,
+        "wall_seconds": 0.035505,
+        "process_cpu_seconds": 0.015625,
+        "cpu_percent_of_one_core": 44.01,
+        "throughput_per_second": 2253.18,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 18268
+      }
+    },
+    "graph_project_neighborhood": {
+      "returned_rows": 6,
+      "parameters": [
+        1
+      ],
+      "before": {
+        "plan": [
+          "SEARCH ep USING COVERING INDEX idx_event_project_project (project_id=?)",
+          "SEARCH pi USING PRIMARY KEY (project_id=?)",
+          "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+        ],
+        "requests": 80,
+        "mean_ms": 0.0207,
+        "p95_ms": 0.0236,
+        "wall_seconds": 0.001681,
+        "process_cpu_seconds": 0.0,
+        "cpu_percent_of_one_core": 0.0,
+        "throughput_per_second": 47596.38,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 846
+      },
+      "after": {
+        "plan": [
+          "SEARCH ep USING COVERING INDEX idx_event_project_project (project_id=?)",
+          "SEARCH pi USING PRIMARY KEY (project_id=?)",
+          "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+        ],
+        "requests": 80,
+        "mean_ms": 0.0203,
+        "p95_ms": 0.0212,
+        "wall_seconds": 0.001639,
+        "process_cpu_seconds": 0.0,
+        "cpu_percent_of_one_core": 0.0,
+        "throughput_per_second": 48801.32,
+        "warmup_requests": 3,
+        "peak_python_allocated_bytes": 846
+      }
+    }
+  },
+  "files": {
+    "before": {
+      "database_bytes": 18472960,
+      "wal_bytes": 0,
+      "shm_bytes": 0
+    },
+    "after": {
+      "database_bytes": 19337216,
+      "wal_bytes": 0,
+      "shm_bytes": 0
+    },
+    "added_index_page_bytes": {
+      "idx_log_target": 651264,
+      "idx_project_region_category": 90112,
+      "idx_work_public_order": 122880
+    }
+  },
+  "batch_import": {
+    "requests": 10,
+    "mean_ms": 209.6987,
+    "p95_ms": 230.3608,
+    "wall_seconds": 2.097014,
+    "process_cpu_seconds": 1.1875,
+    "cpu_percent_of_one_core": 56.63,
+    "throughput_per_second": 4.77,
+    "warmup_requests": 0,
+    "peak_python_allocated_bytes": 630305,
+    "rows_per_batch": 400,
+    "region_lookup_statements": 11,
+    "batches_including_memory_replay": 11,
+    "rows_per_second": 1908.0
+  }
+}

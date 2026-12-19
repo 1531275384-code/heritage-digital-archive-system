@@ -85,6 +85,5 @@ def register_asset(work_id):
 @bp.post("/works/<int:work_id>/assets/<int:version>/verify")
 @require_roles("admin")
 def verify_asset(work_id, version):
-    with read_snapshot(get_db()) as db:
-        return data_service.verify_asset(db, integer(work_id, "work_id"), integer(version, "version"),
-                                         Path(current_app.config["ARCHIVE_MEDIA_ROOT"]))
+    return data_service.verify_asset(get_db(), integer(work_id, "work_id"), integer(version, "version"),
+                                     Path(current_app.config["ARCHIVE_MEDIA_ROOT"]))

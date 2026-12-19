@@ -15,13 +15,14 @@ from db import DEFAULT_DB_PATH, PROJECT_ROOT, connect_db, write_transaction
 
 SQL_DIR = PROJECT_ROOT / "sql"
 SQL_FILES = ("01_schema.sql", "02_constraints.sql", "03_views.sql", "04_indexes.sql", "05_triggers.sql")
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 MIGRATIONS = {
     2: "06_inheritor_level.sql",
     3: "07_authorization_audit_details.sql",
     4: "08_archive_profile.sql",
     5: "09_chinese_usernames.sql",
     6: "10_data_governance.sql",
+    7: "11_cpu_query_paths.sql",
 }
 REQUIRED_OBJECTS = {
     "table": """
@@ -55,8 +56,19 @@ EXTENSIONS = {
     "table": ["project_source", "work_asset", "import_batch"],
     "index": ["idx_source_project", "idx_source_batch", "idx_asset_digest", "idx_work_asset_type"],
 }
-for kind, names in EXTENSIONS.items():
-    REQUIRED_OBJECTS[kind].extend(names)
+RUNTIME_OBJECTS = {
+    "table": ["archive_revision"],
+    "index": ["idx_log_target", "idx_project_region_category", "idx_work_public_order"],
+    "trigger": [
+        f"trg_revision_{table}_{action}"
+        for table in ("region", "ich_project", "inheritor", "technique", "digital_work", "event", "event_project",
+                      "project_inheritor", "authorization_application", "review_record")
+        for action in ("insert", "update", "delete")
+    ],
+}
+for objects in (EXTENSIONS, RUNTIME_OBJECTS):
+    for kind, names in objects.items():
+        REQUIRED_OBJECTS[kind].extend(names)
 
 
 def execute_sql_file(connection: sqlite3.Connection, path: Path) -> None:
@@ -96,8 +108,12 @@ def schema_state(connection: sqlite3.Connection) -> tuple[int, set[tuple[str, st
 
 def validate_schema(connection: sqlite3.Connection, present: set[tuple[str, str]]) -> None:
     required = {(kind, name) for kind, names in REQUIRED_OBJECTS.items() for name in names}
-    if connection.execute("PRAGMA user_version").fetchone()[0] < 6:
-        required -= {(kind, name) for kind, names in EXTENSIONS.items() for name in names}
+    version = connection.execute("PRAGMA user_version").fetchone()[0]
+    for minimum, objects in ((6, EXTENSIONS), (7, RUNTIME_OBJECTS)):
+        if version < minimum:
+            required -= {(kind, name) for kind, names in objects.items() for name in names}
+    if version >= 7 and connection.execute("SELECT id FROM archive_revision WHERE id=1").fetchone() is None:
+        raise RuntimeError("数据库缺少计算版本记录。")
     missing = sorted(required - present)
     if missing:
         raise RuntimeError("数据库缺少对象：" + ", ".join(name for _, name in missing))
@@ -189,7 +205,7 @@ def main() -> int:
     print(f"{result}。文件：{database}")
     print(
         f"SQLite {sqlite3.sqlite_version} · WAL · 外键已启用 · "
-        f"13 张核心表与 3 张扩展表 · {len(counts['view'])} 个视图 · "
+        f"13 张核心表、3 张扩展表、1 张运行元数据表 · {len(counts['view'])} 个视图 · "
         f"{len(counts['index'])} 个显式索引 · {len(counts['trigger'])} 个触发器"
     )
     return 0

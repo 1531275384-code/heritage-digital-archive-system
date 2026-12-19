@@ -16,7 +16,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from db import DEFAULT_DB_PATH, PROJECT_ROOT, connect_db, write_transaction
-from scripts.init_db import EXTENSIONS, initialize
+from scripts.init_db import EXTENSIONS, RUNTIME_OBJECTS, initialize
 from scripts.seed_validation import (
     DEMO_ROLES, MARKER_ACTION, SEED, TARGET_COUNTS, TARGET_STATES, SCALE_FACTORS, expected_counts, DataReport,
     dataset_digest, row_counts, verify_data, write_report,
@@ -453,7 +453,7 @@ def seed_database(database: Path, *, reset: bool = False, size='small') -> SeedR
                 tables = {row[0] for row in connection.execute(
                     "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT GLOB 'sqlite_*'"
                 )}
-                if tables != set(TARGET_COUNTS) | set(EXTENSIONS['table']):
+                if tables != set(TARGET_COUNTS) | set(EXTENSIONS['table']) | set(RUNTIME_OBJECTS['table']):
                     raise RuntimeError("目标库包含非预期数据表，请使用独立的课程演示库。")
                 if any(connection.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
                        for table in EXTENSIONS["table"]):

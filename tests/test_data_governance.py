@@ -45,7 +45,7 @@ class GovernanceTests(unittest.TestCase):
             self.assertTrue(objects.items() <= updated.items())
             self.assertEqual(tuple(db.execute("SELECT * FROM region").fetchone()),
                              (17,"RGN-900017","原有地区","province",None))
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 7)
 
     def test_csv_json_round_trip_and_duplicate_batch(self):
         for fmt in ("csv", "json"):

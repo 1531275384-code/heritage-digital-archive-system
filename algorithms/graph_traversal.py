@@ -15,11 +15,13 @@ def traverse(graph, start, depth, limit):
             emitted += 1
             if emitted == limit:
                 return
-        if distance < depth:
+        if distance < depth and len(parents) <= limit:
             for arc in graph[source]:
                 if arc.target not in parents:
                     parents[arc.target] = source, arc
                     queue.append((arc.target, distance + 1))
+                    if len(parents) > limit:
+                        break
 
 
 def path_to(parents, target):

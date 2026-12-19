@@ -1,0 +1,19 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=.15, ranksep=.30, nodesep=.26];
+  node [shape=box, fixedsize=true, width=3.10, height=.63, style="rounded,filled", fillcolor="#E8F3EF", color="#55766E", fontname="Microsoft YaHei", fontsize=14];
+  edge [color="#647E78", arrowsize=.62];
+  input [width=2.8,label="登录请求 / CSV、JSON"];
+  commit [width=2.8,label="会话、字段及外键检查\n保存点与提交"];
+  store [width=2.8,label="SQLite 事实及运行版本"];
+  assets [width=2.6,label="媒体分块读取\n逐块累计摘要"];
+  snapshot [width=2.8,label="按角色读取一致快照"];
+  indexes [width=2.8,label="匹配版本：复用内存索引\n新版：构建倒排表及邻接表"];
+  result [width=2.8,label="JSON → Jinja 页面组件"];
+  artifact [width=2.7,label="公开词表及倒排表\n可选 Gzip 快照"];
+  input -> commit -> store -> snapshot -> indexes -> result;
+  store -> artifact;
+  artifact -> indexes;
+  snapshot -> assets; assets -> result;
+  {rank=same; store;artifact}
+  {rank=same; indexes;assets}
+}

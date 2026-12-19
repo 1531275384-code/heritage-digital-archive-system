@@ -2,6 +2,7 @@
 import argparse
 from contextlib import closing
 import csv
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -147,24 +148,24 @@ def validated(group, record):
     return dict(record)
 
 
-def insert_record(db, group, record, batch):
+def insert_record(db, group, record, batch, refer):
     data = validated(group, record)
     if group == "regions":
         code = data.pop("parent_code")
         if code:
-            data["parent_id"] = lookup(db, "region", "region_code", "region_id", code)
+            data["parent_id"] = refer("region", "region_code", "region_id", code)
         table = "region"
     elif group == "projects":
-        data["region_id"] = lookup(db, "region", "region_code", "region_id", data.pop("region_code"))
+        data["region_id"] = refer("region", "region_code", "region_id", data.pop("region_code"))
         table = "ich_project"
     else:
-        data["project_id"] = lookup(db, "ich_project", "project_code", "project_id", data.pop("project_code"))
+        data["project_id"] = refer("ich_project", "project_code", "project_id", data.pop("project_code"))
         table = {"techniques": "technique", "sources": "project_source",
                  "memberships": "project_inheritor", "works": "digital_work"}[group]
         if group == "sources":
             data["batch_id"] = batch
         if group in WEB_FIELDS:
-            person = lookup(db, "inheritor", "inheritor_code", "inheritor_id", data.pop("inheritor_code"))
+            person = refer("inheritor", "inheritor_code", "inheritor_id", data.pop("inheritor_code"))
             data["inheritor_id" if group == "memberships" else "creator_id"] = person
         if group == "works":
             data["storage_path"] = "imports/metadata/" + data["work_code"]
@@ -198,11 +199,15 @@ def apply_batch(db, path, fmt, source_name, *, actor_id=None):
     with write_transaction(db):
         batch = db.execute("""INSERT INTO import_batch(source_file,format,status,inserted_rows,quality_result)
                               VALUES (?,?,'accepted',0,'{}')""", (source_name, fmt)).lastrowid
+        @lru_cache(maxsize=4096)
+        def refer(table, key, pk, value):
+            return lookup(db, table, key, pk, value)
+
         db.execute("SAVEPOINT catalog_rows")
         try:
             source = read_csv(path) if fmt == "csv" else read_json(path, works=actor_id is not None)
             for group, location, record in source:
-                key = insert_record(db, group, record, batch)
+                key = insert_record(db, group, record, batch, refer)
                 if group == "works":
                     draft_works.append({"id": key, "code": record["work_code"], "title": record["title"]})
                 counts[group] = counts.get(group, 0) + 1

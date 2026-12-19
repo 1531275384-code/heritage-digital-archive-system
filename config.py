@@ -36,6 +36,7 @@ def configure(app, overrides=None) -> None:
     weights = os.environ.get("HERITAGE_SEARCH_WEIGHTS")
     app.config.update(
         ARCHIVE_SEARCH_WEIGHTS=tuple(map(float, weights.split(","))) if weights else DEFAULT_WEIGHTS,
+        ARCHIVE_INDEX_FILE=os.environ.get("HERITAGE_INDEX_FILE"),
         ARCHIVE_MEDIA_ROOT=os.environ.get("HERITAGE_MEDIA_ROOT", str(Path(app.instance_path) / "media")),
     )
     app.config.update(overrides or {})

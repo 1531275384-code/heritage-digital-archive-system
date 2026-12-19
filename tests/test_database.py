@@ -15,7 +15,7 @@ class DatabaseTests(DatabaseCase):
             "SELECT type FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*'"
         ))
         self.assertEqual(dict(objects), {kind: len(names) for kind, names in REQUIRED_OBJECTS.items()})
-        self.assertEqual(objects["table"], 16)
+        self.assertEqual(objects["table"], 17)
         self.assertEqual(self.rows("PRAGMA user_version"), [(SCHEMA_VERSION,)])
         self.assertEqual([tuple(row) for row in self.db.execute("PRAGMA integrity_check")], [("ok",)])
         self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])

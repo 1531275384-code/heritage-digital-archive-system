@@ -1,5 +1,7 @@
 """Flask 工厂与 HTTP 错误边界。业务读写由路由调用数据库服务。"""
 
+import os
+from pathlib import Path
 import sqlite3
 
 from flask import Flask, jsonify, render_template, request
@@ -12,7 +14,8 @@ from routes.pages import page_access
 
 
 def create_app(overrides=None):
-    app = Flask(__name__)
+    instance = os.environ.get('HERITAGE_INSTANCE')
+    app = Flask(__name__, instance_path=str(Path(instance).resolve()) if instance else None)
     configure(app, overrides)
     init_app(app)
     register_blueprints(app)

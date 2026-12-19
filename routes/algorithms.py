@@ -31,7 +31,8 @@ def search():
         filters["media_type"] = choice(args["media_type"], work_service.MEDIA, "media_type")
     with read_snapshot(get_db()) as db:
         data = search_service.search(db, g.user, query, method, limit, filters,
-                                     current_app.config.get("ARCHIVE_SEARCH_WEIGHTS", DEFAULT_WEIGHTS))
+                                     current_app.config.get("ARCHIVE_SEARCH_WEIGHTS", DEFAULT_WEIGHTS),
+                                     current_app.config.get("ARCHIVE_INDEX_FILE"))
     items = data["items"]
     if sort == "title":
         items.sort(key=lambda row: (row["title"], row["work_id"]))
@@ -59,5 +60,4 @@ def provenance(application_id):
     application_id = integer(application_id, "application_id")
     version = integer(request.args["version"], "version") if "version" in request.args else None
     root = current_app.config.get("ARCHIVE_MEDIA_ROOT", Path(current_app.instance_path) / "media")
-    with read_snapshot(get_db()) as db:
-        return provenance_service.evidence(db, g.user, application_id, Path(root), version)
+    return provenance_service.evidence(get_db(), g.user, application_id, Path(root), version)

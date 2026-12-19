@@ -1,0 +1,13 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=.15, ranksep=.30, nodesep=.26];
+  node [shape=box, fixedsize=true, width=3.10, height=.63, style="rounded,filled", fillcolor="#E8F3EF", color="#55766E", fontname="Microsoft YaHei", fontsize=14];
+  edge [color="#647E78", arrowsize=.62];
+  browser [width=6.4,label="展示层｜Jinja2 模板、HTML、CSS、JavaScript、Canvas"];
+  api [width=6.4,label="接口层｜Flask REST、JSON、请求校验、会话与 CSRF"];
+  service [width=6.4,label="业务层｜档案、授权、数据治理、报表服务"];
+  alg [width=6.4,label="算法层｜稀疏 TF-IDF、邻接表 BFS、证据核验"];
+  data [width=6.4,label="持久化层｜SQLite + WAL、CSV / JSON、受控媒体目录"];
+  infra [width=6.4,label="基础运行层｜CPU、进程内存、磁盘、Windows / Linux、Waitress"];
+  browser -> api -> service -> alg -> data -> infra;
+  service -> data [style=dashed, constraint=false];
+}

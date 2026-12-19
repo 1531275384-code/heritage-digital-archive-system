@@ -1,0 +1,20 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=.15, ranksep=.30, nodesep=.26];
+  node [shape=box, fixedsize=true, width=3.10, height=.63, style="rounded,filled", fillcolor="#E8F3EF", color="#55766E", fontname="Microsoft YaHei", fontsize=14];
+  edge [color="#647E78", arrowsize=.62];
+  entry [label="app.py / wsgi.py"];
+  routes [label="routes：Blueprint"];
+  scope [label="认证、角色与档案范围"];
+  search [width=2.35,label="search_service\n稀疏索引"];
+  graphsvc [width=2.35,label="relation_service\n邻接表与 BFS"];
+  evidence [width=2.35,label="provenance_service\n事实及文件核验"];
+  catalog [width=2.35,label="目录、授权、统计\n数据治理服务"];
+  sqlite [width=4.7,label="db.py · 读快照 / 写事务 → SQLite"];
+  media [width=2.35,label="media_assets\n受控文件分块读取"];
+  {rank=same; routes;scope}
+  {rank=same;search;graphsvc;evidence;catalog}
+  {rank=same;sqlite;media}
+  entry -> routes; routes -> scope;
+  scope -> search; scope -> graphsvc; scope -> evidence; scope -> catalog;
+  search -> sqlite; graphsvc -> sqlite; evidence -> sqlite; evidence -> media; catalog -> sqlite;
+}

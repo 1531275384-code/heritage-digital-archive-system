@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 
 from algorithms.provenance_verifier import license_window, verdict, verify_trace
+from db import read_snapshot
 from scripts.media_assets import inspect_file
 from services import authorization_service
 
@@ -22,6 +23,13 @@ def asset_check(asset, root, version):
 
 
 def evidence(db, actor, application_id, media_root, version=None, today=None):
+    with read_snapshot(db):
+        data, asset = evidence_snapshot(db, actor, application_id, version, today)
+    data["checks"]["work_asset"] = asset_check(asset, media_root, version)
+    return data
+
+
+def evidence_snapshot(db, actor, application_id, version, today):
     history = authorization_service.history(db, actor, application_id)
     application = history["application"]
     logs = history["items"]
@@ -59,10 +67,9 @@ def evidence(db, actor, application_id, media_root, version=None, today=None):
                                  reviewer_id=review["reviewer_id"] if review else None,
                                  license_id=license_record["license_id"] if license_record else None),
         "license_period": window, "audit": verify_trace(application, review, license_record, logs),
-        "work_asset": asset_check(asset, media_root, version),
         "license_asset_binding": {"status": "unbound" if license_record else "not_applicable",
                                   "basis": {"relationship": "license_to_work", "file_version_at_issue": None}},
-    }}
+    }}, asset
 
 
 def chain(application, work, review, license_record, asset, logs):

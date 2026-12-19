@@ -1,3 +1,6 @@
 # 用于生成并验证演示账号的 scrypt 密码哈希。
 Werkzeug>=3.1,<4
 Flask>=3.1,<4
+
+# 生产环境跨平台 WSGI 服务。
+Waitress>=3.0.2,<4

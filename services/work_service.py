@@ -4,8 +4,8 @@ import re
 
 from flask import abort
 
-from db import write_transaction
-from services.common import audit, next_code, page_rows, require_row
+from db import read_snapshot, write_transaction
+from services.common import audit, next_code, require_row
 from utils.validators import choice, date_value, integer, only_fields, text_value
 
 
@@ -17,6 +17,10 @@ BASE = """SELECT w.work_id, w.work_code, w.project_id, w.creator_id, w.title,
                  i.full_name AS creator_name, p.project_name, p.project_code
           FROM digital_work w INNER JOIN inheritor i ON i.inheritor_id = w.creator_id
           INNER JOIN ich_project p ON p.project_id = w.project_id"""
+
+PAGE_IDS = "SELECT w.work_id FROM digital_work w"
+PAGE_SQL = """WITH chosen AS MATERIALIZED ({} ORDER BY w.work_id LIMIT ? OFFSET ?)
+              """ + BASE + " JOIN chosen USING(work_id) ORDER BY w.work_id"
 
 
 def visibility(actor):
@@ -49,7 +53,14 @@ def list_works(db, filters, actor):
     if filters.get("archive_status"):
         clauses.append("w.archive_status = ?")
         values.append(choice(filters["archive_status"], STATES, "archive_status"))
-    return page_rows(db, BASE, clauses, values, "w.work_id", filters)
+    page = integer(filters.get("page", 1), "page", 1_000_000)
+    size = integer(filters.get("per_page", 20), "per_page", 100)
+    where = " WHERE " + " AND ".join(clauses) if clauses else ""
+    with read_snapshot(db):
+        total = db.execute("SELECT count(*) FROM digital_work w" + where, values).fetchone()[0]
+        rows = db.execute(PAGE_SQL.format(PAGE_IDS + where), (*values, size, (page - 1) * size))
+        items = [dict(row) for row in rows]
+    return {"items": items, "total": total, "page": page, "per_page": size}
 
 
 def detail(db, wid, actor=None):

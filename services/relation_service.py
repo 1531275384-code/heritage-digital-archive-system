@@ -5,6 +5,9 @@ from algorithms.graph_builder import Node, adjacency
 from algorithms.graph_traversal import traverse
 from services.search_service import select_works
 from services.project_service import visibility
+from services.snapshot_cache import SnapshotCache, scope_key
+
+GRAPH_CACHE = SnapshotCache(4)
 
 NODE_QUERIES = {
     "inheritor": "SELECT inheritor_id,inheritor_code,full_name FROM inheritor",
@@ -28,20 +31,25 @@ def load_nodes(db, actor):
     where = " WHERE " + " AND ".join(clauses) if clauses else ""
     projects = db.execute("SELECT project_id,project_code,project_name FROM ich_project p" + where, params)
     nodes = [Node("project", *row) for row in projects]
-    nodes.extend(Node("work", row["work_id"], row["work_code"], row["title"]) for row in select_works(db, actor))
+    nodes.extend(Node("work", row["work_id"], row["work_code"], row["title"]) for row in select_works(db, actor, columns="w.work_id,w.work_code,w.title"))
     for kind, sql in NODE_QUERIES.items():
         nodes.extend(Node(kind, *row) for row in db.execute(sql))
     return {node.key: node for node in nodes}
 
 
-def relations(db, actor, kind, key, depth, limit):
+def build_graph(db, actor):
     nodes = load_nodes(db, actor)
+    edges = (((source_kind, a), (target_kind, b), name)
+             for source_kind, target_kind, name, sql in RELATIONS for a, b in db.execute(sql))
+    return nodes, adjacency(nodes, edges)
+
+
+def relations(db, actor, kind, key, depth, limit):
+    scope = scope_key(db, actor)
+    nodes, graph = GRAPH_CACHE.get(scope, lambda: build_graph(db, actor), slot=scope[1:3])
     start = (kind, key)
     if start not in nodes:
         return None
-    edges = (((source_kind, a), (target_kind, b), name)
-             for source_kind, target_kind, name, sql in RELATIONS for a, b in db.execute(sql))
-    graph = adjacency(nodes, edges)
     results = []
     for target, distance, path in traverse(graph, start, depth, limit):
         steps = []

@@ -25,3 +25,6 @@ exports/
 htmlcov/
 .idea/
 .vscode/
+
+# CPU 阶段的本地派生索引。
+instance/*.json.gz
