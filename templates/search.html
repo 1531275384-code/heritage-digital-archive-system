@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/integration.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/search.js') }}"></script>{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>智能检索</h1><p>按名称、工序、创作者或档案编号发现数字作品。</p></div></header>
+<form class="panel integration-stack" data-search-form>
+  <label class="field">查询词<input name="q" type="search" maxlength="100" required placeholder="例如：云箔编结、档案照片、WRK-000001"></label>
+  <div class="integration-filters">
+    <label class="field">地区<select name="region_id"><option value="">全部地区</option></select></label>
+    <label class="field">类别<select name="category"><option value="">全部类别</option></select></label>
+    <label class="field">媒体类型<select name="media_type"><option value="">全部媒体</option><option value="image">图片</option><option value="audio">音频</option><option value="video">视频</option><option value="document">文档</option></select></label>
+    <label class="field">检索方法<select name="method"><option value="weighted">多字段加权</option><option value="single">标题 TF-IDF</option><option value="literal">SQL 字面匹配</option></select></label>
+    <label class="field">排序<select name="sort"><option value="relevance">检索排名</option><option value="title">作品标题</option></select></label>
+  </div>
+  <div><button class="button primary" type="submit">检索作品</button></div>
+</form>
+<section class="panel integration-stack" aria-labelledby="search-results-title">
+  <h2 id="search-results-title">检索结果</h2>
+  <p role="status" data-search-status>输入查询词后开始检索。</p>
+  <div data-search-results class="result-grid"></div>
+  <nav class="integration-actions" aria-label="结果分页" data-search-pager hidden>
+    <button class="button secondary" type="button" data-search-prev>上一页</button>
+    <button class="button secondary" type="button" data-search-next>下一页</button>
+  </nav>
+</section>
+{% endblock %}

@@ -19,6 +19,8 @@
 
 公开样本、三档模拟库及实际操作命令见[数据使用说明](data/README.md)。[报告第四章](docs/upgrade_report.md#data-design)说明交换边界、完整性与规模实测。
 
+登录后可在智能检索、作品详情和授权记录中完成“检索—申请—审核—证据核对”。管理员在数据管理页提交交换包，并可审阅发布新增作品。[启动、API 与验收](docs/web_integration.md) · [第七章 系统功能实现](docs/upgrade_report.md#web-implementation) · [实机截图](docs/report_assets/stage4/README.md)
+
 ## 数据库与项目目录
 
 版本 6 数据库含 13 张核心表和 3 张扩展表、6 个视图、20 个显式索引和 23 个触发器。项目传承人与活动项目采用联合主键。作品的联合外键核验项目与创作者配对，审核的延迟外键保证通过时存在许可。[数据库设计摘要](docs/database_design_summary.md)

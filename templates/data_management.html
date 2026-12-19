@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/integration.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/data_management.js') }}"></script>{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>数据管理</h1><p>批量导入目录并查看每次写入和质量检查结果。</p></div></header>
+<div class="integration-two">
+  <section class="panel integration-stack">
+    <h2>导入目录</h2>
+    <form class="integration-stack" data-import>
+      <label class="field">交换格式<select name="format"><option value="json">JSON</option><option value="csv">CSV</option></select></label>
+      <label class="field">上传文件<input name="files" type="file" accept=".json" required multiple><small data-file-hint>选择一个目录 JSON 文件。请求上限 64 KiB。</small></label>
+      <div><button class="button primary" type="submit">校验并导入</button></div>
+    </form>
+    <p role="status" data-import-status></p>
+    <div data-import-works class="integration-actions"></div>
+  </section>
+  <section class="panel integration-stack"><h2>数据库质量检查</h2><p role="status" data-quality-status></p><dl class="details" data-quality></dl></section>
+</div>
+<section class="panel integration-stack"><h2>导入批次</h2><p role="status" data-batch-status></p><ul class="record-list" data-batches></ul>
+  <nav class="integration-actions" aria-label="批次分页"><button class="button secondary" data-batch-prev disabled>上一页</button><button class="button secondary" data-batch-next disabled>下一页</button></nav>
+</section>
+{% endblock %}

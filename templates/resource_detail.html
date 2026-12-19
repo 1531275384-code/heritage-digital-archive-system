@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/integration.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/resource_detail.js') }}"></script>{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('pages.search') }}">← 返回智能检索</a>
+<header class="page-heading">
+  <div><p class="record-code">{{ work.work_code }}</p><h1>{{ work.title }}</h1><p>{{ work.summary }}</p></div>
+  <div class="integration-actions">
+    <a class="button secondary" href="{{ url_for('pages.relation_graph', kind='work', key=work.work_id) }}">查看关联图</a>
+    {% if g.user.role == 'user' and work.archive_status == 'published' %}<a class="button primary" href="{{ url_for('pages.applications', apply=work.work_id) }}">发起授权申请</a>{% endif %}
+    {% if g.user.role == 'admin' and work.archive_status == 'draft' %}<button class="button primary" type="button" data-publish="{{ work.work_id }}">发布档案</button>{% endif %}
+  </div>
+</header>
+<div class="record-detail-grid">
+  <section class="panel integration-stack">
+    <h2>档案信息</h2>
+    <dl class="details">
+      <div><dt>所属项目</dt><dd><a class="text-button" href="{{ url_for('pages.project_detail', project_id=project.project_id) }}">{{ project.project_name }}</a></dd></div>
+      <div><dt>创作者</dt><dd>{{ work.creator_name }}</dd></div>
+      <div><dt>地区</dt><dd>{{ project.region_name }}</dd></div>
+      <div><dt>类别</dt><dd>{{ project.category }}</dd></div>
+    </dl>
+    <h3>同项目技艺</h3>
+    <ul class="record-list">{% for item in techniques['items'] %}<li><span>{{ item.technique_name }}</span><small>{{ item.materials or item.technique_code }}</small></li>{% else %}<li>暂无同项目技艺。</li>{% endfor %}</ul>
+    {% if techniques.total > 10 %}<a class="text-button" href="{{ url_for('pages.relation_graph', kind='project', key=project.project_id) }}">在关联分析中浏览更多记录</a>{% endif %}
+  </section>
+  {% with project_key=project.project_id %}{% include "source_panel.html" %}{% endwith %}
+</div>
+<section class="panel integration-stack" data-assets="{{ work.work_id }}" data-manage="{{ 'yes' if g.user.role == 'admin' else 'no' }}">
+  <h2>数字文件版本</h2><p role="status" data-asset-status>正在读取文件版本…</p><div data-asset-items></div>
+  <nav aria-label="文件版本分页" class="integration-actions"><button class="button secondary" data-asset-prev hidden>上一页</button><button class="button secondary" data-asset-next hidden>下一页</button></nav>
+  {% if g.user.role == 'admin' %}
+  <form class="integration-filters" data-asset-register>
+    <label class="field">媒体目录内的相对路径<input name="path" maxlength="240" placeholder="例如 grid.png" required></label>
+    <label class="field">版本号<input name="version" type="number" min="1" value="1" required></label>
+    <div><button class="button secondary" type="submit">登记文件</button></div>
+  </form>
+  {% endif %}
+</section>
+<section class="panel integration-stack" data-related="{{ work.work_id }}">
+  <h2>关联作品</h2><p role="status" data-related-status>正在查询…</p><ul class="record-list" data-related-items></ul>
+</section>
+{% endblock %}

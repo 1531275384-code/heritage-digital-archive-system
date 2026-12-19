@@ -19,6 +19,9 @@ def search():
     query = text_value(raw, "q", 100) if raw.strip() else ""
     method = choice(args.get("method", "weighted"), search_service.METHODS, "method")
     limit = integer(args.get("limit", 10), "limit", 100)
+    page = integer(args.get("page", 1), "page", 100)
+    per_page = integer(args.get("per_page", limit), "per_page", 100)
+    sort = choice(args.get("sort", "relevance"), ("relevance", "title"), "sort")
     filters = {}
     if "region_id" in args:
         filters["region_id"] = integer(args["region_id"], "region_id")
@@ -27,8 +30,14 @@ def search():
     if "media_type" in args:
         filters["media_type"] = choice(args["media_type"], work_service.MEDIA, "media_type")
     with read_snapshot(get_db()) as db:
-        return search_service.search(db, g.user, query, method, limit, filters,
+        data = search_service.search(db, g.user, query, method, limit, filters,
                                      current_app.config.get("ARCHIVE_SEARCH_WEIGHTS", DEFAULT_WEIGHTS))
+    items = data["items"]
+    if sort == "title":
+        items.sort(key=lambda row: (row["title"], row["work_id"]))
+    start = (page - 1) * per_page
+    return {**data, "items": items[start:start + per_page], "total": len(items),
+            "page": page, "per_page": per_page, "sort": sort}
 
 
 @bp.get("/relations/<kind>/<int:key>")

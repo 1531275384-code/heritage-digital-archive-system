@@ -63,11 +63,19 @@ class InputError(ValueError):
         super().__init__(message)
 
 
-def read_json(path):
+WEB_FIELDS = {
+    "memberships": ("project_code", "inheritor_code", "participation_role"),
+    "works": ("project_code", "inheritor_code", "work_code", "title", "media_type", "summary"),
+}
+
+
+def read_json(path, *, works=False):
     with path.open(encoding="utf-8-sig") as handle:
         document = json.load(handle, object_pairs_hook=unique_fields)
-    check_keys(document, ("schema_version", "regions", "projects"))
-    if type(document["schema_version"]) is not int or document["schema_version"] != 1:
+    schema_version = document.get("schema_version") if isinstance(document, dict) else None
+    groups = ("memberships", "works") if works and schema_version == 2 else ()
+    check_keys(document, ("schema_version", "regions", "projects", *groups))
+    if type(schema_version) is not int or schema_version not in ((1, 2) if works else (1,)):
         raise ValueError("不支持的交换版本")
     regions = array(document["regions"])
     projects = array(document["projects"])
@@ -88,6 +96,11 @@ def read_json(path):
                 if not isinstance(child, dict) or "project_code" in child:
                     raise InputError(at, "子项字段不合法")
                 yield name, at, {"project_code": record["project_code"], **child}
+
+
+    for group in groups:
+        for i, record in enumerate(array(document[group])):
+            yield group, f"{group}[{i}]", record
 
 
 def csv_text(value):
@@ -122,13 +135,14 @@ def read_csv(folder):
 
 
 def validated(group, record):
-    check_keys(record, FIELDS[group])
+    check_keys(record, (FIELDS | WEB_FIELDS)[group])
+    code_prefixes = CODES | {"inheritor_code": "IHR", "work_code": "WRK"}
     for key, value in record.items():
         if value is None and key in NULLABLE:
             continue
         if not isinstance(value, str) or not value.strip() or "\0" in value:
             raise ValueError(f"{key} 需要非空文本")
-        if key in CODES and not re.fullmatch(CODES[key] + r"-[0-9]{6}", value):
+        if key in code_prefixes and not re.fullmatch(code_prefixes[key] + r"-[0-9]{6}", value):
             raise ValueError(f"{key} 编号格式不符")
     return dict(record)
 
@@ -145,12 +159,20 @@ def insert_record(db, group, record, batch):
         table = "ich_project"
     else:
         data["project_id"] = lookup(db, "ich_project", "project_code", "project_id", data.pop("project_code"))
-        table = "technique" if group == "techniques" else "project_source"
+        table = {"techniques": "technique", "sources": "project_source",
+                 "memberships": "project_inheritor", "works": "digital_work"}[group]
         if group == "sources":
             data["batch_id"] = batch
+        if group in WEB_FIELDS:
+            person = lookup(db, "inheritor", "inheritor_code", "inheritor_id", data.pop("inheritor_code"))
+            data["inheritor_id" if group == "memberships" else "creator_id"] = person
+        if group == "works":
+            data["storage_path"] = "imports/metadata/" + data["work_code"]
+            if len(data["title"]) > 120 or len(data["summary"]) > 1500:
+                raise ValueError("作品标题或摘要超出长度限制")
     columns = ",".join(data)
     placeholders = ",".join("?" for _ in data)
-    db.execute(f"INSERT INTO {table}({columns}) VALUES ({placeholders})", tuple(data.values()))
+    return db.execute(f"INSERT INTO {table}({columns}) VALUES ({placeholders})", tuple(data.values())).lastrowid
 
 
 def lookup(db, table, key, pk, value):
@@ -165,17 +187,25 @@ def import_catalog(database, path, fmt):
         raise ValueError("未知导入格式")
     path = path.resolve()
     initialize(database)
+    with closing(connect_db(database)) as db:
+        return apply_batch(db, path, fmt, path.name)
+
+
+def apply_batch(db, path, fmt, source_name, *, actor_id=None):
     counts = dict.fromkeys(FIELDS, 0)
-    location = path.name
-    with closing(connect_db(database)) as db, write_transaction(db):
+    draft_works = []
+    location = source_name
+    with write_transaction(db):
         batch = db.execute("""INSERT INTO import_batch(source_file,format,status,inserted_rows,quality_result)
-                              VALUES (?,?,'accepted',0,'{}')""", (path.name, fmt)).lastrowid
+                              VALUES (?,?,'accepted',0,'{}')""", (source_name, fmt)).lastrowid
         db.execute("SAVEPOINT catalog_rows")
         try:
-            source = read_csv(path) if fmt == "csv" else read_json(path)
+            source = read_csv(path) if fmt == "csv" else read_json(path, works=actor_id is not None)
             for group, location, record in source:
-                insert_record(db, group, record, batch)
-                counts[group] += 1
+                key = insert_record(db, group, record, batch)
+                if group == "works":
+                    draft_works.append({"id": key, "code": record["work_code"], "title": record["title"]})
+                counts[group] = counts.get(group, 0) + 1
         except (ValueError, OSError, csv.Error, sqlite3.IntegrityError) as error:
             db.execute("ROLLBACK TO catalog_rows")
             if isinstance(error, InputError):
@@ -184,11 +214,16 @@ def import_catalog(database, path, fmt):
             status = "rejected"
         else:
             result = {"counts": counts, "inserted": sum(counts.values())}
+            if draft_works:
+                result["draft_works"] = draft_works
             status = "accepted"
         finally:
             db.execute("RELEASE catalog_rows")
         db.execute("UPDATE import_batch SET status=?, inserted_rows=?, quality_result=? WHERE batch_id=?",
                    (status, result["inserted"], json.dumps(result, ensure_ascii=False), batch))
+        if actor_id is not None:
+            db.execute("""INSERT INTO operation_log(actor_id,action,detail) VALUES (?,'web.data.import',?)""",
+                       (actor_id, json.dumps({"batch_id": batch, "status": status})))
     return {"batch_id": batch, "status": status, **result}
 
 

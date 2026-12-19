@@ -4,8 +4,9 @@ from functools import wraps
 
 from flask import Blueprint, abort, g, redirect, render_template, request, url_for
 
-from db import get_db
-from services import project_service
+from db import get_db, read_snapshot
+from services import data_service, project_service, work_service
+from utils.validators import choice, integer
 
 
 bp = Blueprint("pages", __name__, url_prefix="/ui")
@@ -28,7 +29,7 @@ def page_access(*roles):
 @bp.app_context_processor
 def layout_context():
     sections = [
-        ("", [("home", "⌂", "档案总览", ())]),
+        ("", [("home", "⌂", "档案总览", ()), ("pages.search", "⌕", "智能检索", ())]),
         ("档案管理", [
             ("pages.project_list", "▤", "非遗项目", ()),
             ("pages.inheritor_list", "◎", "传承人", ()),
@@ -41,7 +42,7 @@ def layout_context():
             ("pages.reviews", "✓", "专家审核", ("expert",)),
             ("pages.licenses", "▱", "授权记录", ()),
         ]),
-        ("系统", [("pages.statistics", "▥", "数据统计", ("admin",)), ("pages.account", "◎", "个人账户", ())]),
+        ("系统", [("pages.statistics", "▥", "数据统计", ("admin",)), ("pages.data_management", "≋", "数据管理", ("admin",)), ("pages.account", "◎", "个人账户", ())]),
     ]
     actor = g.get("user")
     navigation = []
@@ -79,7 +80,8 @@ def project_list():
 @bp.get("/projects/<int:project_id>")
 @page_access()
 def project_detail(project_id):
-    project = project_service.detail(get_db(), project_id, g.user)
+    with read_snapshot(get_db()) as db:
+        project = project_service.detail(db, project_id, g.user)
     return render_template("project_detail.html", page_title="项目详情", project=project)
 
 
@@ -126,3 +128,40 @@ def reviews():
 def licenses():
     return render_template("authorization.html", page_title="授权记录", mode="licenses",
                            page_description="按授权编号、作品或申请人查询许可证与溯源记录。")
+
+
+@bp.get("/search")
+@page_access()
+def search():
+    return render_template("search.html", page_title="智能检索")
+
+
+@bp.get("/works/<int:work_id>")
+@page_access()
+def work_detail(work_id):
+    with read_snapshot(get_db()) as db:
+        result = data_service.work_context(db, work_id, g.user, {"per_page": 10})
+    return render_template("resource_detail.html", page_title="资源详情", **result)
+
+
+@bp.get("/relations/<kind>/<int:key>")
+@page_access()
+def relation_graph(kind, key):
+    choice(kind, ("work", "project", "technique", "inheritor", "event", "region"), "kind")
+    integer(key, "id")
+    return render_template("relations.html", page_title="关联分析", kind=kind, key=key)
+
+
+@bp.get("/applications/<int:application_id>/evidence")
+@page_access()
+def evidence(application_id):
+    from services.authorization_service import detail
+
+    application = detail(get_db(), g.user, application_id)
+    return render_template("evidence.html", page_title="授权证据链", application=application)
+
+
+@bp.get("/data")
+@page_access("admin")
+def data_management():
+    return render_template("data_management.html", page_title="数据管理")

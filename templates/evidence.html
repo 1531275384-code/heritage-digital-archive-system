@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/integration.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/evidence.js') }}"></script>{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('pages.licenses') }}">← 返回授权记录</a>
+<header class="page-heading"><div><p class="record-code">{{ application.application_no }}</p><h1>授权证据链</h1><p>{{ application.title }}</p></div></header>
+<div class="integration-two" data-evidence="{{ application.application_id }}">
+  <section class="panel integration-stack"><h2>办理时间线</h2><p role="status" data-evidence-status>正在核对记录…</p><ol data-timeline class="timeline"></ol></section>
+  <section class="panel integration-stack"><h2>分项核验</h2><dl class="details evidence-checks" data-checks></dl></section>
+  <section class="panel integration-stack integration-full"><h2>证据节点与关系</h2><ul class="record-list" data-evidence-links></ul></section>
+</div>
+{% endblock %}

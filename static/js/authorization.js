@@ -166,7 +166,9 @@ async function detail(id, canReview) {
       form.addEventListener("submit", event => review(event, id));
       content.append(form);
     } else {
-      content.append(element("h3", "授权溯源", "detail-subtitle"));
+      const evidence = element("a", "查看完整证据链", "button secondary");
+      evidence.href = "/ui/applications/" + id + "/evidence";
+      content.append(evidence, element("h3", "授权溯源", "detail-subtitle"));
       const history = element("ol", undefined, "workflow-history");
       for (const entry of trace.items) {
         const item = element("li");

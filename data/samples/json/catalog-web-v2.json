@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "regions": [
+    {"region_code": "RGN-920001", "region_name": "【模拟】青榆省", "region_level": "province", "parent_code": null}
+  ],
+  "projects": [
+    {
+      "project_code": "PRJ-920001",
+      "project_name": "【模拟】榆影纸纹编排",
+      "region_code": "RGN-920001",
+      "category": "传统技艺",
+      "level": "县级",
+      "description": "课程自编项目，记录纸带交替铺排方法。",
+      "techniques": [
+        {"technique_code": "TEC-920001", "technique_name": "榆影纸纹交错排布", "description": "沿经纬方向交替穿入两色纸带。", "materials": "彩纸带", "process_steps": "布置经线，交替穿入纬线，校正间距。"}
+      ],
+      "sources": [
+        {"source_type": "simulation", "provider": "课程样本组", "external_id": "WEB-920001", "collected_on": "2026-12-18"}
+      ]
+    }
+  ],
+  "memberships": [
+    {"project_code": "PRJ-920001", "inheritor_code": "IHR-000001", "participation_role": "课程样本示范"}
+  ],
+  "works": [
+    {"project_code": "PRJ-920001", "inheritor_code": "IHR-000001", "work_code": "WRK-920001", "title": "【模拟】榆影纸纹编排示意", "media_type": "image", "summary": "教学样本展示双色纸带交错排布。"}
+  ]
+}

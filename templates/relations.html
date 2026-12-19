@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/integration.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/relation_graph.js') }}"></script>{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>关联分析</h1><p data-graph-origin>正在读取起点…</p></div></header>
+<section class="panel integration-stack" data-relation-kind="{{ kind }}" data-relation-key="{{ key }}">
+  <form data-depth-form class="integration-filters">
+    <label class="field">最大跳数<select name="depth"><option value="1">1 跳</option><option value="2" selected>2 跳</option><option value="3">3 跳</option><option value="4">4 跳</option></select></label>
+    <div><button class="button primary" type="submit">查询路径</button></div>
+  </form>
+  <p role="status" data-graph-status></p>
+  <div class="relation-canvas"><canvas width="1024" height="380" data-graph role="img" aria-label="按距离分层的实体关系图。具体路径见图下列表。"></canvas></div>
+  <h2>关系路径</h2><ol class="path-list" data-path-list></ol>
+</section>
+{% endblock %}

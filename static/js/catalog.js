@@ -126,6 +126,10 @@ function renderRows(rows) {
       const link = element("a", "详情", "button compact");
       link.href = cfg.link + row[cfg.id];
       actions.append(link);
+    } else if (screen.dataset.catalog === "works") {
+      const link = element("a", "资源详情", "text-button");
+      link.href = "/ui/works/" + row.work_id;
+      actions.append(link);
     } else {
       actions.append(button("详情", () => display(row[cfg.id])));
     }

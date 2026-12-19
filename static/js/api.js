@@ -6,12 +6,17 @@ export async function api(path, {method = "GET", body, params} = {}) {
   }
   const headers = {Accept: "application/json"};
   if (method !== "GET") headers["X-CSRF-Token"] = document.querySelector('meta[name="csrf-token"]').content;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-  const response = await fetch(url, {method, headers, body: body === undefined ? undefined : JSON.stringify(body)});
+  const multipart = body instanceof FormData;
+  if (body !== undefined && !multipart) headers["Content-Type"] = "application/json";
+  const response = await fetch(url, {method, headers, body: multipart ? body : JSON.stringify(body)});
   if (response.status === 204) return null;
   const payload = await response.json().catch(() => ({}));
   if (response.status === 401) location.assign("/login");
-  if (!response.ok) throw new Error(payload.error || "无法完成请求，请稍后重试。");
+  if (!response.ok) {
+    const failure = new Error(payload.error || "无法完成请求，请稍后重试。");
+    failure.payload = payload;
+    throw failure;
+  }
   return payload;
 }
 

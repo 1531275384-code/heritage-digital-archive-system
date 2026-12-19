@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/integration.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/resource_detail.js') }}"></script>{% endblock %}
 {% block content %}
 <a class="back-link" href="{{ url_for('pages.project_list') }}">← 返回非遗项目</a>
 <header class="page-heading">
@@ -33,4 +34,6 @@
     {% else %}<p class="empty-note">暂无关联传承人。</p>{% endif %}
   </section>
 </div>
+<p><a class="button secondary" href="{{ url_for('pages.relation_graph', kind='project', key=project.project_id) }}">查看关联图</a></p>
+{% with project_key=project.project_id %}{% include "source_panel.html" %}{% endwith %}
 {% endblock %}
