@@ -15,6 +15,7 @@ exports/
 *.csv
 !data/samples/csv/*.csv
 !data/evaluation/scale_counts.csv
+!benchmarks/results/stage6/*.csv
 *.db
 *.db-wal
 *.db-shm

@@ -64,7 +64,7 @@ def benchmark_import(database, samples):
             "rows_per_second": round(projects_per_batch * results["throughput_per_second"], 2)}
 
 
-def benchmark(database, samples):
+def benchmark(database, samples, *, measure_case=measure):
     baseline = database.with_name("without-v7-indexes.db")
     with closing(connect_db(database)) as source, closing(connect_db(baseline)) as target:
         source.backup(target)
@@ -79,6 +79,9 @@ def benchmark(database, samples):
         offset = min(8000, after.execute("SELECT count(*) FROM digital_work WHERE archive_status='published'").fetchone()[0] // 2)
         for name, sql, params in QUERIES:
             optimized = sql
+            if name == "authorization_history":
+                pair = after.execute("SELECT application_id,license_id FROM license_record ORDER BY license_id LIMIT 1").fetchone()
+                params = tuple(str(value) for value in pair)
             if params is None:
                 params = (20, offset)
                 optimized = PAGE_SQL.format(PAGE_IDS + " WHERE w.archive_status='published'")
@@ -89,7 +92,7 @@ def benchmark(database, samples):
             result[name] = {"returned_rows": len(actual), "parameters": params}
             for label, db, query in (("before", before, sql), ("after", after, optimized)):
                 plan = [row["detail"] for row in db.execute("EXPLAIN QUERY PLAN " + query, params)]
-                result[name][label] = {"plan": plan, **measure(lambda: db.execute(query, params).fetchall(), samples)}
+                result[name][label] = {"plan": plan, **measure_case(lambda: db.execute(query, params).fetchall(), samples)}
         pages = {name: count for name, count in after.execute("""
             SELECT name, sum(pgsize) FROM dbstat
             WHERE name IN (?, ?, ?) GROUP BY name

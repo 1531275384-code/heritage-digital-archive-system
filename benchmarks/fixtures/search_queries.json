@@ -1,0 +1,527 @@
+{
+  "dataset": "small",
+  "seed": 2026,
+  "judgment": "grade 2 when exact facts match, grade 1 when partial facts match, otherwise grade 0",
+  "queries": [
+    {
+      "id": "name-01",
+      "split": "validation",
+      "category": "name",
+      "query_from_title": "WRK-000153",
+      "exact": {
+        "work_code": "WRK-000153"
+      }
+    },
+    {
+      "id": "name-02",
+      "split": "validation",
+      "category": "name",
+      "query_from_title": "WRK-000169",
+      "exact": {
+        "work_code": "WRK-000169"
+      }
+    },
+    {
+      "id": "name-03",
+      "split": "test",
+      "category": "name",
+      "query_from_title": "WRK-000001",
+      "exact": {
+        "work_code": "WRK-000001"
+      }
+    },
+    {
+      "id": "name-04",
+      "split": "test",
+      "category": "name",
+      "query_from_title": "WRK-000006",
+      "exact": {
+        "work_code": "WRK-000006"
+      }
+    },
+    {
+      "id": "name-05",
+      "split": "test",
+      "category": "name",
+      "query_from_title": "WRK-000015",
+      "exact": {
+        "work_code": "WRK-000015"
+      }
+    },
+    {
+      "id": "name-06",
+      "split": "test",
+      "category": "name",
+      "query_from_title": "WRK-000021",
+      "exact": {
+        "work_code": "WRK-000021"
+      }
+    },
+    {
+      "id": "name-07",
+      "split": "test",
+      "category": "name",
+      "query_from_title": "WRK-000034",
+      "exact": {
+        "work_code": "WRK-000034"
+      }
+    },
+    {
+      "id": "name-08",
+      "split": "test",
+      "category": "name",
+      "query_from_title": "WRK-000045",
+      "exact": {
+        "work_code": "WRK-000045"
+      }
+    },
+    {
+      "id": "technique-01",
+      "split": "validation",
+      "category": "technique",
+      "query": "云幕行舞的过程示范",
+      "exact": {
+        "technique_theme": "云幕行舞"
+      }
+    },
+    {
+      "id": "technique-02",
+      "split": "validation",
+      "category": "technique",
+      "query": "篆影折戏整理归档",
+      "exact": {
+        "technique_theme": "篆影折戏"
+      }
+    },
+    {
+      "id": "technique-03",
+      "split": "test",
+      "category": "technique",
+      "query": "云箔编结 记录教学材料",
+      "exact": {
+        "technique_theme": "云箔编结"
+      }
+    },
+    {
+      "id": "technique-04",
+      "split": "test",
+      "category": "technique",
+      "query": "灯笺拓印 制作步骤",
+      "exact": {
+        "technique_theme": "灯笺拓印"
+      }
+    },
+    {
+      "id": "technique-05",
+      "split": "test",
+      "category": "technique",
+      "query": "传统美术中的云剪纸刻工序",
+      "exact": {
+        "technique_theme": "云剪纸刻"
+      }
+    },
+    {
+      "id": "technique-06",
+      "split": "test",
+      "category": "technique",
+      "query": "栖霞踏步 传习训练",
+      "exact": {
+        "technique_theme": "栖霞踏步"
+      }
+    },
+    {
+      "id": "technique-07",
+      "split": "test",
+      "category": "technique",
+      "query": "山窗说唱 整理演示资料",
+      "exact": {
+        "technique_theme": "山窗说唱"
+      }
+    },
+    {
+      "id": "technique-08",
+      "split": "test",
+      "category": "technique",
+      "query": "石铃慢调 辨认与准备",
+      "exact": {
+        "technique_theme": "石铃慢调"
+      }
+    },
+    {
+      "id": "region_category-01",
+      "split": "validation",
+      "category": "region_category",
+      "query": "星汀省 传统舞蹈",
+      "exact": {
+        "region": "星汀省",
+        "category": "传统舞蹈"
+      }
+    },
+    {
+      "id": "region_category-02",
+      "split": "validation",
+      "category": "region_category",
+      "query": "纹舟县的传统戏剧",
+      "exact": {
+        "region": "纹舟县",
+        "category": "传统戏剧"
+      }
+    },
+    {
+      "id": "region_category-03",
+      "split": "test",
+      "category": "region_category",
+      "query": "岚纹省传统技艺",
+      "exact": {
+        "region": "岚纹省",
+        "category": "传统技艺"
+      }
+    },
+    {
+      "id": "region_category-04",
+      "split": "test",
+      "category": "region_category",
+      "query": "棠陌县 传统美术",
+      "exact": {
+        "region": "棠陌县",
+        "category": "传统美术"
+      }
+    },
+    {
+      "id": "region_category-05",
+      "split": "test",
+      "category": "region_category",
+      "query": "玉芽县传统音乐",
+      "exact": {
+        "region": "玉芽县",
+        "category": "传统音乐"
+      }
+    },
+    {
+      "id": "region_category-06",
+      "split": "test",
+      "category": "region_category",
+      "query": "砂翎市的舞蹈",
+      "exact": {
+        "region": "砂翎市",
+        "category": "传统舞蹈"
+      }
+    },
+    {
+      "id": "region_category-07",
+      "split": "test",
+      "category": "region_category",
+      "query": "折溪县 曲艺",
+      "exact": {
+        "region": "折溪县",
+        "category": "曲艺"
+      }
+    },
+    {
+      "id": "region_category-08",
+      "split": "test",
+      "category": "region_category",
+      "query": "灯穗县的民俗资料",
+      "exact": {
+        "region": "灯穗县",
+        "category": "民俗"
+      }
+    },
+    {
+      "id": "description-01",
+      "split": "validation",
+      "category": "description",
+      "query": "展示云幕如何跳的活动影像",
+      "exact": {
+        "theme": "云幕行舞",
+        "media_type": "video"
+      },
+      "partial": {
+        "theme": "云幕行舞"
+      }
+    },
+    {
+      "id": "description-02",
+      "split": "validation",
+      "category": "description",
+      "query": "听丝弦曲调的口头讲解",
+      "exact": {
+        "theme": "丝弦散章",
+        "media_type": "audio"
+      },
+      "partial": {
+        "theme": "丝弦散章"
+      }
+    },
+    {
+      "id": "description-03",
+      "split": "test",
+      "category": "description",
+      "query": "记录缀接云箔的静态图像",
+      "exact": {
+        "theme": "云箔编结",
+        "media_type": "image"
+      },
+      "partial": {
+        "theme": "云箔编结"
+      }
+    },
+    {
+      "id": "description-04",
+      "split": "test",
+      "category": "description",
+      "query": "介绍彩塑作品的口头说明",
+      "exact": {
+        "theme": "星泥彩塑",
+        "media_type": "audio"
+      },
+      "partial": {
+        "theme": "星泥彩塑"
+      }
+    },
+    {
+      "id": "description-05",
+      "split": "test",
+      "category": "description",
+      "query": "观看慢调乐曲的短片演示",
+      "exact": {
+        "theme": "石铃慢调",
+        "media_type": "video"
+      },
+      "partial": {
+        "theme": "石铃慢调"
+      }
+    },
+    {
+      "id": "description-06",
+      "split": "test",
+      "category": "description",
+      "query": "用静态图片记录说唱过程",
+      "exact": {
+        "theme": "山窗说唱",
+        "media_type": "image"
+      },
+      "partial": {
+        "theme": "山窗说唱"
+      }
+    },
+    {
+      "id": "description-07",
+      "split": "test",
+      "category": "description",
+      "query": "用视频了解秋季灯会",
+      "exact": {
+        "theme": "合灯迎秋",
+        "media_type": "video"
+      },
+      "partial": {
+        "theme": "合灯迎秋"
+      }
+    },
+    {
+      "id": "description-08",
+      "split": "test",
+      "category": "description",
+      "query": "观看拓印灯笺的制作影像",
+      "exact": {
+        "theme": "灯笺拓印",
+        "media_type": "video"
+      },
+      "partial": {
+        "theme": "灯笺拓印"
+      }
+    },
+    {
+      "id": "combination-01",
+      "split": "validation",
+      "category": "combination",
+      "query": "星汀省 云幕行舞 图片",
+      "exact": {
+        "region": "星汀省",
+        "theme": "云幕行舞",
+        "media_type": "image"
+      },
+      "partial": {
+        "region": "星汀省",
+        "theme": "云幕行舞"
+      }
+    },
+    {
+      "id": "combination-02",
+      "split": "validation",
+      "category": "combination",
+      "query": "云盏县 丝弦散章 音频",
+      "exact": {
+        "region": "云盏县",
+        "theme": "丝弦散章",
+        "media_type": "audio"
+      },
+      "partial": {
+        "region": "云盏县",
+        "theme": "丝弦散章"
+      }
+    },
+    {
+      "id": "combination-03",
+      "split": "test",
+      "category": "combination",
+      "query": "岚纹省 云箔档案 照片",
+      "exact": {
+        "region": "岚纹省",
+        "theme": "云箔编结",
+        "media_type": "image"
+      },
+      "partial": {
+        "region": "岚纹省",
+        "theme": "云箔编结"
+      }
+    },
+    {
+      "id": "combination-04",
+      "split": "test",
+      "category": "combination",
+      "query": "棠陌县 星泥彩塑 讲解",
+      "exact": {
+        "region": "棠陌县",
+        "theme": "星泥彩塑",
+        "media_type": "audio"
+      },
+      "partial": {
+        "region": "棠陌县",
+        "theme": "星泥彩塑"
+      }
+    },
+    {
+      "id": "combination-05",
+      "split": "test",
+      "category": "combination",
+      "query": "玉芽县 石铃慢调 示范短片",
+      "exact": {
+        "region": "玉芽县",
+        "theme": "石铃慢调",
+        "media_type": "video"
+      },
+      "partial": {
+        "region": "玉芽县",
+        "theme": "石铃慢调"
+      }
+    },
+    {
+      "id": "combination-06",
+      "split": "test",
+      "category": "combination",
+      "query": "砂翎市 栖霞踏步 影像",
+      "exact": {
+        "region": "砂翎市",
+        "theme": "栖霞踏步",
+        "media_type": "video"
+      },
+      "partial": {
+        "region": "砂翎市",
+        "theme": "栖霞踏步"
+      }
+    },
+    {
+      "id": "combination-07",
+      "split": "test",
+      "category": "combination",
+      "query": "折溪县 山窗说唱 口述",
+      "exact": {
+        "region": "折溪县",
+        "theme": "山窗说唱",
+        "media_type": "audio"
+      },
+      "partial": {
+        "region": "折溪县",
+        "theme": "山窗说唱"
+      }
+    },
+    {
+      "id": "combination-08",
+      "split": "test",
+      "category": "combination",
+      "query": "绢泊市 灯笺拓印 图像",
+      "exact": {
+        "region": "绢泊市",
+        "theme": "灯笺拓印",
+        "media_type": "image"
+      },
+      "partial": {
+        "region": "绢泊市",
+        "theme": "灯笺拓印"
+      }
+    },
+    {
+      "id": "association-01",
+      "split": "validation",
+      "category": "association",
+      "query": "陶篆传习员095",
+      "exact": {
+        "inheritor_code": "IHR-000095"
+      }
+    },
+    {
+      "id": "association-02",
+      "split": "validation",
+      "category": "association",
+      "query": "岑灯传习员089",
+      "exact": {
+        "inheritor_code": "IHR-000089"
+      }
+    },
+    {
+      "id": "association-03",
+      "split": "test",
+      "category": "association",
+      "query": "柳笺传习员064",
+      "exact": {
+        "inheritor_code": "IHR-000064"
+      }
+    },
+    {
+      "id": "association-04",
+      "split": "test",
+      "category": "association",
+      "query": "桐弦传习员029",
+      "exact": {
+        "inheritor_code": "IHR-000029"
+      }
+    },
+    {
+      "id": "association-05",
+      "split": "test",
+      "category": "association",
+      "query": "禾绢传习员044",
+      "exact": {
+        "inheritor_code": "IHR-000044"
+      }
+    },
+    {
+      "id": "association-06",
+      "split": "test",
+      "category": "association",
+      "query": "黎穗传习员080",
+      "exact": {
+        "inheritor_code": "IHR-000080"
+      }
+    },
+    {
+      "id": "association-07",
+      "split": "test",
+      "category": "association",
+      "query": "陶篆传习员071",
+      "exact": {
+        "inheritor_code": "IHR-000071"
+      }
+    },
+    {
+      "id": "association-08",
+      "split": "test",
+      "category": "association",
+      "query": "竹汐传习员026",
+      "exact": {
+        "inheritor_code": "IHR-000026"
+      }
+    }
+  ]
+}
