@@ -1,0 +1,12 @@
+﻿case,expected,actual,passed
+valid_json,"[""accepted"", 4]","[""accepted"", 4]",True
+duplicate_business_codes,"[""rejected"", 0]","[""rejected"", 0]",True
+missing_required,"[""rejected"", 0]","[""rejected"", 0]",True
+wrong_field_type,"[""rejected"", 0]","[""rejected"", 0]",True
+foreign_key_missing,"[""rejected"", 0]","[""rejected"", 0]",True
+invalid_enum,"[""rejected"", 0]","[""rejected"", 0]",True
+malformed_csv,"[""rejected"", 0]","[""rejected"", 0]",True
+valid_csv,"[""accepted"", 4]","[""accepted"", 4]",True
+csv_json_roundtrip,"{""schema_version"": 1, ""regions"": [{""region_code"": ""RGN-900001"", ""region_name"": ""【模拟】样本省"", ""region_level"": ""province"", ""parent_code"": null}], ""projects"": [{""project_code"": ""PRJ-900001"", ""project_name"": ""【模拟】双色纸带编排"", ""region_code"": ""RGN-900001"", ""category"": ""传统技艺"", ""level"": ""县级"", ""description"": ""课程自编的图案排列练习。"", ""techniques"": [{""technique_code"": ""TEC-900001"", ""technique_name"": ""交替排布"", ""description"": ""按行交替放置色带。"", ""materials"": ""纸带"", ""process_steps"": ""取两条色带，交替排列。""}], ""sources"": [{""source_type"": ""simulation"", ""provider"": ""课程样本组"", ""external_id"": ""CAT-001"", ""collected_on"": ""2026-12-18""}]}]}","{""schema_version"": 1, ""regions"": [{""region_code"": ""RGN-900001"", ""region_name"": ""【模拟】样本省"", ""region_level"": ""province"", ""parent_code"": null}], ""projects"": [{""project_code"": ""PRJ-900001"", ""project_name"": ""【模拟】双色纸带编排"", ""region_code"": ""RGN-900001"", ""category"": ""传统技艺"", ""level"": ""县级"", ""description"": ""课程自编的图案排列练习。"", ""techniques"": [{""technique_code"": ""TEC-900001"", ""technique_name"": ""交替排布"", ""description"": ""按行交替放置色带。"", ""materials"": ""纸带"", ""process_steps"": ""取两条色带，交替排列。""}], ""sources"": [{""source_type"": ""simulation"", ""provider"": ""课程样本组"", ""external_id"": ""CAT-001"", ""collected_on"": ""2026-12-18""}]}]}",True
+database_integrity,"[""ok"", 0, 0, 1]","[""ok"", 0, 0, 1]",True
+csv_export_count,"{""region"": 1, ""ich_project"": 1, ""inheritor"": 0, ""project_inheritor"": 0, ""technique"": 1, ""digital_work"": 0, ""event"": 0, ""event_project"": 0, ""system_user"": 0, ""authorization_application"": 0, ""review_record"": 0, ""license_record"": 0, ""operation_log"": 0}","{""region"": 1, ""ich_project"": 1, ""inheritor"": 0, ""project_inheritor"": 0, ""technique"": 1, ""digital_work"": 0, ""event"": 0, ""event_project"": 0, ""system_user"": 0, ""authorization_application"": 0, ""review_record"": 0, ""license_record"": 0, ""operation_log"": 0}",True

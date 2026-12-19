@@ -1,0 +1,9 @@
+﻿case,expected,actual,passed
+visible_graph_nodes,"[""event:1"", ""inheritor:1"", ""project:1"", ""region:1"", ""technique:1"", ""work:1""]","[""event:1"", ""inheritor:1"", ""project:1"", ""region:1"", ""technique:1"", ""work:1""]",True
+database_edges,"[[""event"", ""project"", ""features_project""], [""project"", ""inheritor"", ""has_inheritor""], [""project"", ""region"", ""located_in""], [""technique"", ""project"", ""belongs_to_project""], [""work"", ""inheritor"", ""created_by""], [""work"", ""project"", ""belongs_to_project""]]","[[""event"", ""project"", ""features_project""], [""project"", ""inheritor"", ""has_inheritor""], [""project"", ""region"", ""located_in""], [""technique"", ""project"", ""belongs_to_project""], [""work"", ""inheritor"", ""created_by""], [""work"", ""project"", ""belongs_to_project""]]",True
+one_hop,"{""inheritor"": 1, ""project"": 1}","{""inheritor"": 1, ""project"": 1}",True
+two_hops,"{""inheritor"": 1, ""project"": 1, ""event"": 2, ""region"": 2, ""technique"": 2}","{""inheritor"": 1, ""project"": 1, ""event"": 2, ""region"": 2, ""technique"": 2}",True
+cycle_and_hidden_draft,"[5, 5, false]","[5, 5, false]",True
+shortest_typed_path,"[""belongs_to_project"", ""located_in""]","[""belongs_to_project"", ""located_in""]",True
+bounded_result,1,1,True
+maximum_depth_validation,400,400,True

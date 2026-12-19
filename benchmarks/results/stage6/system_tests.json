@@ -1,0 +1,458 @@
+{
+  "environment": {
+    "cpu_model": "Intel(R) Core(TM) Ultra X9 378H",
+    "physical_cores": 16,
+    "memory_bytes": 33873752064,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "packages": {
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9",
+      "Waitress": "3.0.2"
+    },
+    "algorithm_implementation": "Python standard library, repository algorithms package",
+    "start_time": "2026-12-19T20:54:56+08:00",
+    "git_commit": "030eed0b3cfeed4d45b314b019c806f7acc32e72"
+  },
+  "seconds": 111.47158400004264,
+  "tests_run": 85,
+  "successful": true,
+  "summary": {
+    "passed": 85,
+    "failed": 0,
+    "error": 0,
+    "skipped": 0,
+    "expected_failure": 0,
+    "unexpected_success": 0
+  },
+  "results": [
+    {
+      "test": "test_archive_algorithms.AlgorithmApiTests.test_index_refreshes_after_catalog_change",
+      "status": "passed",
+      "seconds": 0.07773350004572421
+    },
+    {
+      "test": "test_archive_algorithms.AlgorithmApiTests.test_provenance_approval_scope_and_file_states",
+      "status": "passed",
+      "seconds": 1.7063407000387087
+    },
+    {
+      "test": "test_archive_algorithms.AlgorithmApiTests.test_relation_paths_never_use_hidden_work_or_project",
+      "status": "passed",
+      "seconds": 0.9819985999492928
+    },
+    {
+      "test": "test_archive_algorithms.AlgorithmApiTests.test_three_methods_exact_filters_and_permissions",
+      "status": "passed",
+      "seconds": 1.882003599894233
+    },
+    {
+      "test": "test_archive_algorithms.AlgorithmTests.test_bfs_cycles_typed_paths_and_depth",
+      "status": "passed",
+      "seconds": 0.0001697000116109848
+    },
+    {
+      "test": "test_archive_algorithms.AlgorithmTests.test_chinese_normalization_and_sparse_exact_ties",
+      "status": "passed",
+      "seconds": 0.0006038999417796731
+    },
+    {
+      "test": "test_archive_algorithms.AlgorithmTests.test_license_boundaries_rejection_and_audit",
+      "status": "passed",
+      "seconds": 0.00017609994392842054
+    },
+    {
+      "test": "test_archive_algorithms.AlgorithmTests.test_weights_change_order_and_reject_invalid_values",
+      "status": "passed",
+      "seconds": 0.00040330004412680864
+    },
+    {
+      "test": "test_auth.AuthenticationTests.test_chinese_username_password_hash_and_session",
+      "status": "passed",
+      "seconds": 2.2138622999191284
+    },
+    {
+      "test": "test_auth.AuthenticationTests.test_invalid_and_cross_session_csrf_leave_database_unchanged",
+      "status": "passed",
+      "seconds": 0.9778791000135243
+    },
+    {
+      "test": "test_auth.AuthenticationTests.test_password_change_revokes_existing_session_and_old_password",
+      "status": "passed",
+      "seconds": 2.2415062999352813
+    },
+    {
+      "test": "test_backup.BackupTests.test_backup_restore_keeps_schema_data_and_operational_triggers",
+      "status": "passed",
+      "seconds": 0.21437910001259297
+    },
+    {
+      "test": "test_constraints.ConstraintTests.test_cascade_removes_links_but_protected_references_block_parent_delete",
+      "status": "passed",
+      "seconds": 0.1508834999985993
+    },
+    {
+      "test": "test_constraints.ConstraintTests.test_composite_keys_and_creator_membership",
+      "status": "passed",
+      "seconds": 0.12706609989982098
+    },
+    {
+      "test": "test_constraints.ConstraintTests.test_date_validation_for_calendar_and_order",
+      "status": "passed",
+      "seconds": 0.11670969997067004
+    },
+    {
+      "test": "test_constraints.ConstraintTests.test_invalid_authorization_decision_and_unknown_application",
+      "status": "passed",
+      "seconds": 0.13938160007819533
+    },
+    {
+      "test": "test_constraints.ConstraintTests.test_primary_unique_required_foreign_and_check_constraints",
+      "status": "passed",
+      "seconds": 0.13191999995615333
+    },
+    {
+      "test": "test_cpu_paths.CpuPathsTests.test_prebuilt_index_used_and_rebuilt_after_mutation",
+      "status": "passed",
+      "seconds": 0.17725009995047003
+    },
+    {
+      "test": "test_cpu_paths.CpuPathsTests.test_repeat_graph_and_search_reuse_read_snapshot",
+      "status": "passed",
+      "seconds": 0.12837080005556345
+    },
+    {
+      "test": "test_cpu_paths.CpuPathsTests.test_revision_is_atomic_across_write_connections",
+      "status": "passed",
+      "seconds": 0.13530940003693104
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_bad_reference_type_key_and_malformed_inputs",
+      "status": "passed",
+      "seconds": 0.2460854999953881
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_csv_error_reports_failing_file_after_valid_parent_rows",
+      "status": "passed",
+      "seconds": 0.09983479999937117
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_csv_json_round_trip_and_duplicate_batch",
+      "status": "passed",
+      "seconds": 0.24847850005608052
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_invalid_child_rolls_back_parents_and_records_diagnostic",
+      "status": "passed",
+      "seconds": 0.0808176000136882
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_media_versions_integrity_and_controlled_paths",
+      "status": "passed",
+      "seconds": 5.050663399975747
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_nested_input_reports_missing_array_and_duplicate_inside_batch",
+      "status": "passed",
+      "seconds": 0.1057204999960959
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_reversible_spreadsheet_quoting",
+      "status": "passed",
+      "seconds": 0.20387339999433607
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_scaled_seed_counts_and_checks",
+      "status": "passed",
+      "seconds": 27.128209699993022
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_sparse_features_reconstruct_public_project",
+      "status": "passed",
+      "seconds": 0.09556980000343174
+    },
+    {
+      "test": "test_data_governance.GovernanceTests.test_v5_migration_retains_core_records_and_objects",
+      "status": "passed",
+      "seconds": 0.08518119994550943
+    },
+    {
+      "test": "test_database.DatabaseTests.test_chinese_username_migration_preserves_reference_and_sequence",
+      "status": "passed",
+      "seconds": 0.1914651000406593
+    },
+    {
+      "test": "test_database.DatabaseTests.test_core_schema_and_integrity",
+      "status": "passed",
+      "seconds": 0.1307051999028772
+    },
+    {
+      "test": "test_database.DatabaseTests.test_joins_preserve_cardinality_and_unmatched_parent",
+      "status": "passed",
+      "seconds": 0.14689740003086627
+    },
+    {
+      "test": "test_database.DatabaseTests.test_select_where_and_order_have_exact_rows",
+      "status": "passed",
+      "seconds": 0.12042319995816797
+    },
+    {
+      "test": "test_database.DatabaseTests.test_subqueries_grouping_having_and_aggregates",
+      "status": "passed",
+      "seconds": 0.12403700000140816
+    },
+    {
+      "test": "test_evaluation_metrics.EvaluationMetricsTests.test_fixture_splits_and_independent_predicates",
+      "status": "passed",
+      "seconds": 0.0016453000716865063
+    },
+    {
+      "test": "test_evaluation_metrics.EvaluationMetricsTests.test_graded_metrics_and_fixed_precision_cutoff",
+      "status": "passed",
+      "seconds": 0.00018450000789016485
+    },
+    {
+      "test": "test_evaluation_metrics.EvaluationMetricsTests.test_no_hits_and_mrr_beyond_cutoff",
+      "status": "passed",
+      "seconds": 0.0001778999576345086
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_dashboard_respects_signed_in_role_and_sqlite_data",
+      "status": "passed",
+      "seconds": 0.9992599000688642
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_page_authentication_and_role_navigation",
+      "status": "passed",
+      "seconds": 1.1752291999291629
+    },
+    {
+      "test": "test_query_plans.QueryPlanTests.test_candidate_work_index_avoids_temporary_ordering",
+      "status": "passed",
+      "seconds": 0.00012609991244971752
+    },
+    {
+      "test": "test_query_plans.QueryPlanTests.test_catalog_indexes_replace_table_scans",
+      "status": "passed",
+      "seconds": 0.00025619997177273035
+    },
+    {
+      "test": "test_query_plans.QueryPlanTests.test_pending_queue_remains_equivalent_to_status_view",
+      "status": "passed",
+      "seconds": 0.0001428000396117568
+    },
+    {
+      "test": "test_query_plans.QueryPlanTests.test_review_point_lookup_uses_primary_key_with_or_without_secondary_index",
+      "status": "passed",
+      "seconds": 4.060007631778717e-05
+    },
+    {
+      "test": "test_routes.RouteSecurityTests.test_anonymous_and_regular_roles_are_enforced_at_http_boundary",
+      "status": "passed",
+      "seconds": 0.6252233000705019
+    },
+    {
+      "test": "test_routes.RouteSecurityTests.test_media_type_size_and_multipart_rejection_preserve_work_rows",
+      "status": "passed",
+      "seconds": 1.0786889999872074
+    },
+    {
+      "test": "test_routes.RouteSecurityTests.test_ownership_is_enforced_on_reviews_withdrawals_and_works",
+      "status": "passed",
+      "seconds": 1.4947467000456527
+    },
+    {
+      "test": "test_routes.RouteSecurityTests.test_punctuation_in_text_is_literal_and_invalid_id_is_rejected",
+      "status": "passed",
+      "seconds": 0.5921612000092864
+    },
+    {
+      "test": "test_seed_data.SeedIntegrationTests.test_export_treats_formula_like_strings_as_text",
+      "status": "passed",
+      "seconds": 9.310001041740179e-05
+    },
+    {
+      "test": "test_seed_data.SeedIntegrationTests.test_failed_first_seed_does_not_leave_partial_rows",
+      "status": "passed",
+      "seconds": 4.966307999915443
+    },
+    {
+      "test": "test_seed_data.SeedIntegrationTests.test_repeatability_reset_and_export",
+      "status": "passed",
+      "seconds": 24.75670040003024
+    },
+    {
+      "test": "test_transactions.TransactionTests.test_commit_approval_and_rejection_persist_on_another_connection",
+      "status": "passed",
+      "seconds": 0.1833988999715075
+    },
+    {
+      "test": "test_transactions.TransactionTests.test_duplicate_review_and_duplicate_license_leave_state_and_audit_unchanged",
+      "status": "passed",
+      "seconds": 0.15340850001666695
+    },
+    {
+      "test": "test_transactions.TransactionTests.test_invalid_license_code_from_api_rolls_back_then_retry_commits",
+      "status": "passed",
+      "seconds": 1.0403500999091193
+    },
+    {
+      "test": "test_transactions.TransactionTests.test_missing_license_fails_commit_and_rolls_back_all_writes",
+      "status": "passed",
+      "seconds": 0.16494619997683913
+    },
+    {
+      "test": "test_transactions.TransactionTests.test_second_writer_gets_busy_until_first_releases_lock",
+      "status": "passed",
+      "seconds": 0.14890650007873774
+    },
+    {
+      "test": "test_transactions.TransactionTests.test_wal_reader_keeps_its_snapshot_while_writer_commits",
+      "status": "passed",
+      "seconds": 0.17108889995142817
+    },
+    {
+      "test": "test_triggers.TriggerTests.test_automatic_audit_for_submit_approval_issue_rejection_and_withdrawal",
+      "status": "passed",
+      "seconds": 0.15753750002477318
+    },
+    {
+      "test": "test_triggers.TriggerTests.test_illegal_state_transitions_preserve_original_status",
+      "status": "passed",
+      "seconds": 0.15843080007471144
+    },
+    {
+      "test": "test_triggers.TriggerTests.test_license_date_triggers_enforce_order_and_requested_window",
+      "status": "passed",
+      "seconds": 0.13286689994856715
+    },
+    {
+      "test": "test_triggers.TriggerTests.test_pending_and_rejected_applications_cannot_generate_licenses",
+      "status": "passed",
+      "seconds": 0.14911700005177408
+    },
+    {
+      "test": "test_views.ViewTests.test_authorization_and_pending_views_distinguish_four_states",
+      "status": "passed",
+      "seconds": 0.15229580004233867
+    },
+    {
+      "test": "test_views.ViewTests.test_project_inheritors_matches_bridge_table",
+      "status": "passed",
+      "seconds": 0.14532989996951073
+    },
+    {
+      "test": "test_views.ViewTests.test_project_overview_cardinality_and_counts",
+      "status": "passed",
+      "seconds": 0.14696280006319284
+    },
+    {
+      "test": "test_views.ViewTests.test_recursive_region_statistics_include_descendants_and_empty_regions",
+      "status": "passed",
+      "seconds": 0.14055749995168298
+    },
+    {
+      "test": "test_web_auth.AuthTests.test_csrf_login_failure_rotation_logout_and_audit",
+      "status": "passed",
+      "seconds": 0.9785617999732494
+    },
+    {
+      "test": "test_web_auth.AuthTests.test_html_form_redirects",
+      "status": "passed",
+      "seconds": 0.570633800001815
+    },
+    {
+      "test": "test_web_auth.AuthTests.test_user_admin_only_and_deactivation_rechecks_database",
+      "status": "passed",
+      "seconds": 1.46840830007568
+    },
+    {
+      "test": "test_web_authorization.AuthorizationTests.test_approval_visibility_and_license_trace",
+      "status": "passed",
+      "seconds": 2.893912800005637
+    },
+    {
+      "test": "test_web_authorization.AuthorizationTests.test_concurrent_reviews_commit_only_once",
+      "status": "passed",
+      "seconds": 1.4754598999861628
+    },
+    {
+      "test": "test_web_authorization.AuthorizationTests.test_license_constraint_failure_rolls_back_and_allows_retry",
+      "status": "passed",
+      "seconds": 1.0623095999471843
+    },
+    {
+      "test": "test_web_authorization.AuthorizationTests.test_rejection_withdraw_and_snapshot_protection",
+      "status": "passed",
+      "seconds": 1.5233828000491485
+    },
+    {
+      "test": "test_web_catalog.CatalogTests.test_person_level_affiliation_protection_and_technique_crud",
+      "status": "passed",
+      "seconds": 1.2303229999961331
+    },
+    {
+      "test": "test_web_catalog.CatalogTests.test_projects_filter_paginate_own_scope_and_audit",
+      "status": "passed",
+      "seconds": 1.112390200025402
+    },
+    {
+      "test": "test_web_catalog.CatalogTests.test_version_one_data_survives_additive_migration",
+      "status": "passed",
+      "seconds": 0.18728110007941723
+    },
+    {
+      "test": "test_web_core.ApplicationTests.test_demo_database_cannot_be_used_by_test_app",
+      "status": "passed",
+      "seconds": 0.004209899925626814
+    },
+    {
+      "test": "test_web_core.ApplicationTests.test_missing_database_does_not_create_a_file",
+      "status": "passed",
+      "seconds": 0.04827040003146976
+    },
+    {
+      "test": "test_web_core.ApplicationTests.test_reads_real_separate_connections_and_closes_them",
+      "status": "passed",
+      "seconds": 0.1372404999565333
+    },
+    {
+      "test": "test_web_integration.WebIntegrationTests.test_admin_import_and_publication_refresh_live_search_then_authorize",
+      "status": "passed",
+      "seconds": 2.0317001999355853
+    },
+    {
+      "test": "test_web_integration.WebIntegrationTests.test_csv_import_whitelist_role_and_csrf",
+      "status": "passed",
+      "seconds": 1.0805848999880254
+    },
+    {
+      "test": "test_web_integration.WebIntegrationTests.test_quality_batch_rollback_and_diagnostics",
+      "status": "passed",
+      "seconds": 0.5986437000101432
+    },
+    {
+      "test": "test_web_integration.WebIntegrationTests.test_search_pagination_and_asset_role",
+      "status": "passed",
+      "seconds": 1.1003770999377593
+    },
+    {
+      "test": "test_web_reports.ReportTests.test_live_sql_statistics_filters_and_log_source",
+      "status": "passed",
+      "seconds": 1.6074793000007048
+    },
+    {
+      "test": "test_web_resources.ResourceTests.test_event_filters_and_atomic_link_update",
+      "status": "passed",
+      "seconds": 1.1173135999124497
+    },
+    {
+      "test": "test_web_resources.ResourceTests.test_work_visibility_ownership_and_lifecycle",
+      "status": "passed",
+      "seconds": 2.1303463999647647
+    }
+  ]
+}

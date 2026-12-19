@@ -1,0 +1,342 @@
+{
+  "environment": {
+    "cpu_model": "Intel(R) Core(TM) Ultra X9 378H",
+    "physical_cores": 16,
+    "memory_bytes": 33873752064,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "packages": {
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9",
+      "Waitress": "3.0.2"
+    },
+    "algorithm_implementation": "Python standard library, repository algorithms package",
+    "start_time": "2026-12-19T20:54:48+08:00",
+    "git_commit": "030eed0b3cfeed4d45b314b019c806f7acc32e72"
+  },
+  "seconds": 0.5141173999290913,
+  "results": [
+    {
+      "case": "valid_json",
+      "expected": [
+        "accepted",
+        4
+      ],
+      "actual": [
+        "accepted",
+        4
+      ],
+      "passed": true
+    },
+    {
+      "case": "duplicate_business_codes",
+      "expected": [
+        "rejected",
+        0
+      ],
+      "actual": [
+        "rejected",
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "missing_required",
+      "expected": [
+        "rejected",
+        0
+      ],
+      "actual": [
+        "rejected",
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "wrong_field_type",
+      "expected": [
+        "rejected",
+        0
+      ],
+      "actual": [
+        "rejected",
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "foreign_key_missing",
+      "expected": [
+        "rejected",
+        0
+      ],
+      "actual": [
+        "rejected",
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "invalid_enum",
+      "expected": [
+        "rejected",
+        0
+      ],
+      "actual": [
+        "rejected",
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "malformed_csv",
+      "expected": [
+        "rejected",
+        0
+      ],
+      "actual": [
+        "rejected",
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "valid_csv",
+      "expected": [
+        "accepted",
+        4
+      ],
+      "actual": [
+        "accepted",
+        4
+      ],
+      "passed": true
+    },
+    {
+      "case": "csv_json_roundtrip",
+      "expected": {
+        "schema_version": 1,
+        "regions": [
+          {
+            "region_code": "RGN-900001",
+            "region_name": "【模拟】样本省",
+            "region_level": "province",
+            "parent_code": null
+          }
+        ],
+        "projects": [
+          {
+            "project_code": "PRJ-900001",
+            "project_name": "【模拟】双色纸带编排",
+            "region_code": "RGN-900001",
+            "category": "传统技艺",
+            "level": "县级",
+            "description": "课程自编的图案排列练习。",
+            "techniques": [
+              {
+                "technique_code": "TEC-900001",
+                "technique_name": "交替排布",
+                "description": "按行交替放置色带。",
+                "materials": "纸带",
+                "process_steps": "取两条色带，交替排列。"
+              }
+            ],
+            "sources": [
+              {
+                "source_type": "simulation",
+                "provider": "课程样本组",
+                "external_id": "CAT-001",
+                "collected_on": "2026-12-18"
+              }
+            ]
+          }
+        ]
+      },
+      "actual": {
+        "schema_version": 1,
+        "regions": [
+          {
+            "region_code": "RGN-900001",
+            "region_name": "【模拟】样本省",
+            "region_level": "province",
+            "parent_code": null
+          }
+        ],
+        "projects": [
+          {
+            "project_code": "PRJ-900001",
+            "project_name": "【模拟】双色纸带编排",
+            "region_code": "RGN-900001",
+            "category": "传统技艺",
+            "level": "县级",
+            "description": "课程自编的图案排列练习。",
+            "techniques": [
+              {
+                "technique_code": "TEC-900001",
+                "technique_name": "交替排布",
+                "description": "按行交替放置色带。",
+                "materials": "纸带",
+                "process_steps": "取两条色带，交替排列。"
+              }
+            ],
+            "sources": [
+              {
+                "source_type": "simulation",
+                "provider": "课程样本组",
+                "external_id": "CAT-001",
+                "collected_on": "2026-12-18"
+              }
+            ]
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "database_integrity",
+      "expected": [
+        "ok",
+        0,
+        0,
+        1
+      ],
+      "actual": [
+        "ok",
+        0,
+        0,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "case": "csv_export_count",
+      "expected": {
+        "region": 1,
+        "ich_project": 1,
+        "inheritor": 0,
+        "project_inheritor": 0,
+        "technique": 1,
+        "digital_work": 0,
+        "event": 0,
+        "event_project": 0,
+        "system_user": 0,
+        "authorization_application": 0,
+        "review_record": 0,
+        "license_record": 0,
+        "operation_log": 0
+      },
+      "actual": {
+        "region": 1,
+        "ich_project": 1,
+        "inheritor": 0,
+        "project_inheritor": 0,
+        "technique": 1,
+        "digital_work": 0,
+        "event": 0,
+        "event_project": 0,
+        "system_user": 0,
+        "authorization_application": 0,
+        "review_record": 0,
+        "license_record": 0,
+        "operation_log": 0
+      },
+      "passed": true
+    }
+  ],
+  "batches": [
+    {
+      "case": "valid_json",
+      "batch_id": 1,
+      "status": "accepted",
+      "counts": {
+        "regions": 1,
+        "projects": 1,
+        "techniques": 1,
+        "sources": 1
+      },
+      "inserted": 4
+    },
+    {
+      "case": "duplicate_business_codes",
+      "batch_id": 2,
+      "status": "rejected",
+      "location": "regions[0]",
+      "error": "UNIQUE constraint failed: region.region_code",
+      "inserted": 0
+    },
+    {
+      "case": "missing_required",
+      "batch_id": 3,
+      "status": "rejected",
+      "location": "projects[0]",
+      "error": "字段集合与交换模式不一致",
+      "inserted": 0
+    },
+    {
+      "case": "wrong_field_type",
+      "batch_id": 4,
+      "status": "rejected",
+      "location": "projects[0]",
+      "error": "project_name 需要非空文本",
+      "inserted": 0
+    },
+    {
+      "case": "foreign_key_missing",
+      "batch_id": 5,
+      "status": "rejected",
+      "location": "projects[0]",
+      "error": "region_code 引用不存在",
+      "inserted": 0
+    },
+    {
+      "case": "invalid_enum",
+      "batch_id": 6,
+      "status": "rejected",
+      "location": "projects[0].sources[0]",
+      "error": "CHECK constraint failed: source_type IN ('simulation','institution','publication')",
+      "inserted": 0
+    },
+    {
+      "case": "malformed_csv",
+      "batch_id": 7,
+      "status": "rejected",
+      "location": "regions.csv:1",
+      "error": "表头不一致",
+      "inserted": 0
+    },
+    {
+      "case": "csv_roundtrip",
+      "batch_id": 1,
+      "status": "accepted",
+      "counts": {
+        "regions": 1,
+        "projects": 1,
+        "techniques": 1,
+        "sources": 1
+      },
+      "inserted": 4
+    }
+  ],
+  "accepted_batches": 2,
+  "total_batches": 8,
+  "valid_batch_count": 2,
+  "successful_valid_batches": 2,
+  "exported_table_counts": {
+    "region": 1,
+    "ich_project": 1,
+    "inheritor": 0,
+    "project_inheritor": 0,
+    "technique": 1,
+    "digital_work": 0,
+    "event": 0,
+    "event_project": 0,
+    "system_user": 0,
+    "authorization_application": 0,
+    "review_record": 0,
+    "license_record": 0,
+    "operation_log": 0
+  }
+}

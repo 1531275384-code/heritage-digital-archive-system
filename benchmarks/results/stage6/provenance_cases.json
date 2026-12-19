@@ -1,0 +1,1700 @@
+{
+  "environment": {
+    "cpu_model": "Intel(R) Core(TM) Ultra X9 378H",
+    "physical_cores": 16,
+    "memory_bytes": 33873752064,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "packages": {
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9",
+      "Waitress": "3.0.2"
+    },
+    "algorithm_implementation": "Python standard library, repository algorithms package",
+    "start_time": "2026-12-19T20:54:48+08:00",
+    "git_commit": "030eed0b3cfeed4d45b314b019c806f7acc32e72"
+  },
+  "seconds": 5.2006805000128224,
+  "results": [
+    {
+      "case": "pending",
+      "expected": "not_issued",
+      "actual": "not_issued",
+      "passed": true
+    },
+    {
+      "case": "rejected",
+      "expected": "not_issued",
+      "actual": "not_issued",
+      "passed": true
+    },
+    {
+      "case": "complete_active_chain",
+      "expected": [
+        "verified",
+        "verified",
+        "active",
+        "verified",
+        "unbound",
+        "unregistered"
+      ],
+      "actual": [
+        "verified",
+        "verified",
+        "active",
+        "verified",
+        "unbound",
+        "unregistered"
+      ],
+      "passed": true
+    },
+    {
+      "case": "future",
+      "expected": "not_yet_valid",
+      "actual": "not_yet_valid",
+      "passed": true
+    },
+    {
+      "case": "expired",
+      "expected": "expired",
+      "actual": "expired",
+      "passed": true
+    },
+    {
+      "case": "file_matched",
+      "expected": "matched",
+      "actual": "matched",
+      "passed": true
+    },
+    {
+      "case": "file_modified",
+      "expected": "mismatch",
+      "actual": "mismatch",
+      "passed": true
+    },
+    {
+      "case": "file_missing",
+      "expected": "missing",
+      "actual": "missing",
+      "passed": true
+    },
+    {
+      "case": "unauthorized",
+      "expected": 404,
+      "actual": 404,
+      "passed": true
+    },
+    {
+      "case": "audit_gap",
+      "expected": "incomplete",
+      "actual": "incomplete",
+      "passed": true
+    }
+  ],
+  "evidence": {
+    "pending": {
+      "http": 200,
+      "response": {
+        "application_id": 101,
+        "checks": {
+          "audit": {
+            "basis": {
+              "expected_actions": [
+                "application.pending"
+              ],
+              "log_ids": [
+                304
+              ],
+              "missing_actions": []
+            },
+            "status": "verified"
+          },
+          "authorization": {
+            "basis": {
+              "applicant_id": 9,
+              "application_status": "pending",
+              "license_id": null,
+              "reviewer_id": null
+            },
+            "status": "verified"
+          },
+          "catalog": {
+            "basis": {
+              "creator_id": 29,
+              "membership": true,
+              "project_id": 1,
+              "work_id": 1
+            },
+            "status": "verified"
+          },
+          "license_asset_binding": {
+            "basis": {
+              "file_version_at_issue": null,
+              "relationship": "license_to_work"
+            },
+            "status": "not_applicable"
+          },
+          "license_period": {
+            "basis": {
+              "as_of_utc": "2026-12-19"
+            },
+            "status": "not_issued"
+          },
+          "work_asset": {
+            "basis": {
+              "requested_version": null
+            },
+            "status": "unregistered"
+          }
+        },
+        "edges": [
+          {
+            "from": "work:1",
+            "relation": "belongs_to_project",
+            "to": "project:1"
+          },
+          {
+            "from": "work:1",
+            "relation": "created_by",
+            "to": "inheritor:29"
+          },
+          {
+            "from": "inheritor:29",
+            "relation": "participates_in",
+            "to": "project:1"
+          },
+          {
+            "from": "application:101",
+            "relation": "requests_use_of",
+            "to": "work:1"
+          },
+          {
+            "from": "log:304",
+            "relation": "records",
+            "to": "application:101"
+          }
+        ],
+        "nodes": [
+          {
+            "code": "WRK-000001",
+            "id": "work:1",
+            "media_type": "image",
+            "title": "【模拟】云箔编结·档案照片（001）",
+            "type": "work"
+          },
+          {
+            "code": "PRJ-000001",
+            "id": "project:1",
+            "name": "【模拟】晴溪·云箔编结（01）",
+            "type": "project"
+          },
+          {
+            "code": "IHR-000029",
+            "id": "inheritor:29",
+            "name": "【虚构】桐弦传习员029",
+            "type": "inheritor"
+          },
+          {
+            "applicant_id": 9,
+            "application_no": "APP-000101",
+            "id": "application:101",
+            "purpose": "证据独立实验",
+            "requested_end_on": "2026-12-29",
+            "requested_start_on": "2026-12-19",
+            "status": "pending",
+            "submitted_at": "2026-12-19 12:54:53",
+            "type": "application",
+            "usage_scope": "课程模拟",
+            "withdrawn_at": null
+          },
+          {
+            "action": "application.pending",
+            "actor_id": 9,
+            "id": "log:304",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          }
+        ]
+      }
+    },
+    "rejected": {
+      "http": 200,
+      "response": {
+        "application_id": 102,
+        "checks": {
+          "audit": {
+            "basis": {
+              "expected_actions": [
+                "application.pending",
+                "application.rejected"
+              ],
+              "log_ids": [
+                305,
+                306
+              ],
+              "missing_actions": []
+            },
+            "status": "verified"
+          },
+          "authorization": {
+            "basis": {
+              "applicant_id": 9,
+              "application_status": "rejected",
+              "license_id": null,
+              "reviewer_id": 2
+            },
+            "status": "verified"
+          },
+          "catalog": {
+            "basis": {
+              "creator_id": 29,
+              "membership": true,
+              "project_id": 1,
+              "work_id": 1
+            },
+            "status": "verified"
+          },
+          "license_asset_binding": {
+            "basis": {
+              "file_version_at_issue": null,
+              "relationship": "license_to_work"
+            },
+            "status": "not_applicable"
+          },
+          "license_period": {
+            "basis": {
+              "as_of_utc": "2026-12-19"
+            },
+            "status": "not_issued"
+          },
+          "work_asset": {
+            "basis": {
+              "requested_version": null
+            },
+            "status": "unregistered"
+          }
+        },
+        "edges": [
+          {
+            "from": "work:1",
+            "relation": "belongs_to_project",
+            "to": "project:1"
+          },
+          {
+            "from": "work:1",
+            "relation": "created_by",
+            "to": "inheritor:29"
+          },
+          {
+            "from": "inheritor:29",
+            "relation": "participates_in",
+            "to": "project:1"
+          },
+          {
+            "from": "application:102",
+            "relation": "requests_use_of",
+            "to": "work:1"
+          },
+          {
+            "from": "review:102",
+            "relation": "reviews",
+            "to": "application:102"
+          },
+          {
+            "from": "log:305",
+            "relation": "records",
+            "to": "application:102"
+          },
+          {
+            "from": "log:306",
+            "relation": "records",
+            "to": "application:102"
+          }
+        ],
+        "nodes": [
+          {
+            "code": "WRK-000001",
+            "id": "work:1",
+            "media_type": "image",
+            "title": "【模拟】云箔编结·档案照片（001）",
+            "type": "work"
+          },
+          {
+            "code": "PRJ-000001",
+            "id": "project:1",
+            "name": "【模拟】晴溪·云箔编结（01）",
+            "type": "project"
+          },
+          {
+            "code": "IHR-000029",
+            "id": "inheritor:29",
+            "name": "【虚构】桐弦传习员029",
+            "type": "inheritor"
+          },
+          {
+            "applicant_id": 9,
+            "application_no": "APP-000102",
+            "id": "application:102",
+            "purpose": "证据独立实验",
+            "requested_end_on": "2026-12-29",
+            "requested_start_on": "2026-12-19",
+            "status": "rejected",
+            "submitted_at": "2026-12-19 12:54:53",
+            "type": "application",
+            "usage_scope": "课程模拟",
+            "withdrawn_at": null
+          },
+          {
+            "decision": "rejected",
+            "id": "review:102",
+            "review_note": "固定实验用例",
+            "reviewed_at": "2026-12-19 12:54:53",
+            "reviewer_id": 2,
+            "type": "review"
+          },
+          {
+            "action": "application.pending",
+            "actor_id": 9,
+            "id": "log:305",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "application.rejected",
+            "actor_id": 2,
+            "id": "log:306",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          }
+        ]
+      }
+    },
+    "active_unregistered": {
+      "http": 200,
+      "response": {
+        "application_id": 103,
+        "checks": {
+          "audit": {
+            "basis": {
+              "expected_actions": [
+                "application.pending",
+                "application.approved",
+                "license.issue"
+              ],
+              "log_ids": [
+                307,
+                308,
+                309
+              ],
+              "missing_actions": []
+            },
+            "status": "verified"
+          },
+          "authorization": {
+            "basis": {
+              "applicant_id": 9,
+              "application_status": "approved",
+              "license_id": 51,
+              "reviewer_id": 2
+            },
+            "status": "verified"
+          },
+          "catalog": {
+            "basis": {
+              "creator_id": 29,
+              "membership": true,
+              "project_id": 1,
+              "work_id": 1
+            },
+            "status": "verified"
+          },
+          "license_asset_binding": {
+            "basis": {
+              "file_version_at_issue": null,
+              "relationship": "license_to_work"
+            },
+            "status": "unbound"
+          },
+          "license_period": {
+            "basis": {
+              "as_of_utc": "2026-12-19",
+              "issued_at": "2026-12-19 12:54:53",
+              "valid_from": "2026-12-19",
+              "valid_until": "2026-12-29"
+            },
+            "status": "active"
+          },
+          "work_asset": {
+            "basis": {
+              "requested_version": null
+            },
+            "status": "unregistered"
+          }
+        },
+        "edges": [
+          {
+            "from": "work:1",
+            "relation": "belongs_to_project",
+            "to": "project:1"
+          },
+          {
+            "from": "work:1",
+            "relation": "created_by",
+            "to": "inheritor:29"
+          },
+          {
+            "from": "inheritor:29",
+            "relation": "participates_in",
+            "to": "project:1"
+          },
+          {
+            "from": "application:103",
+            "relation": "requests_use_of",
+            "to": "work:1"
+          },
+          {
+            "from": "review:103",
+            "relation": "reviews",
+            "to": "application:103"
+          },
+          {
+            "from": "license:51",
+            "relation": "licenses_application",
+            "to": "application:103"
+          },
+          {
+            "from": "log:307",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:308",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:309",
+            "relation": "records",
+            "to": "license:51"
+          }
+        ],
+        "nodes": [
+          {
+            "code": "WRK-000001",
+            "id": "work:1",
+            "media_type": "image",
+            "title": "【模拟】云箔编结·档案照片（001）",
+            "type": "work"
+          },
+          {
+            "code": "PRJ-000001",
+            "id": "project:1",
+            "name": "【模拟】晴溪·云箔编结（01）",
+            "type": "project"
+          },
+          {
+            "code": "IHR-000029",
+            "id": "inheritor:29",
+            "name": "【虚构】桐弦传习员029",
+            "type": "inheritor"
+          },
+          {
+            "applicant_id": 9,
+            "application_no": "APP-000103",
+            "id": "application:103",
+            "purpose": "证据独立实验",
+            "requested_end_on": "2026-12-29",
+            "requested_start_on": "2026-12-19",
+            "status": "approved",
+            "submitted_at": "2026-12-19 12:54:53",
+            "type": "application",
+            "usage_scope": "课程模拟",
+            "withdrawn_at": null
+          },
+          {
+            "decision": "approved",
+            "id": "review:103",
+            "review_note": "固定实验用例",
+            "reviewed_at": "2026-12-19 12:54:53",
+            "reviewer_id": 2,
+            "type": "review"
+          },
+          {
+            "id": "license:51",
+            "issued_at": "2026-12-19 12:54:53",
+            "license_no": "LIC-000051",
+            "type": "license",
+            "valid_from": "2026-12-19",
+            "valid_until": "2026-12-29"
+          },
+          {
+            "action": "application.pending",
+            "actor_id": 9,
+            "id": "log:307",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "application.approved",
+            "actor_id": 2,
+            "id": "log:308",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "license.issue",
+            "actor_id": 2,
+            "id": "log:309",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          }
+        ]
+      }
+    },
+    "future": {
+      "application_id": 103,
+      "nodes": [
+        {
+          "id": "work:1",
+          "type": "work",
+          "code": "WRK-000001",
+          "title": "【模拟】云箔编结·档案照片（001）",
+          "media_type": "image"
+        },
+        {
+          "id": "project:1",
+          "type": "project",
+          "code": "PRJ-000001",
+          "name": "【模拟】晴溪·云箔编结（01）"
+        },
+        {
+          "id": "inheritor:29",
+          "type": "inheritor",
+          "code": "IHR-000029",
+          "name": "【虚构】桐弦传习员029"
+        },
+        {
+          "id": "application:103",
+          "type": "application",
+          "application_no": "APP-000103",
+          "applicant_id": 9,
+          "purpose": "证据独立实验",
+          "usage_scope": "课程模拟",
+          "requested_start_on": "2026-12-19",
+          "requested_end_on": "2026-12-29",
+          "status": "approved",
+          "submitted_at": "2026-12-19 12:54:53",
+          "withdrawn_at": null
+        },
+        {
+          "id": "review:103",
+          "type": "review",
+          "reviewer_id": 2,
+          "decision": "approved",
+          "review_note": "固定实验用例",
+          "reviewed_at": "2026-12-19 12:54:53"
+        },
+        {
+          "id": "license:51",
+          "type": "license",
+          "license_no": "LIC-000051",
+          "valid_from": "2026-12-19",
+          "valid_until": "2026-12-29",
+          "issued_at": "2026-12-19 12:54:53"
+        },
+        {
+          "id": "log:307",
+          "type": "log",
+          "action": "application.pending",
+          "actor_id": 9,
+          "occurred_at": "2026-12-19 12:54:53"
+        },
+        {
+          "id": "log:308",
+          "type": "log",
+          "action": "application.approved",
+          "actor_id": 2,
+          "occurred_at": "2026-12-19 12:54:53"
+        },
+        {
+          "id": "log:309",
+          "type": "log",
+          "action": "license.issue",
+          "actor_id": 2,
+          "occurred_at": "2026-12-19 12:54:53"
+        }
+      ],
+      "edges": [
+        {
+          "from": "work:1",
+          "to": "project:1",
+          "relation": "belongs_to_project"
+        },
+        {
+          "from": "work:1",
+          "to": "inheritor:29",
+          "relation": "created_by"
+        },
+        {
+          "from": "inheritor:29",
+          "to": "project:1",
+          "relation": "participates_in"
+        },
+        {
+          "from": "application:103",
+          "to": "work:1",
+          "relation": "requests_use_of"
+        },
+        {
+          "from": "review:103",
+          "to": "application:103",
+          "relation": "reviews"
+        },
+        {
+          "from": "license:51",
+          "to": "application:103",
+          "relation": "licenses_application"
+        },
+        {
+          "from": "log:307",
+          "to": "application:103",
+          "relation": "records"
+        },
+        {
+          "from": "log:308",
+          "to": "application:103",
+          "relation": "records"
+        },
+        {
+          "from": "log:309",
+          "to": "license:51",
+          "relation": "records"
+        }
+      ],
+      "checks": {
+        "catalog": {
+          "status": "verified",
+          "basis": {
+            "work_id": 1,
+            "project_id": 1,
+            "creator_id": 29,
+            "membership": true
+          }
+        },
+        "authorization": {
+          "status": "verified",
+          "basis": {
+            "application_status": "approved",
+            "applicant_id": 9,
+            "reviewer_id": 2,
+            "license_id": 51
+          }
+        },
+        "license_period": {
+          "status": "not_yet_valid",
+          "basis": {
+            "as_of_utc": "2026-12-18",
+            "valid_from": "2026-12-19",
+            "valid_until": "2026-12-29",
+            "issued_at": "2026-12-19 12:54:53"
+          }
+        },
+        "audit": {
+          "status": "verified",
+          "basis": {
+            "expected_actions": [
+              "application.pending",
+              "application.approved",
+              "license.issue"
+            ],
+            "missing_actions": [],
+            "log_ids": [
+              307,
+              308,
+              309
+            ]
+          }
+        },
+        "license_asset_binding": {
+          "status": "unbound",
+          "basis": {
+            "relationship": "license_to_work",
+            "file_version_at_issue": null
+          }
+        },
+        "work_asset": {
+          "status": "unregistered",
+          "basis": {
+            "requested_version": null
+          }
+        }
+      }
+    },
+    "expired": {
+      "application_id": 103,
+      "nodes": [
+        {
+          "id": "work:1",
+          "type": "work",
+          "code": "WRK-000001",
+          "title": "【模拟】云箔编结·档案照片（001）",
+          "media_type": "image"
+        },
+        {
+          "id": "project:1",
+          "type": "project",
+          "code": "PRJ-000001",
+          "name": "【模拟】晴溪·云箔编结（01）"
+        },
+        {
+          "id": "inheritor:29",
+          "type": "inheritor",
+          "code": "IHR-000029",
+          "name": "【虚构】桐弦传习员029"
+        },
+        {
+          "id": "application:103",
+          "type": "application",
+          "application_no": "APP-000103",
+          "applicant_id": 9,
+          "purpose": "证据独立实验",
+          "usage_scope": "课程模拟",
+          "requested_start_on": "2026-12-19",
+          "requested_end_on": "2026-12-29",
+          "status": "approved",
+          "submitted_at": "2026-12-19 12:54:53",
+          "withdrawn_at": null
+        },
+        {
+          "id": "review:103",
+          "type": "review",
+          "reviewer_id": 2,
+          "decision": "approved",
+          "review_note": "固定实验用例",
+          "reviewed_at": "2026-12-19 12:54:53"
+        },
+        {
+          "id": "license:51",
+          "type": "license",
+          "license_no": "LIC-000051",
+          "valid_from": "2026-12-19",
+          "valid_until": "2026-12-29",
+          "issued_at": "2026-12-19 12:54:53"
+        },
+        {
+          "id": "log:307",
+          "type": "log",
+          "action": "application.pending",
+          "actor_id": 9,
+          "occurred_at": "2026-12-19 12:54:53"
+        },
+        {
+          "id": "log:308",
+          "type": "log",
+          "action": "application.approved",
+          "actor_id": 2,
+          "occurred_at": "2026-12-19 12:54:53"
+        },
+        {
+          "id": "log:309",
+          "type": "log",
+          "action": "license.issue",
+          "actor_id": 2,
+          "occurred_at": "2026-12-19 12:54:53"
+        }
+      ],
+      "edges": [
+        {
+          "from": "work:1",
+          "to": "project:1",
+          "relation": "belongs_to_project"
+        },
+        {
+          "from": "work:1",
+          "to": "inheritor:29",
+          "relation": "created_by"
+        },
+        {
+          "from": "inheritor:29",
+          "to": "project:1",
+          "relation": "participates_in"
+        },
+        {
+          "from": "application:103",
+          "to": "work:1",
+          "relation": "requests_use_of"
+        },
+        {
+          "from": "review:103",
+          "to": "application:103",
+          "relation": "reviews"
+        },
+        {
+          "from": "license:51",
+          "to": "application:103",
+          "relation": "licenses_application"
+        },
+        {
+          "from": "log:307",
+          "to": "application:103",
+          "relation": "records"
+        },
+        {
+          "from": "log:308",
+          "to": "application:103",
+          "relation": "records"
+        },
+        {
+          "from": "log:309",
+          "to": "license:51",
+          "relation": "records"
+        }
+      ],
+      "checks": {
+        "catalog": {
+          "status": "verified",
+          "basis": {
+            "work_id": 1,
+            "project_id": 1,
+            "creator_id": 29,
+            "membership": true
+          }
+        },
+        "authorization": {
+          "status": "verified",
+          "basis": {
+            "application_status": "approved",
+            "applicant_id": 9,
+            "reviewer_id": 2,
+            "license_id": 51
+          }
+        },
+        "license_period": {
+          "status": "expired",
+          "basis": {
+            "as_of_utc": "2026-12-30",
+            "valid_from": "2026-12-19",
+            "valid_until": "2026-12-29",
+            "issued_at": "2026-12-19 12:54:53"
+          }
+        },
+        "audit": {
+          "status": "verified",
+          "basis": {
+            "expected_actions": [
+              "application.pending",
+              "application.approved",
+              "license.issue"
+            ],
+            "missing_actions": [],
+            "log_ids": [
+              307,
+              308,
+              309
+            ]
+          }
+        },
+        "license_asset_binding": {
+          "status": "unbound",
+          "basis": {
+            "relationship": "license_to_work",
+            "file_version_at_issue": null
+          }
+        },
+        "work_asset": {
+          "status": "unregistered",
+          "basis": {
+            "requested_version": null
+          }
+        }
+      }
+    },
+    "file_matched": {
+      "http": 200,
+      "response": {
+        "application_id": 103,
+        "checks": {
+          "audit": {
+            "basis": {
+              "expected_actions": [
+                "application.pending",
+                "application.approved",
+                "license.issue"
+              ],
+              "log_ids": [
+                307,
+                308,
+                309
+              ],
+              "missing_actions": []
+            },
+            "status": "verified"
+          },
+          "authorization": {
+            "basis": {
+              "applicant_id": 9,
+              "application_status": "approved",
+              "license_id": 51,
+              "reviewer_id": 2
+            },
+            "status": "verified"
+          },
+          "catalog": {
+            "basis": {
+              "creator_id": 29,
+              "membership": true,
+              "project_id": 1,
+              "work_id": 1
+            },
+            "status": "verified"
+          },
+          "license_asset_binding": {
+            "basis": {
+              "file_version_at_issue": null,
+              "relationship": "license_to_work"
+            },
+            "status": "unbound"
+          },
+          "license_period": {
+            "basis": {
+              "as_of_utc": "2026-12-19",
+              "issued_at": "2026-12-19 12:54:53",
+              "valid_from": "2026-12-19",
+              "valid_until": "2026-12-29"
+            },
+            "status": "active"
+          },
+          "work_asset": {
+            "basis": {
+              "actual_bytes": 209,
+              "actual_sha256": "b4ac65cee52568fd61caa95d2991cf5f80795de6cfa59903e2e4d7b342308cf3",
+              "asset_id": 1,
+              "byte_size": 209,
+              "registered_at": "2026-12-19 12:54:53",
+              "sha256": "b4ac65cee52568fd61caa95d2991cf5f80795de6cfa59903e2e4d7b342308cf3",
+              "version": 1
+            },
+            "status": "matched"
+          }
+        },
+        "edges": [
+          {
+            "from": "work:1",
+            "relation": "belongs_to_project",
+            "to": "project:1"
+          },
+          {
+            "from": "work:1",
+            "relation": "created_by",
+            "to": "inheritor:29"
+          },
+          {
+            "from": "inheritor:29",
+            "relation": "participates_in",
+            "to": "project:1"
+          },
+          {
+            "from": "application:103",
+            "relation": "requests_use_of",
+            "to": "work:1"
+          },
+          {
+            "from": "review:103",
+            "relation": "reviews",
+            "to": "application:103"
+          },
+          {
+            "from": "license:51",
+            "relation": "licenses_application",
+            "to": "application:103"
+          },
+          {
+            "from": "asset:1",
+            "relation": "registered_version_of",
+            "to": "work:1"
+          },
+          {
+            "from": "log:307",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:308",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:309",
+            "relation": "records",
+            "to": "license:51"
+          }
+        ],
+        "nodes": [
+          {
+            "code": "WRK-000001",
+            "id": "work:1",
+            "media_type": "image",
+            "title": "【模拟】云箔编结·档案照片（001）",
+            "type": "work"
+          },
+          {
+            "code": "PRJ-000001",
+            "id": "project:1",
+            "name": "【模拟】晴溪·云箔编结（01）",
+            "type": "project"
+          },
+          {
+            "code": "IHR-000029",
+            "id": "inheritor:29",
+            "name": "【虚构】桐弦传习员029",
+            "type": "inheritor"
+          },
+          {
+            "applicant_id": 9,
+            "application_no": "APP-000103",
+            "id": "application:103",
+            "purpose": "证据独立实验",
+            "requested_end_on": "2026-12-29",
+            "requested_start_on": "2026-12-19",
+            "status": "approved",
+            "submitted_at": "2026-12-19 12:54:53",
+            "type": "application",
+            "usage_scope": "课程模拟",
+            "withdrawn_at": null
+          },
+          {
+            "decision": "approved",
+            "id": "review:103",
+            "review_note": "固定实验用例",
+            "reviewed_at": "2026-12-19 12:54:53",
+            "reviewer_id": 2,
+            "type": "review"
+          },
+          {
+            "id": "license:51",
+            "issued_at": "2026-12-19 12:54:53",
+            "license_no": "LIC-000051",
+            "type": "license",
+            "valid_from": "2026-12-19",
+            "valid_until": "2026-12-29"
+          },
+          {
+            "id": "asset:1",
+            "type": "asset",
+            "version": 1
+          },
+          {
+            "action": "application.pending",
+            "actor_id": 9,
+            "id": "log:307",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "application.approved",
+            "actor_id": 2,
+            "id": "log:308",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "license.issue",
+            "actor_id": 2,
+            "id": "log:309",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          }
+        ]
+      }
+    },
+    "file_modified": {
+      "http": 200,
+      "response": {
+        "application_id": 103,
+        "checks": {
+          "audit": {
+            "basis": {
+              "expected_actions": [
+                "application.pending",
+                "application.approved",
+                "license.issue"
+              ],
+              "log_ids": [
+                307,
+                308,
+                309
+              ],
+              "missing_actions": []
+            },
+            "status": "verified"
+          },
+          "authorization": {
+            "basis": {
+              "applicant_id": 9,
+              "application_status": "approved",
+              "license_id": 51,
+              "reviewer_id": 2
+            },
+            "status": "verified"
+          },
+          "catalog": {
+            "basis": {
+              "creator_id": 29,
+              "membership": true,
+              "project_id": 1,
+              "work_id": 1
+            },
+            "status": "verified"
+          },
+          "license_asset_binding": {
+            "basis": {
+              "file_version_at_issue": null,
+              "relationship": "license_to_work"
+            },
+            "status": "unbound"
+          },
+          "license_period": {
+            "basis": {
+              "as_of_utc": "2026-12-19",
+              "issued_at": "2026-12-19 12:54:53",
+              "valid_from": "2026-12-19",
+              "valid_until": "2026-12-29"
+            },
+            "status": "active"
+          },
+          "work_asset": {
+            "basis": {
+              "actual_bytes": 217,
+              "actual_sha256": "f13d2e3702b59114cdacdea4da322bfae59393fe3c08ccd080f6ef8b2d8452a9",
+              "asset_id": 1,
+              "byte_size": 209,
+              "registered_at": "2026-12-19 12:54:53",
+              "sha256": "b4ac65cee52568fd61caa95d2991cf5f80795de6cfa59903e2e4d7b342308cf3",
+              "version": 1
+            },
+            "status": "mismatch"
+          }
+        },
+        "edges": [
+          {
+            "from": "work:1",
+            "relation": "belongs_to_project",
+            "to": "project:1"
+          },
+          {
+            "from": "work:1",
+            "relation": "created_by",
+            "to": "inheritor:29"
+          },
+          {
+            "from": "inheritor:29",
+            "relation": "participates_in",
+            "to": "project:1"
+          },
+          {
+            "from": "application:103",
+            "relation": "requests_use_of",
+            "to": "work:1"
+          },
+          {
+            "from": "review:103",
+            "relation": "reviews",
+            "to": "application:103"
+          },
+          {
+            "from": "license:51",
+            "relation": "licenses_application",
+            "to": "application:103"
+          },
+          {
+            "from": "asset:1",
+            "relation": "registered_version_of",
+            "to": "work:1"
+          },
+          {
+            "from": "log:307",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:308",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:309",
+            "relation": "records",
+            "to": "license:51"
+          }
+        ],
+        "nodes": [
+          {
+            "code": "WRK-000001",
+            "id": "work:1",
+            "media_type": "image",
+            "title": "【模拟】云箔编结·档案照片（001）",
+            "type": "work"
+          },
+          {
+            "code": "PRJ-000001",
+            "id": "project:1",
+            "name": "【模拟】晴溪·云箔编结（01）",
+            "type": "project"
+          },
+          {
+            "code": "IHR-000029",
+            "id": "inheritor:29",
+            "name": "【虚构】桐弦传习员029",
+            "type": "inheritor"
+          },
+          {
+            "applicant_id": 9,
+            "application_no": "APP-000103",
+            "id": "application:103",
+            "purpose": "证据独立实验",
+            "requested_end_on": "2026-12-29",
+            "requested_start_on": "2026-12-19",
+            "status": "approved",
+            "submitted_at": "2026-12-19 12:54:53",
+            "type": "application",
+            "usage_scope": "课程模拟",
+            "withdrawn_at": null
+          },
+          {
+            "decision": "approved",
+            "id": "review:103",
+            "review_note": "固定实验用例",
+            "reviewed_at": "2026-12-19 12:54:53",
+            "reviewer_id": 2,
+            "type": "review"
+          },
+          {
+            "id": "license:51",
+            "issued_at": "2026-12-19 12:54:53",
+            "license_no": "LIC-000051",
+            "type": "license",
+            "valid_from": "2026-12-19",
+            "valid_until": "2026-12-29"
+          },
+          {
+            "id": "asset:1",
+            "type": "asset",
+            "version": 1
+          },
+          {
+            "action": "application.pending",
+            "actor_id": 9,
+            "id": "log:307",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "application.approved",
+            "actor_id": 2,
+            "id": "log:308",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "license.issue",
+            "actor_id": 2,
+            "id": "log:309",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          }
+        ]
+      }
+    },
+    "file_missing": {
+      "http": 200,
+      "response": {
+        "application_id": 103,
+        "checks": {
+          "audit": {
+            "basis": {
+              "expected_actions": [
+                "application.pending",
+                "application.approved",
+                "license.issue"
+              ],
+              "log_ids": [
+                307,
+                308,
+                309
+              ],
+              "missing_actions": []
+            },
+            "status": "verified"
+          },
+          "authorization": {
+            "basis": {
+              "applicant_id": 9,
+              "application_status": "approved",
+              "license_id": 51,
+              "reviewer_id": 2
+            },
+            "status": "verified"
+          },
+          "catalog": {
+            "basis": {
+              "creator_id": 29,
+              "membership": true,
+              "project_id": 1,
+              "work_id": 1
+            },
+            "status": "verified"
+          },
+          "license_asset_binding": {
+            "basis": {
+              "file_version_at_issue": null,
+              "relationship": "license_to_work"
+            },
+            "status": "unbound"
+          },
+          "license_period": {
+            "basis": {
+              "as_of_utc": "2026-12-19",
+              "issued_at": "2026-12-19 12:54:53",
+              "valid_from": "2026-12-19",
+              "valid_until": "2026-12-29"
+            },
+            "status": "active"
+          },
+          "work_asset": {
+            "basis": {
+              "asset_id": 1,
+              "byte_size": 209,
+              "registered_at": "2026-12-19 12:54:53",
+              "sha256": "b4ac65cee52568fd61caa95d2991cf5f80795de6cfa59903e2e4d7b342308cf3",
+              "version": 1
+            },
+            "status": "missing"
+          }
+        },
+        "edges": [
+          {
+            "from": "work:1",
+            "relation": "belongs_to_project",
+            "to": "project:1"
+          },
+          {
+            "from": "work:1",
+            "relation": "created_by",
+            "to": "inheritor:29"
+          },
+          {
+            "from": "inheritor:29",
+            "relation": "participates_in",
+            "to": "project:1"
+          },
+          {
+            "from": "application:103",
+            "relation": "requests_use_of",
+            "to": "work:1"
+          },
+          {
+            "from": "review:103",
+            "relation": "reviews",
+            "to": "application:103"
+          },
+          {
+            "from": "license:51",
+            "relation": "licenses_application",
+            "to": "application:103"
+          },
+          {
+            "from": "asset:1",
+            "relation": "registered_version_of",
+            "to": "work:1"
+          },
+          {
+            "from": "log:307",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:308",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:309",
+            "relation": "records",
+            "to": "license:51"
+          }
+        ],
+        "nodes": [
+          {
+            "code": "WRK-000001",
+            "id": "work:1",
+            "media_type": "image",
+            "title": "【模拟】云箔编结·档案照片（001）",
+            "type": "work"
+          },
+          {
+            "code": "PRJ-000001",
+            "id": "project:1",
+            "name": "【模拟】晴溪·云箔编结（01）",
+            "type": "project"
+          },
+          {
+            "code": "IHR-000029",
+            "id": "inheritor:29",
+            "name": "【虚构】桐弦传习员029",
+            "type": "inheritor"
+          },
+          {
+            "applicant_id": 9,
+            "application_no": "APP-000103",
+            "id": "application:103",
+            "purpose": "证据独立实验",
+            "requested_end_on": "2026-12-29",
+            "requested_start_on": "2026-12-19",
+            "status": "approved",
+            "submitted_at": "2026-12-19 12:54:53",
+            "type": "application",
+            "usage_scope": "课程模拟",
+            "withdrawn_at": null
+          },
+          {
+            "decision": "approved",
+            "id": "review:103",
+            "review_note": "固定实验用例",
+            "reviewed_at": "2026-12-19 12:54:53",
+            "reviewer_id": 2,
+            "type": "review"
+          },
+          {
+            "id": "license:51",
+            "issued_at": "2026-12-19 12:54:53",
+            "license_no": "LIC-000051",
+            "type": "license",
+            "valid_from": "2026-12-19",
+            "valid_until": "2026-12-29"
+          },
+          {
+            "id": "asset:1",
+            "type": "asset",
+            "version": 1
+          },
+          {
+            "action": "application.pending",
+            "actor_id": 9,
+            "id": "log:307",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "application.approved",
+            "actor_id": 2,
+            "id": "log:308",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "license.issue",
+            "actor_id": 2,
+            "id": "log:309",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          }
+        ]
+      }
+    },
+    "unowned": {
+      "http": 404,
+      "response": {
+        "error": "未找到可查看的授权记录。"
+      }
+    },
+    "audit_gap": {
+      "http": 200,
+      "response": {
+        "application_id": 103,
+        "checks": {
+          "audit": {
+            "basis": {
+              "expected_actions": [
+                "application.pending",
+                "application.approved",
+                "license.issue"
+              ],
+              "log_ids": [
+                308,
+                309
+              ],
+              "missing_actions": [
+                "application.pending"
+              ]
+            },
+            "status": "incomplete"
+          },
+          "authorization": {
+            "basis": {
+              "applicant_id": 9,
+              "application_status": "approved",
+              "license_id": 51,
+              "reviewer_id": 2
+            },
+            "status": "verified"
+          },
+          "catalog": {
+            "basis": {
+              "creator_id": 29,
+              "membership": true,
+              "project_id": 1,
+              "work_id": 1
+            },
+            "status": "verified"
+          },
+          "license_asset_binding": {
+            "basis": {
+              "file_version_at_issue": null,
+              "relationship": "license_to_work"
+            },
+            "status": "unbound"
+          },
+          "license_period": {
+            "basis": {
+              "as_of_utc": "2026-12-19",
+              "issued_at": "2026-12-19 12:54:53",
+              "valid_from": "2026-12-19",
+              "valid_until": "2026-12-29"
+            },
+            "status": "active"
+          },
+          "work_asset": {
+            "basis": {
+              "asset_id": 1,
+              "byte_size": 209,
+              "registered_at": "2026-12-19 12:54:53",
+              "sha256": "b4ac65cee52568fd61caa95d2991cf5f80795de6cfa59903e2e4d7b342308cf3",
+              "version": 1
+            },
+            "status": "missing"
+          }
+        },
+        "edges": [
+          {
+            "from": "work:1",
+            "relation": "belongs_to_project",
+            "to": "project:1"
+          },
+          {
+            "from": "work:1",
+            "relation": "created_by",
+            "to": "inheritor:29"
+          },
+          {
+            "from": "inheritor:29",
+            "relation": "participates_in",
+            "to": "project:1"
+          },
+          {
+            "from": "application:103",
+            "relation": "requests_use_of",
+            "to": "work:1"
+          },
+          {
+            "from": "review:103",
+            "relation": "reviews",
+            "to": "application:103"
+          },
+          {
+            "from": "license:51",
+            "relation": "licenses_application",
+            "to": "application:103"
+          },
+          {
+            "from": "asset:1",
+            "relation": "registered_version_of",
+            "to": "work:1"
+          },
+          {
+            "from": "log:308",
+            "relation": "records",
+            "to": "application:103"
+          },
+          {
+            "from": "log:309",
+            "relation": "records",
+            "to": "license:51"
+          }
+        ],
+        "nodes": [
+          {
+            "code": "WRK-000001",
+            "id": "work:1",
+            "media_type": "image",
+            "title": "【模拟】云箔编结·档案照片（001）",
+            "type": "work"
+          },
+          {
+            "code": "PRJ-000001",
+            "id": "project:1",
+            "name": "【模拟】晴溪·云箔编结（01）",
+            "type": "project"
+          },
+          {
+            "code": "IHR-000029",
+            "id": "inheritor:29",
+            "name": "【虚构】桐弦传习员029",
+            "type": "inheritor"
+          },
+          {
+            "applicant_id": 9,
+            "application_no": "APP-000103",
+            "id": "application:103",
+            "purpose": "证据独立实验",
+            "requested_end_on": "2026-12-29",
+            "requested_start_on": "2026-12-19",
+            "status": "approved",
+            "submitted_at": "2026-12-19 12:54:53",
+            "type": "application",
+            "usage_scope": "课程模拟",
+            "withdrawn_at": null
+          },
+          {
+            "decision": "approved",
+            "id": "review:103",
+            "review_note": "固定实验用例",
+            "reviewed_at": "2026-12-19 12:54:53",
+            "reviewer_id": 2,
+            "type": "review"
+          },
+          {
+            "id": "license:51",
+            "issued_at": "2026-12-19 12:54:53",
+            "license_no": "LIC-000051",
+            "type": "license",
+            "valid_from": "2026-12-19",
+            "valid_until": "2026-12-29"
+          },
+          {
+            "id": "asset:1",
+            "type": "asset",
+            "version": 1
+          },
+          {
+            "action": "application.approved",
+            "actor_id": 2,
+            "id": "log:308",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          },
+          {
+            "action": "license.issue",
+            "actor_id": 2,
+            "id": "log:309",
+            "occurred_at": "2026-12-19 12:54:53",
+            "type": "log"
+          }
+        ]
+      }
+    }
+  },
+  "date_basis": "UTC; future/expired use injected as-of dates"
+}

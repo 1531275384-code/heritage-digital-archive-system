@@ -1,0 +1,640 @@
+{
+  "environment": {
+    "cpu_model": "Intel(R) Core(TM) Ultra X9 378H",
+    "physical_cores": 16,
+    "memory_bytes": 33873752064,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "packages": {
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9",
+      "Waitress": "3.0.2"
+    },
+    "algorithm_implementation": "Python standard library, repository algorithms package",
+    "start_time": "2026-12-19T20:54:48+08:00",
+    "git_commit": "030eed0b3cfeed4d45b314b019c806f7acc32e72"
+  },
+  "seconds": 0.08234730002004653,
+  "results": [
+    {
+      "case": "visible_graph_nodes",
+      "expected": [
+        "event:1",
+        "inheritor:1",
+        "project:1",
+        "region:1",
+        "technique:1",
+        "work:1"
+      ],
+      "actual": [
+        "event:1",
+        "inheritor:1",
+        "project:1",
+        "region:1",
+        "technique:1",
+        "work:1"
+      ],
+      "passed": true
+    },
+    {
+      "case": "database_edges",
+      "expected": [
+        [
+          "event",
+          "project",
+          "features_project"
+        ],
+        [
+          "project",
+          "inheritor",
+          "has_inheritor"
+        ],
+        [
+          "project",
+          "region",
+          "located_in"
+        ],
+        [
+          "technique",
+          "project",
+          "belongs_to_project"
+        ],
+        [
+          "work",
+          "inheritor",
+          "created_by"
+        ],
+        [
+          "work",
+          "project",
+          "belongs_to_project"
+        ]
+      ],
+      "actual": [
+        [
+          "event",
+          "project",
+          "features_project"
+        ],
+        [
+          "project",
+          "inheritor",
+          "has_inheritor"
+        ],
+        [
+          "project",
+          "region",
+          "located_in"
+        ],
+        [
+          "technique",
+          "project",
+          "belongs_to_project"
+        ],
+        [
+          "work",
+          "inheritor",
+          "created_by"
+        ],
+        [
+          "work",
+          "project",
+          "belongs_to_project"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "one_hop",
+      "expected": {
+        "inheritor": 1,
+        "project": 1
+      },
+      "actual": {
+        "inheritor": 1,
+        "project": 1
+      },
+      "passed": true
+    },
+    {
+      "case": "two_hops",
+      "expected": {
+        "inheritor": 1,
+        "project": 1,
+        "event": 2,
+        "region": 2,
+        "technique": 2
+      },
+      "actual": {
+        "inheritor": 1,
+        "project": 1,
+        "event": 2,
+        "region": 2,
+        "technique": 2
+      },
+      "passed": true
+    },
+    {
+      "case": "cycle_and_hidden_draft",
+      "expected": [
+        5,
+        5,
+        false
+      ],
+      "actual": [
+        5,
+        5,
+        false
+      ],
+      "passed": true
+    },
+    {
+      "case": "shortest_typed_path",
+      "expected": [
+        "belongs_to_project",
+        "located_in"
+      ],
+      "actual": [
+        "belongs_to_project",
+        "located_in"
+      ],
+      "passed": true
+    },
+    {
+      "case": "bounded_result",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "case": "maximum_depth_validation",
+      "expected": 400,
+      "actual": 400,
+      "passed": true
+    }
+  ],
+  "paths": {
+    "1": {
+      "items": [
+        {
+          "distance": 1,
+          "node": {
+            "code": "IHR-000001",
+            "id": 1,
+            "kind": "inheritor",
+            "label": "示例传承人"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "created_by",
+              "reverse": false,
+              "to": {
+                "code": "IHR-000001",
+                "id": 1,
+                "kind": "inheritor",
+                "label": "示例传承人"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 1,
+          "node": {
+            "code": "PRJ-000001",
+            "id": 1,
+            "kind": "project",
+            "label": "实验项目"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            }
+          ]
+        }
+      ],
+      "recommendations": [],
+      "start": {
+        "code": "WRK-000001",
+        "id": 1,
+        "kind": "work",
+        "label": "WRK-000001"
+      }
+    },
+    "2": {
+      "items": [
+        {
+          "distance": 1,
+          "node": {
+            "code": "IHR-000001",
+            "id": 1,
+            "kind": "inheritor",
+            "label": "示例传承人"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "created_by",
+              "reverse": false,
+              "to": {
+                "code": "IHR-000001",
+                "id": 1,
+                "kind": "inheritor",
+                "label": "示例传承人"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 1,
+          "node": {
+            "code": "PRJ-000001",
+            "id": 1,
+            "kind": "project",
+            "label": "实验项目"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 2,
+          "node": {
+            "code": "EVT-000001",
+            "id": 1,
+            "kind": "event",
+            "label": "实验活动"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            },
+            {
+              "from": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              },
+              "relation": "features_project",
+              "reverse": true,
+              "to": {
+                "code": "EVT-000001",
+                "id": 1,
+                "kind": "event",
+                "label": "实验活动"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 2,
+          "node": {
+            "code": "RGN-000001",
+            "id": 1,
+            "kind": "region",
+            "label": "模拟省"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            },
+            {
+              "from": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              },
+              "relation": "located_in",
+              "reverse": false,
+              "to": {
+                "code": "RGN-000001",
+                "id": 1,
+                "kind": "region",
+                "label": "模拟省"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 2,
+          "node": {
+            "code": "TEC-000001",
+            "id": 1,
+            "kind": "technique",
+            "label": "实验技艺"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            },
+            {
+              "from": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              },
+              "relation": "belongs_to_project",
+              "reverse": true,
+              "to": {
+                "code": "TEC-000001",
+                "id": 1,
+                "kind": "technique",
+                "label": "实验技艺"
+              }
+            }
+          ]
+        }
+      ],
+      "recommendations": [],
+      "start": {
+        "code": "WRK-000001",
+        "id": 1,
+        "kind": "work",
+        "label": "WRK-000001"
+      }
+    },
+    "4": {
+      "items": [
+        {
+          "distance": 1,
+          "node": {
+            "code": "IHR-000001",
+            "id": 1,
+            "kind": "inheritor",
+            "label": "示例传承人"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "created_by",
+              "reverse": false,
+              "to": {
+                "code": "IHR-000001",
+                "id": 1,
+                "kind": "inheritor",
+                "label": "示例传承人"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 1,
+          "node": {
+            "code": "PRJ-000001",
+            "id": 1,
+            "kind": "project",
+            "label": "实验项目"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 2,
+          "node": {
+            "code": "EVT-000001",
+            "id": 1,
+            "kind": "event",
+            "label": "实验活动"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            },
+            {
+              "from": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              },
+              "relation": "features_project",
+              "reverse": true,
+              "to": {
+                "code": "EVT-000001",
+                "id": 1,
+                "kind": "event",
+                "label": "实验活动"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 2,
+          "node": {
+            "code": "RGN-000001",
+            "id": 1,
+            "kind": "region",
+            "label": "模拟省"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            },
+            {
+              "from": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              },
+              "relation": "located_in",
+              "reverse": false,
+              "to": {
+                "code": "RGN-000001",
+                "id": 1,
+                "kind": "region",
+                "label": "模拟省"
+              }
+            }
+          ]
+        },
+        {
+          "distance": 2,
+          "node": {
+            "code": "TEC-000001",
+            "id": 1,
+            "kind": "technique",
+            "label": "实验技艺"
+          },
+          "path": [
+            {
+              "from": {
+                "code": "WRK-000001",
+                "id": 1,
+                "kind": "work",
+                "label": "WRK-000001"
+              },
+              "relation": "belongs_to_project",
+              "reverse": false,
+              "to": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              }
+            },
+            {
+              "from": {
+                "code": "PRJ-000001",
+                "id": 1,
+                "kind": "project",
+                "label": "实验项目"
+              },
+              "relation": "belongs_to_project",
+              "reverse": true,
+              "to": {
+                "code": "TEC-000001",
+                "id": 1,
+                "kind": "technique",
+                "label": "实验技艺"
+              }
+            }
+          ]
+        }
+      ],
+      "recommendations": [],
+      "start": {
+        "code": "WRK-000001",
+        "id": 1,
+        "kind": "work",
+        "label": "WRK-000001"
+      }
+    }
+  },
+  "fixture": {
+    "visible_nodes": 6,
+    "visible_edges": 6,
+    "hidden_drafts": 1,
+    "cycle": "work → project → inheritor → work"
+  }
+}

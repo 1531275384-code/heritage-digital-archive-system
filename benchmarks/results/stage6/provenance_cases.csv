@@ -1,0 +1,11 @@
+﻿case,expected,actual,passed
+pending,"""not_issued""","""not_issued""",True
+rejected,"""not_issued""","""not_issued""",True
+complete_active_chain,"[""verified"", ""verified"", ""active"", ""verified"", ""unbound"", ""unregistered""]","[""verified"", ""verified"", ""active"", ""verified"", ""unbound"", ""unregistered""]",True
+future,"""not_yet_valid""","""not_yet_valid""",True
+expired,"""expired""","""expired""",True
+file_matched,"""matched""","""matched""",True
+file_modified,"""mismatch""","""mismatch""",True
+file_missing,"""missing""","""missing""",True
+unauthorized,404,404,True
+audit_gap,"""incomplete""","""incomplete""",True

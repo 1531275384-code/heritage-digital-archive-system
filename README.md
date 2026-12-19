@@ -83,6 +83,8 @@ $env:HERITAGE_INDEX_FILE = (Resolve-Path 'instance/public-search.json.gz').Path
 
 测试使用隔离数据库。课程知识点覆盖 E-R 建模、关系模型、候选码与外键、函数依赖及 3NF、SQL 查询与更新、视图、索引、触发器、事务、并发、安全与备份恢复。[课程报告 Markdown](docs/course_design_report.md) · [课程报告 Word](docs/course_design_report.docx) · [测试报告](docs/test_report.md) · [后端接口](docs/backend.md)
 
+综合报告第八章记录独立标注检索对照、授权证据核验、数据质量与三种规模的容量实验。第九章汇集单元、接口、数据库与实机浏览器测试。实验仓保留查询规则、逐次测量及图表生成脚本。[综合报告 Word](docs/upgrade_report.docx) · [实验报告](docs/experiment_report.md) · [原始结果与复现](benchmarks/results/stage6/README.md)
+
 ## GitHub 版本管理
 
 主分支为 `main`。阶段任务各自验收后明确暂存、提交并推送，本地与远程 SHA 通过 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main` 核对。演示库、备份、会话密钥、账号文件、导出数据和虚拟环境留在本机。[私有 GitHub 仓库](https://github.com/1531275384-code/heritage-digital-archive-system) · [阶段提交记录](docs/development_progress.md)

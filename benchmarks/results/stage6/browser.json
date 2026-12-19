@@ -1,0 +1,29 @@
+{
+  "environment": {
+    "cpu_model": "Intel(R) Core(TM) Ultra X9 378H",
+    "physical_cores": 16,
+    "memory_bytes": 33873752064,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "packages": {
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9",
+      "Waitress": "3.0.2"
+    },
+    "algorithm_implementation": "Python standard library, repository algorithms package",
+    "start_time": "2026-12-19T20:56:21+08:00",
+    "git_commit": "030eed0b3cfeed4d45b314b019c806f7acc32e72"
+  },
+  "edge": "159.0.4402.55",
+  "playwright": "1.62.1",
+  "scenarios": 3,
+  "application": "APP-000101",
+  "license": "LIC-000051",
+  "imported": "WRK-920001",
+  "file": "matched",
+  "index_updated": true,
+  "screenshots": 0
+}
