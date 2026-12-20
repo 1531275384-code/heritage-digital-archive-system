@@ -17,7 +17,7 @@ from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.shared import Cm, Pt, RGBColor
 from PIL import Image
 
-REPO = "https://github.com/1531275384-code/heritage-digital-archive-system/blob/report/course-design/"
+REPO = "https://github.com/1531275384-code/heritage-digital-archive-system/blob/main/"
 PAGE_WIDTH = 16
 LINK = re.compile(r"\[([^\[\]]+)\]\(([^)]+)\)")
 IMAGE = re.compile(r"!\[(.+)\]\(([^)]+)\)")

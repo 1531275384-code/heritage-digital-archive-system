@@ -1,92 +1,137 @@
 # 面向非遗数字资源的智能档案检索、数据治理与授权溯源系统
 
-系统已提供多字段 TF-IDF 检索、可见档案的关联路径以及授权证据核验。SQLite 支持项目来源、CSV/JSON 目录交换、媒体版本和文件指纹。[运行接口](docs/algorithms.md) · [需求规格](docs/requirements.md) · [应用案例](docs/application_scenarios.md) · [技术报告](docs/upgrade_report.md) · [Word 初稿](docs/upgrade_report.docx)
+一个基于 Python、Flask 和 SQLite 的本科综合课程设计项目。系统管理非遗项目、传承人、技艺、活动及数字作品，将主题检索、关联浏览、授权办理与证据核验连成完整业务流程。仓库中的项目、人物、媒体和授权均为课程模拟资源。
 
-关系数据库课程设计项目。系统管理非遗项目、传承人、技艺、数字作品元数据和传承活动。普通用户对已发布作品提交授权申请，专家作出最终决定，审核通过时在同一 SQLite 事务发放许可。用户按权限查询授权历史。项目名称、人物及授权资料均为教学模拟数据。
+[正式报告 PDF](docs/course_design_report.pdf) · [Word](docs/course_design_report.docx) · [Markdown](docs/course_design_report.md) · [快速开始](#环境配置与快速开始) · [实验复现](#数据重建与实验复现)
 
-## 技术栈与功能
+## 应用背景与价值
 
-- Python 3.12+、Flask 3.1、Werkzeug 3.1、Jinja2。
-- SQLite 3.37+、Python `sqlite3`、原生参数化 SQL、外键、视图、索引和触发器。
-- 原生 HTML、CSS、JavaScript 和 Canvas。作品展示本地占位封面。
+档案资料需要跨格式归集，使用者常常先知道一种材料或技艺，再寻找相关作品。作品选定后，申请人和审核人员还需要查明项目、创作者、许可范围及办理过程。系统以稳定业务编号和关系约束保存这些事实，以排序和关系路径帮助发现资源，以授权记录和文件指纹支持分项复核。
 
-| 模块 | 已实现功能 |
+## 核心功能与实机界面
+
+| 功能 | 实际操作 |
 | --- | --- |
-| 档案 | 项目筛选分页和详情，传承人、技艺及活动管理，作品草稿、发布和归档 |
-| 授权 | 申请、撤回、专家审核、发证、有效期和历史查询 |
-| 账号 | 登录、退出、个人资料、角色及记录归属控制。管理员账号管理和日志查询通过接口访问 |
-| 统计 | 档案总览、类别与地区分布、年度活动和授权统计 |
+| 档案管理 | 按地区、类别筛选项目，维护人物、技艺、活动和作品，按角色管理草稿、发布与归档 |
+| 智能检索 | 按业务编号精确定位，用主题词排序，查看字段贡献并按地区、类别和媒体类型筛选 |
+| 关系浏览 | 从档案发起有限深度查询，查看可见实体及带类型的关联路径 |
+| 授权办理 | 普通用户申请或撤回，专家终审，审核通过时同一事务生成许可 |
+| 证据核验 | 查看申请、审核、许可、审计和文件版本的分项状态，核对实际文件字节 |
+| 数据治理 | 管理员导入目录、查阅批次诊断、登记文件版本，发布后刷新检索索引 |
 
-公开样本、三档模拟库及实际操作命令见[数据使用说明](data/README.md)。[报告第四章](docs/upgrade_report.md#data-design)说明交换边界、完整性与规模实测。
+![实机检索结果与字段贡献](docs/report_assets/stage4/04-search-results.png)
 
-登录后可在智能检索、作品详情和授权记录中完成“检索—申请—审核—证据核对”。管理员在数据管理页提交交换包，并可审阅发布新增作品。[启动、API 与验收](docs/web_integration.md) · [第七章 系统功能实现](docs/upgrade_report.md#web-implementation) · [实机截图](docs/report_assets/stage4/README.md)
+![实机授权证据链与核验结果](docs/report_assets/stage4/08-evidence.png)
 
-## 数据库与项目目录
+[关联关系图、目录导入、专家审核及完整实机截图](docs/report_assets/stage4/README.md)
 
-版本 7 数据库含 13 张核心表、3 张扩展表和 1 张运行元数据表，共有 6 个视图、23 个显式索引和 53 个触发器。项目传承人与活动项目采用联合主键。作品的联合外键核验项目与创作者配对，审核的延迟外键保证通过时存在许可。[数据库设计摘要](docs/database_design_summary.md)
+## 问题、算法、数据与算力
+
+| 维度 | 系统实现 |
+| --- | --- |
+| 问题 | 针对目录分散、主题发现、实体关联和授权复核，建立按角色办理的业务场景 |
+| 算法 | 多字段加权 TF-IDF、带类型邻接表 BFS、分项授权核验 |
+| 数据 | SQLite 保存核心业务事实，CSV 与嵌套 JSON 交换目录，媒体按文件登记版本 |
+| 算力 | CPU 执行 SQL、稀疏累加和图遍历，版本化缓存减少重复构建，分块读取文件 |
+
+![四维技术框架](docs/report_assets/application/framework.png)
+
+## 系统技术架构
+
+浏览器经 Flask 路由访问业务服务。服务在 SQLite 快照内读取可见档案并调用算法。写事务提交业务数据与缓存版本。正式运行由 Waitress 提供 WSGI 服务，公开检索索引可离线构建并在启动时装载。
+
+![六层系统技术架构](docs/report_assets/stage5/architecture.png)
+
+## 核心算法
+
+- **智能检索**使用 Unicode 规范化、字符一元和二元特征、稀疏倒排及归一化余弦。名称、技艺、摘要和关联信息独立评分。基准脚本可执行 SQL 字面匹配、标题 TF-IDF 和加权 TF-IDF。
+- **关联分析**以外键及桥表构建带类型邻接表。BFS 入队去重并记录前驱，输出可核对的最少跳数路径。图和查询遵守现有可见范围。
+- **授权证据链**按角色及归属读取办件，分别核对档案关系、期限、日志和媒体字节。SHA-256 用于文件完整性。历史许可关联作品，签发时的具体文件版本在证据中标为未绑定。
+
+## 多形式数据管理
+
+数据库 v7 有 **13 张核心表、3 张治理扩展表和 1 张运行元数据表**，包括 6 个视图、23 个显式索引和 53 个触发器。作品项目与创作者通过复合外键约束，审核与许可通过延迟外键和事务实现一致性。
+
+公开样本提供四份 CSV、两种版本的 JSON 目录、两个 JSON Schema，以及自制图片、音频、视频和文本各一件。目录导入保留批次诊断，异常时回滚整批业务记录。SQLite 数据库、密钥与本机演示账号口令由运行环境生成。[样本及媒体清单](data/README.md) · [数据库设计](docs/database_design_summary.md)
+
+## 实际实验与测试
+
+48 条课程模拟查询按六类意图拆分，12 条用于权重选择，36 条用于独立测试。每种方法记录 108 次热请求计时。以下为测试集宏平均指标。
+
+| 方法 | P@5 | R@10 | MRR | NDCG@10 | P95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SQL 字面匹配 | 0.033 | 0.167 | 0.167 | 0.167 | 10.337 ms |
+| 单字段 TF-IDF | 0.406 | 0.619 | 0.625 | 0.598 | 11.078 ms |
+| 多字段加权 TF-IDF | 0.556 | 0.924 | 0.873 | 0.861 | 12.167 ms |
+
+容量实验覆盖 **1,317、9,787 和 99,327 条核心业务记录**，每档三轮。Large 授权历史 SQL 的 P95 中位数由 2.643 ms 降至 0.031 ms，按相同数据及明确索引条件对照。85 项自动化测试及三个浏览器工作流通过。指标对应课程模拟语料、本机单进程和报告所列参数。
+
+[原始 CSV、JSON 和运行命令](benchmarks/results/stage6/README.md) · [实验图表](docs/report_assets/stage6/README.md) · [测试报告](docs/test_report.md)
+
+## 技术栈
+
+Python 3.12+、Flask、Werkzeug、Jinja2、SQLite 3.37+、原生 HTML/CSS/JavaScript、Waitress。Playwright 用于可选的浏览器验收。
+
+## 项目目录
 
 ```text
-heritage_system/
-├── app.py / config.py / db.py    Flask 工厂、配置和 SQLite 连接
-├── routes/                      页面和 API 蓝图
-├── services/                    业务逻辑、参数化 SQL 与事务
-├── utils/                       权限装饰器与数据校验
-├── sql/                         表、约束、视图、索引、触发器和迁移
-├── scripts/                     初始化、模拟数据、导出和查询计划
-├── templates/ / static/         页面模板、样式、交互与本地插图
-├── tests/                       数据库、事务、权限、备份与接口测试
-├── benchmarks/                SQL、检索、关系与本机并发基准
-├── docs/                        课程报告、数据库设计和测试记录
-└── instance/                    本机数据库及本机演示账号文件
+algorithms/            检索、关系遍历和证据判定
+routes/  services/     Flask 接口、业务服务与事务
+sql/                   表结构、约束、索引及增量迁移
+scripts/               建库、数据交换、索引、浏览器及报告工具
+templates/  static/    页面与静态资源
+data/                  自制样本、交换模式及生成统计
+tests/                 数据库、算法、权限、接口与事务测试
+benchmarks/            实验方法、标注、计时及分析
+docs/                  正式报告、设计文档、图表和实机截图
 ```
 
-[Waitress 正式启动、Docker 与性能复现](docs/cpu_deployment.md) · [第三章 系统总体设计](docs/upgrade_report.md#system-design) · [第六章 技术架构与算力设计](docs/upgrade_report.md#cpu-architecture)
+## 环境配置与快速开始
 
-## 在 Windows 上运行
-
-先安装 Python 3.12 或更新版本。访问私有仓库需要仓库权限。已将源码下载到本机时，直接打开项目根目录的 PowerShell。
+仓库公开可克隆。在 Windows PowerShell 中执行以下命令。若系统没有 `py` 启动器，可用已安装的 Python 3.12+ 执行 `python -m venv .venv`。
 
 ```powershell
 git clone https://github.com/1531275384-code/heritage-digital-archive-system.git
 cd heritage-digital-archive-system
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -c "import sqlite3; print(sqlite3.sqlite_version)"
-.\.venv\Scripts\python.exe scripts/init_db.py
-.\.venv\Scripts\python.exe scripts/seed_data.py
-.\.venv\Scripts\python.exe scripts/build_search_index.py
+$python = '.\.venv\Scripts\python.exe'
+& $python -m pip install -r requirements.txt
+& $python scripts/init_db.py
+& $python scripts/seed_data.py --size small
+& $python scripts/build_search_index.py
 $env:HERITAGE_INDEX_FILE = (Resolve-Path 'instance/public-search.json.gz').Path
-.\.venv\Scripts\python.exe wsgi.py
+& $python wsgi.py --host 127.0.0.1 --port 5000 --threads 4
 ```
 
-如果系统未提供 `py`，在确认 `python --version` 为 3.12 或更新后运行 `python -m venv .venv`。上文直接调用虚拟环境解释器，适用于 PowerShell 禁止运行激活脚本的机器。
+打开[本机登录页](http://127.0.0.1:5000/login)。使用生成器打印的本机凭据文件选择普通用户、专家或管理员。已含业务数据的库运行初始化脚本即可增量迁移，模拟数据生成使用新库。可用 `--report exports/seed-check.md` 指定本机验收报告。[演示账号](docs/demo_accounts.example.md) · [Docker 与正式部署](docs/cpu_deployment.md)
 
-打开[本机登录页](http://127.0.0.1:5000/login)。生成脚本会打印本机账号文件的路径。默认管理员用户名为 `demo_admin01`，其口令对应文件中的 `DEMO_ADMIN01`。使用其他角色时按文件中的用户名与口令对应登录。[账号获取说明](docs/demo_accounts.example.md)
+## 数据重建与实验复现
 
-`scripts/init_db.py` 可重入并在必要时迁移已有项目库。模拟数据生成保留已有业务数据，已有数据时会提示退出。验证初始模拟数据、重置完整原始模拟库或实验不同数据时，使用以下命令并选择新的本机实验库。业务操作后的演示库应继续使用原有记录。
+目录交换使用独立实验库。同一示例可分别从 CSV 和 JSON 导入，也可将导出目录重新导入空库。
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/init_db.py --db instance/heritage-experiments.db
-.\.venv\Scripts\python.exe scripts/seed_data.py --db instance/heritage-experiments.db
-.\.venv\Scripts\python.exe scripts/seed_data.py --db instance/heritage-experiments.db --verify-only
-.\.venv\Scripts\python.exe scripts/export_data.py --db instance/heritage-experiments.db
+$python = '.\.venv\Scripts\python.exe'
+& $python scripts/catalog_exchange.py import --format json --db instance/exchange-json.db --path data/samples/json/catalog.json
+& $python scripts/catalog_exchange.py import --format csv --db instance/exchange-csv.db --path data/samples/csv
+& $python scripts/export_data.py --db instance/exchange-json.db --format catalog-csv --output-dir exports/catalog-csv
+& $python scripts/export_data.py --db instance/exchange-csv.db --format json --output-dir exports/catalog-json
+& $python scripts/seed_data.py --size medium --db instance/scale-medium.db
+& $python -m unittest discover -s tests -v
+& $python -m benchmarks.stage6_search --rounds 3 --output exports/retrieval
+& $python -m benchmarks.stage6_cases --output exports/functional-cases
+& $python -m benchmarks.stage6_capacity --size small --round 1 --samples 30 --output exports/capacity-small-1.json
 ```
 
-模拟业务使用固定种子 2026。需要验证可重复生成时，可对内容仍与生成标记一致的原始实验库使用 `--reset`。新账号口令独立生成，以重置时报告的本机文件为准。指定 Flask 使用实验库时，启动前运行 `$env:HERITAGE_DATABASE = 'instance/heritage-experiments.db'`。导出的 CSV 默认进入本机 `exports/`。
+模拟数据使用固定业务种子 2026。复现三档九轮容量、浏览器场景及制图见[实验复现说明](benchmarks/results/stage6/README.md)。
 
-## 测试与课程材料
+## 正式报告与技术文档
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe scripts/analyze_query_plans.py
-```
+| 资料 | 链接 |
+| --- | --- |
+| 54 页课程设计报告 | [PDF](docs/course_design_report.pdf) · [Word](docs/course_design_report.docx) · [Markdown](docs/course_design_report.md) |
+| 需求与设计 | [需求](docs/requirements.md) · [应用场景](docs/application_scenarios.md) · [系统总览](docs/system_overview.md) |
+| 数据库 | [E-R 图源](docs/erd.mmd) · [关系模式](docs/relationship_schema.md) · [数据字典](docs/data_dictionary.md) |
+| 算法、网页及接口 | [算法](docs/algorithms.md) · [Flask API](docs/backend.md) · [Web 集成](docs/web_integration.md) |
+| 实验与部署 | [实验报告](docs/experiment_report.md) · [测试报告](docs/test_report.md) · [发布复现记录](docs/release_verification.md) · [CPU 部署](docs/cpu_deployment.md) |
 
-测试使用隔离数据库。课程知识点覆盖 E-R 建模、关系模型、候选码与外键、函数依赖及 3NF、SQL 查询与更新、视图、索引、触发器、事务、并发、安全与备份恢复。[课程报告 Markdown](docs/course_design_report.md) · [课程报告 Word](docs/course_design_report.docx) · [测试报告](docs/test_report.md) · [后端接口](docs/backend.md)
-
-正式课程报告贯通应用需求、数据库、算法、部署及系统实测。第八章记录独立标注检索对照、关联和授权核验、数据质量与三种规模的容量实验。第九章汇集单元、接口、数据库与浏览器测试。[正式报告 PDF](docs/course_design_report.pdf) · [实验报告](docs/experiment_report.md) · [原始结果与复现](benchmarks/results/stage6/README.md)
-
-报告正文以 Markdown 为编辑源。安装 python-docx 和 Pillow 后运行 `python -m scripts.build_course_report` 生成 Word。在安装 WPS 的 Windows 环境运行 `scripts/export_course_report.ps1` 可更新自动目录和页码，导出同一版 PDF。
-
-## GitHub 版本管理
-
-主分支为 `main`。阶段任务各自验收后明确暂存、提交并推送，本地与远程 SHA 通过 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main` 核对。演示库、备份、会话密钥、账号文件、导出数据和虚拟环境留在本机。[私有 GitHub 仓库](https://github.com/1531275384-code/heritage-digital-archive-system) · [阶段提交记录](docs/development_progress.md)
+Markdown 为报告编辑源。安装 python-docx 和 Pillow 后运行 `python -m scripts.build_course_report` 生成 Word。在装有 WPS 的 Windows 环境执行 `./scripts/export_course_report.ps1` 更新目录并生成 PDF。

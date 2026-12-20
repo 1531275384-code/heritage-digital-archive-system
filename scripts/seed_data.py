@@ -23,7 +23,6 @@ from scripts.seed_validation import (
 )
 
 
-DEFAULT_REPORT = PROJECT_ROOT / "docs" / "seed_data_report.md"
 SIMULATION_START = datetime(2026, 1, 5, 9, tzinfo=timezone.utc)
 CATEGORY_THEMES = {
     "传统技艺": ("云箔编结", "灯笺拓印", "竹络细编"),
@@ -503,9 +502,7 @@ def main() -> int:
     parser.add_argument("--size", choices=SCALE_FACTORS, default="small", help="核心记录规模")
     args = parser.parse_args()
     database = args.db.expanduser().resolve()
-    report_path = args.report.expanduser().resolve() if args.report else (
-        DEFAULT_REPORT if database == DEFAULT_DB_PATH else None
-    )
+    report_path = args.report.expanduser().resolve() if args.report else None
     if report_path is not None and (report_path == database or report_path.suffix.lower() != ".md"):
         parser.error("--report 必须指向独立的 .md 文件。")
     try:

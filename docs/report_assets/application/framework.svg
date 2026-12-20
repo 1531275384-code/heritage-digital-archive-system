@@ -10,17 +10,17 @@
 <rect x="251" y="28" width="216" height="57" fill="#19364A" stroke="white"/>
 <text x="359" y="56" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="white">算法</text>
 <rect x="251" y="86" width="216" height="156" fill="#EEF5F5" stroke="white"/>
-<text x="359" y="113" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">字面匹配、关系查询</text>
-<text x="359" y="159" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增排序与路径解释</text>
-<text x="359" y="205" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增证据核验</text>
+<text x="359" y="113" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">多字段加权 TF-IDF</text>
+<text x="359" y="159" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">邻接表 BFS 与路径</text>
+<text x="359" y="205" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">分项证据核验</text>
 <polyline points="468,160 488,160" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="479.13005077220714,164.61779175541483 488,160 479.13005077220714,155.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
 <rect x="490" y="28" width="216" height="57" fill="#19364A" stroke="white"/>
 <text x="598" y="56" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="white">数据</text>
 <rect x="490" y="86" width="216" height="156" fill="#EEF5F5" stroke="white"/>
-<text x="598" y="113" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">13 表、CSV、元数据</text>
-<text x="598" y="159" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增交换用 JSON</text>
-<text x="598" y="205" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增版本与来源凭据</text>
+<text x="598" y="113" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">SQLite v7、CSV、JSON</text>
+<text x="598" y="159" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">批次校验与回滚</text>
+<text x="598" y="205" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">文件版本与项目来源</text>
 <polyline points="707,160 727,160" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="718.1300507722071,164.61779175541483 727,160 718.1300507722071,155.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
 <rect x="729" y="28" width="216" height="57" fill="#19364A" stroke="white"/>

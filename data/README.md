@@ -6,7 +6,7 @@
 | --- | --- |
 | [samples/json/catalog.json](samples/json/catalog.json) | 一个自编项目、一个地区、一项技艺和一条来源；单个 JSON 对象含地区数组及项目子数组。 |
 | [samples/csv](samples/csv) | 对同一批数据执行实际导出的四份关系文件。文本 UTF-8，表头固定，空单元格表示允许为空的字段。 |
-| [schemas/catalog-v1.schema.json](schemas/catalog-v1.schema.json) | JSON 交换契约，交换版本 1 独立于数据库版本 6。枚举、编号、必填、可空列与嵌套层级均在此定义。 |
+| [schemas/catalog-v1.schema.json](schemas/catalog-v1.schema.json) | JSON 交换契约，交换版本 1 独立于 SQLite 模式版本。枚举、编号、必填、可空列与嵌套层级均在此定义。 |
 | [samples/media](samples/media) | 程序生成的 64×64 双色方格 PNG、半秒方波 WAV、六帧灰阶条纹 Y4M 视频和 UTF-8 文本说明。 |
 | [samples/media_manifest.json](samples/media_manifest.json) | 逐文件的相对路径、模拟作品编号、版本、媒体类别、实际字节数及 SHA-256。 |
 | [evaluation](evaluation) | 三档模拟库按表行数、校验结果、独立两次生成耗时、大小与指纹。 |

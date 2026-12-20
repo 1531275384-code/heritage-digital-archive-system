@@ -21,7 +21,7 @@ $env:HERITAGE_INDEX_FILE = (Resolve-Path 'instance/public-search.json.gz').Path
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-`python app.py` 继续用于本地开发。正式入口 `wsgi.py` 使用 Waitress 单进程线程池，并在开始接收请求前预热公开加权索引。已有索引仅在版本与 SQLite 快照匹配时加载。可用 `HERITAGE_MEDIA_ROOT` 设置受控媒体目录，`HERITAGE_INSTANCE` 设置本地持久化配置目录，`HERITAGE_SECRET_KEY` 设置跨重启稳定的签名密钥。HTTPS 入口使用 `HERITAGE_HTTPS=1` 启用安全 Cookie，公开部署的 TLS 由入口代理处理。[Waitress 部署指南](https://werkzeug.palletsprojects.com/en/stable/deployment/waitress/)
+`python app.py` 继续用于本地开发。正式入口 `wsgi.py` 使用 Waitress 单进程线程池，并在开始接收请求前预热公开加权索引。已有索引仅在版本与 SQLite 快照匹配时加载。可用 `HERITAGE_MEDIA_ROOT` 设置受控媒体目录，`HERITAGE_INSTANCE` 设置本地持久化配置目录，`HERITAGE_SECRET_KEY` 设置跨重启稳定的签名密钥。HTTPS 入口使用 `HERITAGE_HTTPS=1` 启用安全 Cookie，公开部署的 TLS 由入口代理处理。[Waitress 部署指南](https://flask.palletsprojects.com/en/stable/deploying/waitress/)
 
 ## Docker
 
@@ -42,7 +42,7 @@ docker run --rm --name heritage-archive -p 127.0.0.1:5000:5000 -v heritage-archi
 
 版本 7 以增量 SQL 增加运行版本表和三个实测索引。主题检索在冷启动构建稀疏倒排表，热查询先读短版本键，只回表补齐 Top-K。网页筛选通过参数绑定取候选 ID；角色和可见范围与原 API 一致。公开落盘索引是受控目录内的 Gzip JSON Lines，按特征逐条加载。服务端缓存最多保留四个权限范围和算法组合，同一范围有新版本时替换旧结构。SQL 触发器将版本更新和实际数据变化纳入同一事务，文件失效后通过当前快照重建。
 
-图缓存按角色保留邻接表，BFS 首次访问记录前驱，达到深度或结果上限即停止扩张。授权核验的 SQL 读取结束后释放读快照，再分块核对媒体文件。批次导入把成功的外键编号查找保留到本批结束，仍由 SQLite 在写入时执行参照检查。详细设计见[第六章](upgrade_report.md#cpu-architecture)。
+图缓存按角色保留邻接表，BFS 首次访问记录前驱，达到深度或结果上限即停止扩张。授权核验的 SQL 读取结束后释放读快照，再分块核对媒体文件。批次导入把成功的外键编号查找保留到本批结束，仍由 SQLite 在写入时执行参照检查。详细设计见[第六章](course_design_report.md#heading-48)。
 
 ## 基准命令与计量口径
 

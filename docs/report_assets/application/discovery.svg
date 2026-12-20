@@ -5,7 +5,7 @@
 <rect x="26" y="43" width="156" height="47" fill="#EAF0F3" stroke="white"/>
 <text x="104" y="66" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">普通用户</text>
 <rect x="225" y="43" width="438" height="47" fill="#FAF1E7" stroke="#99551F"/>
-<text x="445" y="66" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">拟增 · 输入主题，限定可见作品</text>
+<text x="445" y="66" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">输入主题，限定可见作品</text>
 <polyline points="183,66 223,66" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="214.13005077220717,70.61779175541483 223,66 214.13005077220717,61.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="665,66 704,66" fill="none" stroke="#607787" stroke-width="2"/>
@@ -16,7 +16,7 @@
 <rect x="26" y="118" width="156" height="47" fill="#EAF0F3" stroke="white"/>
 <text x="104" y="141" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">检索服务</text>
 <rect x="225" y="118" width="438" height="47" fill="#FAF1E7" stroke="#99551F"/>
-<text x="445" y="141" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">拟增 · 按相关性排序并解释命中</text>
+<text x="445" y="141" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">按相关性排序并解释命中</text>
 <polyline points="183,141 223,141" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="214.13005077220717,145.61779175541483 223,141 214.13005077220717,136.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="665,141 704,141" fill="none" stroke="#607787" stroke-width="2"/>
@@ -27,7 +27,7 @@
 <rect x="26" y="193" width="156" height="47" fill="#EAF0F3" stroke="white"/>
 <text x="104" y="216" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">普通用户</text>
 <rect x="225" y="193" width="438" height="47" fill="#FAF1E7" stroke="#99551F"/>
-<text x="445" y="216" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">拟增 · 阅读关系路径，选择作品</text>
+<text x="445" y="216" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#99551F">阅读关系路径，选择作品</text>
 <polyline points="183,216 223,216" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="214.13005077220717,220.61779175541483 223,216 214.13005077220717,211.38220824458517" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="665,216 704,216" fill="none" stroke="#607787" stroke-width="2"/>
@@ -38,7 +38,7 @@
 <rect x="26" y="268" width="156" height="47" fill="#EAF0F3" stroke="white"/>
 <text x="104" y="291" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">普通用户</text>
 <rect x="225" y="268" width="438" height="47" fill="#E6F3EF" stroke="#12665F"/>
-<text x="445" y="291" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#12665F">现有 · 填写用途、范围、期限</text>
+<text x="445" y="291" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#12665F">填写用途、范围、期限</text>
 <polyline points="183,291 223,291" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="214.13005077220717,295.6177917554148 223,291 214.13005077220717,286.3822082445852" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="665,291 704,291" fill="none" stroke="#607787" stroke-width="2"/>
@@ -49,7 +49,7 @@
 <rect x="26" y="343" width="156" height="47" fill="#EAF0F3" stroke="white"/>
 <text x="104" y="366" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#19364A">授权服务</text>
 <rect x="225" y="343" width="438" height="47" fill="#E6F3EF" stroke="#12665F"/>
-<text x="445" y="366" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#12665F">现有 · 核对发布状态并提交</text>
+<text x="445" y="366" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#12665F">核对发布状态并提交</text>
 <polyline points="183,366 223,366" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="214.13005077220717,370.6177917554148 223,366 214.13005077220717,361.3822082445852" fill="none" stroke="#607787" stroke-width="2"/>
 <polyline points="665,366 704,366" fill="none" stroke="#607787" stroke-width="2"/>

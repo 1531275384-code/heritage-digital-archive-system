@@ -11,9 +11,9 @@ python scripts/init_db.py
 python app.py
 ```
 
-打开 `http://127.0.0.1:5000/login`，用 [模拟账号说明](demo_accounts.example.md) 中的账号登录。首次使用空数据库时，先运行 `python scripts/seed_data.py`。已有演示记录可直接使用，初始化会增量升级数据结构。旧传承人档案的等级为「未定级」，管理员可以在个人档案中补录。作品录入提供元数据接口，`storage_path` 是课程档案定位符，本阶段没有媒体上传或下载接口。
+打开 `http://127.0.0.1:5000/login`，用 [模拟账号说明](demo_accounts.example.md) 中的账号登录。首次使用空数据库时，先运行 `python scripts/seed_data.py`。已有数据库通过初始化命令增量迁移。作品 API 管理元数据，管理员可登记并核验受控目录中的文件。检索、图关联、授权证据及治理接口见 [Web 集成接口](web_integration.md)。
 
-默认数据库为 `instance/heritage.db`。`HERITAGE_DATABASE` 可指定独立数据文件。测试使用 `create_app({"TESTING": True, "DATABASE": path})`。普通 HTTP 仅用于本机演示，监听地址固定为回环地址。需要 HTTPS 环境时，可设置 `HERITAGE_HTTPS=1` 使会话 Cookie 仅随 HTTPS 发送。会话签名密钥从 `HERITAGE_SECRET_KEY` 或本机忽略文件 `instance/.env.flask-secret` 读取。
+默认数据库为 `instance/heritage.db`。`HERITAGE_DATABASE` 可指定独立数据文件。测试使用 `create_app({"TESTING": True, "DATABASE": path})`。开发入口默认监听回环地址，Waitress 的运行参数见 [CPU 部署](cpu_deployment.md)。HTTPS 部署可设置 `HERITAGE_HTTPS=1`。会话签名密钥从 `HERITAGE_SECRET_KEY` 或本机忽略文件 `instance/.env.flask-secret` 读取。
 
 ## 会话和权限
 

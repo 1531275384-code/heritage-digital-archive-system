@@ -1,6 +1,6 @@
-# 阶段 4 实机截图
+# 系统实机截图
 
-本组截图由 `scripts/verify_web_workflows.cjs` 在 1440×1000 的 Edge 视口中采集。系统使用独立 SQLite Small 模拟库、本机 Flask HTTP 服务及三类课程账号。截图中的名称、文件与授权记录均为课程样本。
+本组截图在最终发布验收期间由 `scripts/verify_web_workflows.cjs` 在 1440×1000 的 Edge 视口中重新采集。系统使用独立 SQLite Small 模拟库、本机 Flask HTTP 服务及三类课程账号。截图中的名称、文件与授权记录均为课程样本。
 
 | 截图 | 图注 |
 | --- | --- |

@@ -35,4 +35,4 @@ python -m unittest discover -s tests -v
 
 当前许可通过申请关联作品，文件版本独立登记。因此有许可时文件绑定状态为 `unbound`，无许可时为 `not_applicable`。文件一致仅说明本次核验的字节与登记指纹相符。申请、专家审核、发证及日志沿用原事务。
 
-[报告第五章](upgrade_report.md#algorithm-design) · [流程图源](report_assets/algorithm_flow.dot)
+[报告第五章](course_design_report.md#heading-37) · [流程图源](report_assets/algorithm_flow.dot)

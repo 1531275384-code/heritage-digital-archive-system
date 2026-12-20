@@ -8,8 +8,8 @@
 <ellipse cx="388.5" cy="98.0" rx="134.5" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
 <text x="388" y="98" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">维护档案、发布作品</text>
 <polyline points="567,73 567,98 619,98" fill="none" stroke="#607787" stroke-width="2"/>
-<ellipse cx="765.0" cy="98.0" rx="146.0" ry="25.0" fill="#FAF1E7" stroke="#99551F"/>
-<text x="765" y="98" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增 · 复核来源与证据</text>
+<ellipse cx="765.0" cy="98.0" rx="146.0" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
+<text x="765" y="98" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">复核来源与证据</text>
 <rect x="17" y="162" width="155" height="54" fill="#E8EFF2" stroke="white"/>
 <text x="95" y="189" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" fill="#19364A">传承人</text>
 <polyline points="172,189 201,189 201,159 567,159 567,164" fill="none" stroke="#607787" stroke-width="2"/>
@@ -35,6 +35,6 @@
 <ellipse cx="388.5" cy="371.0" rx="134.5" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
 <text x="388" y="371" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#19364A">申请使用、撤回待审项</text>
 <polyline points="567,346 567,371 619,371" fill="none" stroke="#607787" stroke-width="2"/>
-<ellipse cx="765.0" cy="371.0" rx="146.0" ry="25.0" fill="#FAF1E7" stroke="#99551F"/>
-<text x="765" y="371" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">拟增 · 按主题发现作品</text>
+<ellipse cx="765.0" cy="371.0" rx="146.0" ry="25.0" fill="#E6F3EF" stroke="#12665F"/>
+<text x="765" y="371" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#19364A">按主题发现作品</text>
 </svg>
