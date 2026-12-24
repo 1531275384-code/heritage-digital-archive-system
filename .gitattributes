@@ -1,3 +1,4 @@
 # File integrity checks use the exact bytes of each published fixture.
 data/samples/media/* binary
 data/samples/media/*.txt -text diff whitespace=cr-at-eol
+benchmarks/source_revision.txt export-subst

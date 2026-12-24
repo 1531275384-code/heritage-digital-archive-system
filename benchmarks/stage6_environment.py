@@ -3,11 +3,31 @@ import ctypes
 from datetime import datetime, timedelta, timezone
 from importlib.metadata import version
 import os
+from pathlib import Path
 import platform
+import re
 import sqlite3
 import struct
 import subprocess
 import sys
+
+
+def source_revision(root: Path) -> str | None:
+    """Read the revision from the current checkout or an exported source archive."""
+    if (root / ".git").exists():
+        try:
+            candidate = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=root, text=True, stderr=subprocess.DEVNULL
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            candidate = ""
+        if re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", candidate):
+            return candidate
+    try:
+        candidate = (root / "benchmarks" / "source_revision.txt").read_text(encoding="ascii").strip()
+    except (OSError, UnicodeError):
+        return None
+    return candidate if re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", candidate) else None
 
 
 def windows_hardware():
@@ -65,4 +85,4 @@ def environment():
             "packages": {name: version(name) for name in ("Flask", "Werkzeug", "Waitress")},
             "algorithm_implementation": "Python standard library, repository algorithms package",
             "start_time": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
-            "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()}
+            "git_commit": source_revision(Path(__file__).resolve().parents[1])}

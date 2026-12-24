@@ -90,6 +90,8 @@ docs/                  正式报告、设计文档、图表和实机截图
 
 仓库公开可克隆。在 Windows PowerShell 中执行以下命令。若系统没有 `py` 启动器，可用已安装的 Python 3.12+ 执行 `python -m venv .venv`。
 
+使用课程源码 ZIP 时，解压后进入包含 `README.md` 的目录，从创建虚拟环境开始。实验程序在 Git 检出中读取当前提交，在正式源码 ZIP 中读取封存的提交标识。
+
 ```powershell
 git clone https://github.com/1531275384-code/heritage-digital-archive-system.git
 cd heritage-digital-archive-system
