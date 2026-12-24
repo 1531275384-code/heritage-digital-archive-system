@@ -16,7 +16,7 @@
 
 非遗数字档案需要将项目、传承人、技艺、作品与授权记录关联起来。面向目录资料格式不一、主题发现困难、实体关系分散和许可难追查等问题，本设计在 Python、Flask 与 SQLite 上实现了统一的课程实验系统。关系数据库以业务编号、复合外键和事务保存核心事实，配合 CSV、嵌套 JSON 和媒体版本台账完成数据交换、批次治理及文件登记。检索采用字符级一元、二元特征和按字段构建的稀疏 TF-IDF，以加权余弦返回相关作品和字段贡献。带类型邻接表及广度优先搜索用于生成可追查的关联路径。授权服务按申请、审核、许可与操作记录构建证据链，以流式 SHA-256 核对登记文件的字节完整性。
 
-独立标注实验包含 48 条模拟查询，其中 12 条用于权重校准，36 条用于测试。多字段方法的 NDCG@10 和 Recall@10 分别为 0.861 和 0.924，单字段方法分别为 0.598 和 0.619。多字段方法的热请求 P95 为 12.167 ms。三档容量实验最大为 99,327 条核心业务记录。85 项自动化测试及三个浏览器业务场景均通过。实验反映本机单进程、课程模拟档案及已声明查询条件下的效果。
+基于预设目录事实规则构建的检索评价实验包含 48 条模拟查询，其中 12 条用于权重校准，36 条用于测试。多字段方法的 NDCG@10 和 Recall@10 分别为 0.861 和 0.924，单字段方法分别为 0.598 和 0.619。多字段方法的热请求 P95 为 12.167 ms。三档容量实验最大为 99,327 条核心业务记录。85 项自动化测试及三个浏览器业务场景均通过。实验反映本机单进程、课程模拟档案及已声明查询条件下的效果。
 
 关键词：非物质文化遗产，关系数据库，多字段检索，广度优先搜索，数据治理，授权溯源
 
@@ -26,7 +26,7 @@
 
 Intangible cultural heritage archives need stable links among catalog projects, practitioners, techniques, digital works, and authorization records. This course project addresses inconsistent data formats, limited topical discovery, scattered entity relations, and fragmented licensing evidence. The system uses Python, Flask, and SQLite. Business identifiers, composite foreign keys, and transactions preserve catalog and authorization facts. CSV, nested JSON, and a media version register support exchange, batch validation, and file registration. Retrieval uses character unigrams and bigrams, sparse field-specific TF-IDF, and weighted cosine scores that expose field contributions. Breadth-first search on typed adjacency lists returns traceable relation paths. The provenance service assembles applications, reviews, licenses, and audit entries, and verifies registered file bytes using streaming SHA-256.
 
-The controlled retrieval collection contains 48 independently labeled synthetic queries, with 12 used for tuning and 36 for testing. Weighted retrieval achieved an NDCG@10 of 0.861 and a Recall@10 of 0.924, compared with 0.598 and 0.619 for title-only retrieval. Its warm-request P95 was 12.167 ms. The largest capacity fixture contained 99,327 core records. All 85 automated tests and three live-browser workflows passed. The results describe the simulated collection and the documented single-machine test conditions.
+The retrieval evaluation uses 48 synthetic queries with relevance grades derived from predefined catalog facts. Of these, 12 queries were used for weight calibration and 36 for testing. Weighted retrieval achieved an NDCG@10 of 0.861 and a Recall@10 of 0.924, compared with 0.598 and 0.619 for title-only retrieval. Its warm-request P95 was 12.167 ms. The largest capacity fixture contained 99,327 core records. All 85 automated tests and three live-browser workflows passed. The results describe the simulated collection and the documented single-machine test conditions.
 
 Keywords: intangible cultural heritage, relational database, multi-field retrieval, breadth-first search, data governance, authorization provenance
 
@@ -358,21 +358,76 @@ SQLite 无需独立数据库服务，易于重复建库及直接复核查询计�
 
 ### 4.7　数据库物理设计
 
-SQLite 连接启用外键及递归触发器，初始化配置 WAL。字段采用 STRICT 表及约束检查，并以稳定业务编号和主码服务不同查询。数据库从较旧版本执行增量 DDL，将结构核查与 PRAGMA user_version 写入同一事务。v6 新增三张治理表，v7 添加 archive_revision 和三条复合索引，原项目授权业务可继续访问历史记录。
+SQLite 连接启用外键及递归触发器，初始化配置 WAL。字段采用 STRICT 表及约束检查，并以稳定业务编号和主码服务不同查询。数据库从较旧版本执行增量 DDL，将结构核查与 PRAGMA user_version 写入同一事务。v6 新增三张治理表，v7 添加 archive_revision、两个复合索引和一个公开作品部分索引，原项目授权业务可继续访问历史记录。
+
+项目参与关系采用组合主码表达多对多联系。主码禁止同一配对重复，两个外码保证引用的父实体存在。非空检查约束限定角色属性的取值，引用动作定义父记录更新或删除时的约束行为。以下为[建表源码](../sql/01_schema.sql)。
+
+```sql
+CREATE TABLE project_inheritor (
+    project_id INTEGER NOT NULL,
+    inheritor_id INTEGER NOT NULL,
+    participation_role TEXT NOT NULL CHECK (length(trim(participation_role)) > 0),
+    PRIMARY KEY (project_id, inheritor_id),
+    FOREIGN KEY (project_id) REFERENCES ich_project (project_id)
+        ON UPDATE RESTRICT ON DELETE CASCADE,
+    FOREIGN KEY (inheritor_id) REFERENCES inheritor (inheritor_id)
+        ON UPDATE RESTRICT ON DELETE CASCADE
+) STRICT, WITHOUT ROWID;
+```
 
 <a id="heading-31"></a>
 
 ### 4.8　约束、视图、索引与触发器
 
-最终结构包含 6 个视图、23 个显式索引和 53 个触发器［2，6］。v_project_overview 汇总项目统计，v_project_inheritors 展开参与关系，v_application_status 以审核和撤回事实推导状态，v_work_authorization 关联作品与许可，v_pending_reviews 服务待审队列，v_region_statistics 递归汇总地区。复合索引用于地区类别、公开分页和授权历史。写入触发器约束地区层级、归档及授权状态转换，同时生成审计事件并更新缓存版本。
+最终结构包含 6 个视图、23 个显式索引和 53 个触发器［2，6］。v_project_overview 汇总项目统计，v_project_inheritors 展开参与关系，v_application_status 以审核和撤回事实推导状态，v_work_authorization 关联作品与许可，v_pending_reviews 服务待审队列，v_region_statistics 递归汇总地区。两个复合索引分别服务地区类别筛选和授权历史查询。公开分页使用仅覆盖已发布作品的部分索引。写入触发器约束地区层级、归档及授权状态转换，同时生成审计事件并更新缓存版本。
+
+参与人视图将参与关系与项目、传承人目录做等值连接，再投影为业务字段，用于从项目查看参与人清单。它对应关系代数的连接与投影，并保留基础关系中的键和属性分工。以下为[视图源码](../sql/03_views.sql)。
+
+```sql
+CREATE VIEW v_project_inheritors AS
+SELECT p.project_id, p.project_code, p.project_name,
+       i.inheritor_id, i.inheritor_code, i.full_name, pi.participation_role
+FROM project_inheritor pi
+JOIN ich_project p ON p.project_id = pi.project_id
+JOIN inheritor i ON i.inheritor_id = pi.inheritor_id;
+```
+
+统计服务取活动开始时间的 UTC 年份，按年分组计数，再由 HAVING 在聚合后筛除低于阈值的分组。阈值通过参数绑定传入。以下为[统计查询源码](../services/report_service.py)。
+
+```sql
+SELECT cast(substr(starts_at, 1, 4) AS INTEGER) AS year, count(*) AS event_count
+FROM event GROUP BY year HAVING count(*) >= ? ORDER BY year
+```
+
+发证前触发器检查对应申请是否已有通过审核的记录。条件不满足时，SQLite 中止当前 INSERT，外层写事务负责回滚。该约束把跨表业务规则落实到数据库写入路径。以下为[触发器源码](../sql/05_triggers.sql)。
+
+```sql
+CREATE TRIGGER trg_license_approved_only
+BEFORE INSERT ON license_record
+WHEN NOT EXISTS (
+    SELECT 1 FROM review_record
+    WHERE application_id = NEW.application_id AND decision = 'approved'
+)
+BEGIN
+    SELECT RAISE(ABORT, 'license requires an approved review');
+END;
+```
+
+类别索引可支持按类别定位名录。复现实验把 EXPLAIN QUERY PLAN 前缀加到实际使用的参数化查询，并对照查询计划与结果集。该例对应物理访问路径的选择。以下摘自[索引定义](../sql/04_indexes.sql)和[查询计划脚本](../scripts/analyze_query_plans.py)，SQL 已按版面换行。
+
+```sql
+CREATE INDEX idx_project_category ON ich_project(category);
+EXPLAIN QUERY PLAN SELECT project_id, project_name
+FROM ich_project WHERE category=? ORDER BY project_id;
+```
 
 <a id="heading-32"></a>
 
 ### 4.9　事务与数据一致性
 
-审核服务以 BEGIN IMMEDIATE 取得写事务，在事务内复查待审状态并插入终审结论。approved 触发生成的应有许可键由延迟外键在提交时核验。许可写入失败或审核状态已改变时，事务撤销审核与相关审计。并行审核只能由一个成功改变待审状态。WAL 允许读取者维持已经建立的快照，同时允许另一连接写入，SQLite 的写路径仍是单写者［6，7］。
+审核服务以 BEGIN IMMEDIATE 取得写事务，在事务内复查待审状态并插入终审结论。当审核结论为 approved 时，生成列给出应有关联许可的申请编号，延迟外键在提交时核验相应许可是否存在。许可写入失败或审核状态已改变时，事务撤销审核与相关审计。并行审核只能由一个成功改变待审状态。WAL 允许读取者维持已经建立的快照，同时允许另一连接写入，SQLite 的写路径仍是单写者［6，7］。
 
-代码摘自 [db.py](../db.py)
+写事务上下文确保审核、许可及日志作为一个原子操作完成。提交时也可能触发完整性检查，因此 COMMIT 和业务写入均由同一异常分支保护。这是事务原子性与一致性在项目中的直接实现。代码摘自 [db.py](../db.py)。
 
 ```python
 connection.execute("BEGIN IMMEDIATE")
@@ -385,6 +440,8 @@ except BaseException:
         connection.execute("ROLLBACK")
     raise
 ```
+
+事务回滚用于撤销本次未完成的写入。备份恢复面向整库快照，项目通过 SQLite 备份接口生成一致副本，并以独立恢复测试检验表结构和数据。相关方法及结果见第 9.5 节。
 
 <a id="heading-33"></a>
 
@@ -428,6 +485,8 @@ CSV 目录交换与 13 表白名单导出是两个用途。JSON v1 交换地区�
 | note.txt | document | 92 | f17b0b725ed7 |
 
 <a id="heading-36"></a>
+
+<!-- report:page-break-before-heading -->
 
 ### 4.13　模拟数据生成及统计
 
@@ -732,7 +791,7 @@ $$
 
 实验比较相同访问范围下三种排序策略的有效性与响应成本。Small 数据库向匿名用户公开 140 件作品。48 条任务均衡分布在精确名称、技艺、地区及类别、作品内容、组合意图和关联信息。各类 2 条用于校准、6 条用于测试。划分以查询为单位，两组共享同一公开作品库。
 
-查询和判定条件在排名前固定。精确任务按业务编号，主题任务按模拟项目与技艺设计，地区与类别按档案字段，内容按生成器定义的主题及媒体类型，创作者按传承人编号判断。满足完整条件计 2 级，满足预先声明的部分条件计 1 级，其余计 0 级。三个方案均使用相同公开候选、相同查询与标注。对照采用原 SQL 字面匹配、作品标题 TF-IDF、多字段 TF-IDF。各候选权重在验证集上的平均 NDCG@10 为 initial 0.8164，balanced 0.8164，associations 0.8851，name 0.8164。测试采用验证集排名最高的 associations，名称、技艺描述、作品摘要和关联信息四字段权重依次为 0.35、0.20、0.20、0.25。所选权重恰与当前默认配置一致。容量实验按默认配置运行。[查询和判定规则](../benchmarks/fixtures/search_queries.json) · [标注与完整排序](../benchmarks/results/stage6/retrieval_quality.json)
+查询和预设目录事实规则在排名前固定，由评测脚本据此生成分级标注。精确任务按业务编号，主题任务按模拟项目与技艺设计，地区与类别按档案字段，内容按生成器定义的主题及媒体类型，创作者按传承人编号判断。满足完整条件计 2 级，满足预先声明的部分条件计 1 级，其余计 0 级。三个方案均使用相同公开候选、相同查询与标注。对照采用原 SQL 字面匹配、作品标题 TF-IDF、多字段 TF-IDF。各候选权重在验证集上的平均 NDCG@10 为 initial 0.8164，balanced 0.8164，associations 0.8851，name 0.8164。测试采用验证集排名最高的 associations，名称、技艺描述、作品摘要和关联信息四字段权重依次为 0.35、0.20、0.20、0.25。所选权重恰与当前默认配置一致。容量实验按默认配置运行。[查询和判定规则](../benchmarks/fixtures/search_queries.json) · [标注与完整排序](../benchmarks/results/stage6/retrieval_quality.json)
 
 耗时使用同进程 Flask 测试客户端，包含响应解析。三个方法各预热 3 次，轮转执行顺序，每条测试查询计时 3 次，逐次验证 API 的前 10 条与排序输出一致。每种方法形成 108 条耗时记录。
 
@@ -886,7 +945,7 @@ Large 从 4 增至 8 个客户端时，吞吐中位数由 93.85 变为 91.06 请
 
 ### 8.9　综合实验结果分析
 
-独立测试查询中，加权方法的 NDCG@10 较标题单字段高 0.263，主要差距来自地区、类别及创作者相关意图，精确名称的三种方法均可直接定位。Large 首次装载与热请求之间有显著时延差，结合磁盘大小和工作集应独立安排启动准备。在 4 至 8 客户端的 Large 观察中，加入更多并发带来排队和较高尾延迟。较小数据上的深分页可能更适合原 SQL，使用更复杂的执行计划应以分规模数据为依据。受控案例验证文件与许可分别核验的可判定性。课程模拟语料和回环压测限定了外推的范围。
+在与权重校准分开的 36 条测试查询中，加权方法的 NDCG@10 较标题单字段高 0.263，主要差距来自地区、类别及创作者相关意图，精确名称的三种方法均可直接定位。Large 首次装载与热请求之间有显著时延差，结合磁盘大小和工作集应独立安排启动准备。在 4 至 8 客户端的 Large 观察中，加入更多并发带来排队和较高尾延迟。较小数据上的深分页可能更适合原 SQL，使用更复杂的执行计划应以分规模数据为依据。受控案例验证文件与许可分别核验的可判定性。课程模拟语料和回环压测限定了外推的范围。
 
 <a id="heading-75"></a>
 
@@ -1189,5 +1248,5 @@ python -m benchmarks.stage6_system --output $out
 | 数据库系统概论 | E-R、基数、候选码、函数依赖及规范化 | 项目—传承人桥表、作品复合外码和受约束的媒体类别 |
 | 数据库系统概论 | SQL 查询、视图、索引、事务与并发 | 状态派生视图、EXPLAIN QUERY PLAN、延迟外键、WAL 和并发回归 |
 | 数据结构 | 散列表、稀疏倒排、堆、邻接表、队列和 BFS | 特征非零项、Top-K、最少关系跳数及路径重建 |
-| 人工智能 | 特征表示、相似性度量、排序及误差评测 | TF-IDF、余弦、字段加权、独立标注与验证集选择 |
+| 人工智能 | 特征表示、相似性度量、排序及误差评测 | TF-IDF、余弦、字段加权、目录事实规则标注与验证集选择 |
 | 软件工程 | 分层、集成、权限测试及复现 | Flask 服务边界、浏览器流程、版本化迁移、原始数据追踪 |

@@ -355,10 +355,13 @@ def read_blocks(doc, source):
             entry=doc.add_paragraph(label+"　"+value,"Cover label")
             entry.paragraph_format.space_after=Pt(8)
     lines=iter(("## 中文摘要"+body).splitlines())
+    break_before_heading = False
     for line in lines:
         if not line or line.startswith("<a id="):
             continue
-        if line=="<!-- toc:start -->":
+        if line == "<!-- report:page-break-before-heading -->":
+            break_before_heading = True
+        elif line=="<!-- toc:start -->":
             for entry in lines:
                 if entry=="<!-- toc:end -->":
                     break
@@ -383,7 +386,10 @@ def read_blocks(doc, source):
                     # The updated TOC field already consumes the preceding page.
                     heading.paragraph_format.page_break_before=False
         elif line.startswith("### "):
-            doc.add_heading(line[4:],2)
+            heading = doc.add_heading(line[4:], 2)
+            if break_before_heading:
+                heading.paragraph_format.page_break_before = True
+                break_before_heading = False
         elif line.startswith("```"):
             code=[]
             for entry in lines:
